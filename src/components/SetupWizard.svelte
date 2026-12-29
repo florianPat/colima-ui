@@ -1,7 +1,7 @@
 <script lang="ts">
   import { defaultProfile, onKrunStack } from "../lib/defaultProfile";
   import { onMount } from "svelte";
-  import { sysMethods, colimaApi, type SystemInfo, type PlatformInfo } from "../lib/api";
+  import { sysMethods, systemApi, colimaApi, type SystemInfo, type PlatformInfo } from "../lib/api";
   import { setAppSetting } from "../lib/settingsStore.svelte";
   import { t, getLanguage } from "../lib/i18n.svelte";
   import { loadCapabilities, capability } from "../store/capabilities.svelte";
@@ -62,6 +62,7 @@
     { name: "lima", label: "Lima", desc: "Linux virtual machine manager", icon: "Monitor", status: "checking", version: "" },
   ]);
   let autostart = $state(true);
+  let autostartOn = $state(false);
   let createInstance = $state(true);
   let settingUp = $state(false);
   let setupLog = $state("");
@@ -74,6 +75,10 @@
   ]);
 
   onMount(() => {
+    Promise.all([systemApi.getAutostartStatus(), sysMethods.checkSystem()]).then(([status, info]) => {
+      autostartOn = status.enabled;
+      if (info.default_profile === "krun") autostart = status.enabled;
+    }).catch(() => {});
     sysMethods.getPlatform().then(p => {
       platform = p;
       if (p.os === "windows" && p.wsl_available) {
@@ -234,7 +239,7 @@
     setupLog = "Configuring...";
 
     try {
-      if (autostart) {
+      if (autostart && !(onKrunStack() && autostartOn)) {
         setupLog = "Setting up auto-start on boot...";
         try {
           await sysMethods.configureAutostart(true);

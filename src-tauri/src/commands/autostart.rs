@@ -10,7 +10,7 @@
 //! than silently doing nothing.
 
 use serde::Serialize;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use crate::path_util;
@@ -215,7 +215,21 @@ fn disable_blocking() -> Result<String, String> {
     Ok("Auto-start disabled".to_string())
 }
 
+fn krun_autostart(prefix: &Path, profile: &str, enable: bool) -> Result<String, String> {
+    let script = prefix.join("bin/krun-autostart");
+    let action = if enable { "on" } else { "off" };
+    run(&script.to_string_lossy(), &[action, "-p", profile])?;
+    Ok(format!("Auto-start {} for {profile}", if enable { "enabled" } else { "disabled" }))
+}
+
+fn krun_unit_path(home: &Path, profile: &str) -> PathBuf {
+    home.join(format!("Library/LaunchAgents/local.krun-lab.{profile}.plist"))
+}
+
 pub fn configure_autostart_blocking(enable: bool) -> Result<String, String> {
+    if let Some(prefix) = path_util::krun_prefix() {
+        return krun_autostart(prefix, path_util::default_profile(), enable);
+    }
     if enable {
         enable_blocking()
     } else {
@@ -227,8 +241,13 @@ pub fn configure_autostart_blocking(enable: bool) -> Result<String, String> {
 /// `disable_blocking` write it last and remove it first, so it cannot claim to
 /// be on while the agent is not registered.
 pub fn autostart_status_blocking() -> AutostartStatus {
+    let path = if path_util::krun_prefix().is_some() {
+        home_dir().map(|home| krun_unit_path(&home, path_util::default_profile()))
+    } else {
+        unit_path()
+    };
     AutostartStatus {
-        enabled: unit_path().is_ok_and(|p| p.exists()),
+        enabled: path.is_ok_and(|p| p.exists()),
     }
 }
 
@@ -248,4 +267,32 @@ pub async fn get_autostart_status() -> Result<AutostartStatus, crate::error::Col
     tokio::task::spawn_blocking(autostart_status_blocking)
         .await
         .map_err(|e| crate::error::ColimaError::from(format!("Task join error: {}", e)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn krun_autostart_calls_the_stack_script_for_the_profile() {
+        use std::os::unix::fs::PermissionsExt;
+        let prefix = std::env::temp_dir().join(format!("cui-autostart-{}", uuid::Uuid::now_v7()));
+        std::fs::create_dir_all(prefix.join("bin")).unwrap();
+        let script = prefix.join("bin/krun-autostart");
+        std::fs::write(&script, "#!/bin/sh\necho \"$@\" >>\"$(dirname \"$0\")/calls\"\n[ \"$3\" = krun ]\n").unwrap();
+        std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
+
+        assert!(krun_autostart(&prefix, "krun", true).is_ok());
+        assert!(krun_autostart(&prefix, "krun", false).is_ok());
+        assert!(krun_autostart(&prefix, "other", true).is_err());
+        let calls = std::fs::read_to_string(prefix.join("bin/calls")).unwrap();
+        assert_eq!(calls, "on -p krun\noff -p krun\non -p other\n");
+        assert_eq!(
+            krun_unit_path(Path::new("/h"), "krun"),
+            Path::new("/h/Library/LaunchAgents/local.krun-lab.krun.plist")
+        );
+
+        std::fs::remove_dir_all(&prefix).unwrap();
+    }
 }
