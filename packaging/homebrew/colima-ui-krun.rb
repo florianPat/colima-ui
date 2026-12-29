@@ -1,0 +1,43 @@
+# Draft for the cask in our own tap. Version and sha256 come from the published release (the checksum is in the
+# summary of the release workflow).
+cask "colima-ui-krun" do
+  version "0.5.0"
+  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+
+  url "https://github.com/florianPat/colima-ui/releases/download/v#{version}/ColimaUI_#{version}_aarch64.dmg"
+  name "ColimaUI"
+  desc "Desktop app for Colima with a faster VM stack included"
+  homepage "https://github.com/florianPat/colima-ui"
+
+  livecheck do
+    url :url
+    strategy :github_latest
+  end
+
+  auto_updates true
+  depends_on arch: :arm64
+  depends_on formula: "docker"
+  depends_on macos: ">= :sonoma"
+
+  app "ColimaUI.app"
+
+  uninstall quit: "com.colima.ui"
+
+  # The VM and its data in ~/.krun-lab are not the app's settings and stay.
+  zap trash: [
+    "~/.colima-ui",
+    "~/Library/Caches/com.colima.ui",
+    "~/Library/Preferences/com.colima.ui.plist",
+    "~/Library/Saved Application State/com.colima.ui.savedState",
+    "~/Library/WebKit/com.colima.ui",
+  ]
+
+  caveats <<~EOS
+    The app is not notarized by Apple. If macOS blocks the first start, allow it in
+    System Settings > Privacy & Security > Open Anyway.
+
+    Uninstalling this cask removes only the app. The VM, its containers and volumes stay
+    in ~/.krun-lab. To remove them as well, run:
+      ~/.krun-lab/uninstall.sh
+  EOS
+end
