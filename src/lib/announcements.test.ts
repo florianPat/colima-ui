@@ -62,6 +62,7 @@ beforeEach(() => {
   fetchMock.mockReset();
   _resetNotificationsForTest();
   for (const key of Object.keys(settingsState)) delete settingsState[key];
+  settingsState[ANNOUNCEMENTS_ENABLED_KEY] = "true";
   proState.paid = false;
 });
 
@@ -203,8 +204,9 @@ describe("pollAnnouncements", () => {
     expect(notificationState.entries[0].title).toBe("A local thing that happened");
   });
 
-  it("makes no request at all when switched off", async () => {
-    settingsState[ANNOUNCEMENTS_ENABLED_KEY] = "false";
+  it.each([undefined, "false"])("makes no request at all when the setting is %s", async (value) => {
+    if (value === undefined) delete settingsState[ANNOUNCEMENTS_ENABLED_KEY];
+    else settingsState[ANNOUNCEMENTS_ENABLED_KEY] = value;
 
     await pollAnnouncements();
 

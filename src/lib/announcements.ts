@@ -255,7 +255,7 @@ export async function markShown(ids: string[]): Promise<void> {
  * stops it happening. Default on; the UI for it lands in Phase 3.
  */
 export function announcementsEnabled(): boolean {
-  return getAppSetting(ANNOUNCEMENTS_ENABLED_KEY, "true") !== "false";
+  return getAppSetting(ANNOUNCEMENTS_ENABLED_KEY, "false") === "true";
 }
 
 /**

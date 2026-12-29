@@ -5,6 +5,10 @@
 <h1 align="center">ColimaUI</h1>
 
 <p align="center">
+  A fork of <a href="https://github.com/vnknowledge2014/colima-ui">vnknowledge2014/colima-ui</a> that also runs the krun stack.
+</p>
+
+<p align="center">
   A native desktop GUI & local CLI control plane for <a href="https://github.com/abiosoft/colima">Colima</a> — manage Docker containers, Kubernetes clusters, Linux VMs, security audits, and AI workflows from a fast dark-themed interface.
 </p>
 

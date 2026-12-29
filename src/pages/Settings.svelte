@@ -406,6 +406,7 @@
               <p style="font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.7; margin: 0;">
                 ColimaUI is a cross-platform graphical interface for managing Colima instances,
                 Docker containers, Kubernetes clusters, and Linux VMs. Built with Tauri v2 and Svelte 5.
+                A fork of vnknowledge2014/colima-ui (MIT License).
               </p>
               <div style="margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap;">
                 <span class="badge" style="background: color-mix(in srgb, var(--accent-blue) 12%, transparent); color: var(--accent-blue);">v{__APP_VERSION__}</span>

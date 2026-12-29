@@ -11,7 +11,7 @@
   import { isRunningInTauri } from "../../lib/env";
   import { getAppSetting, setAppSetting } from "../../lib/settingsStore.svelte";
   import { OS_NOTIFY_SETTING } from "../../lib/osNotify";
-  import { ANNOUNCEMENTS_ENABLED_KEY } from "../../lib/announcements";
+  import { ANNOUNCEMENTS_ENABLED_KEY, announcementsEnabled } from "../../lib/announcements";
   import { t } from "../../lib/i18n.svelte";
   import SettingsSection from "./SettingsSection.svelte";
 
@@ -27,9 +27,7 @@
   let enabled = $derived(getAppSetting(OS_NOTIFY_SETTING, "true") !== "false");
 
   /** Same read-through reasoning as `enabled` above. */
-  let announcements = $derived(
-    getAppSetting(ANNOUNCEMENTS_ENABLED_KEY, "true") !== "false"
-  );
+  let announcements = $derived(announcementsEnabled());
 
   function toggle(e: Event) {
     // Written immediately rather than behind a Save: there is one value and its
