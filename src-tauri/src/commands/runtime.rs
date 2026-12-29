@@ -4,7 +4,7 @@ use std::process::Command;
 /// Returns (runtime_name, profile_name, docker_host_socket).
 pub fn detect_runtime() -> (String, String, Option<String>) {
     let mut runtime_name = "docker".to_string();
-    let mut profile_name = "default".to_string();
+    let mut profile_name = crate::path_util::default_profile().to_string();
     let mut host_sock = None;
 
     if let Some((host, profile)) = crate::path_util::detect_docker_host() {

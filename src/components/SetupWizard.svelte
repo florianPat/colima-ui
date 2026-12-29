@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { defaultProfile, onKrunStack } from "../lib/defaultProfile";
   import { onMount } from "svelte";
   import { sysMethods, colimaApi, type SystemInfo, type PlatformInfo } from "../lib/api";
   import { setAppSetting } from "../lib/settingsStore.svelte";
@@ -247,9 +248,9 @@
         setupLog += "\nCreating default Colima instance...";
         try {
           await colimaApi.startInstance({
-            profile: "default",
+            profile: defaultProfile(),
             runtime: "docker",
-            vm_type: "qemu",
+            vm_type: onKrunStack() ? "" : "qemu",
             cpus: 2,
             memory: 4,
             disk: 60,

@@ -1047,7 +1047,7 @@ pub fn build_start_config_from_payload(payload: &Value) -> colima::StartConfig {
         });
 
     if config.profile.trim().is_empty() {
-        config.profile = "default".to_string();
+        config.profile = crate::path_util::default_profile().to_string();
     }
     config
 }
@@ -1169,7 +1169,7 @@ pub async fn dispatch_directive_tag(
         DirectiveKind::QueryState => Ok(Some(collect_live_state_snapshot().await)),
         DirectiveKind::Diagnose => {
             let profile = if tag.arg.trim().is_empty() {
-                "default"
+                crate::path_util::default_profile()
             } else {
                 tag.arg.trim()
             };
@@ -1318,7 +1318,7 @@ async fn execute_safe_query(
             serde_json::to_string_pretty(&instances).map_err(|e| e.to_string())
         }
         "colima-status" => {
-            let profile = str_field(payload, &["profile", "name"]).unwrap_or("default");
+            let profile = str_field(payload, &["profile", "name"]).unwrap_or_else(|| crate::path_util::default_profile());
             let status = colima::instance_status(profile.to_string())
                 .await
                 .map_err(|e| e.to_string())?;
@@ -1459,7 +1459,7 @@ async fn execute_safe_query(
             serde_json::to_string_pretty(&report).map_err(|e| e.to_string())
         }
         "diagnostic-logs" => {
-            let profile = str_field(payload, &["profile", "name"]).unwrap_or("default");
+            let profile = str_field(payload, &["profile", "name"]).unwrap_or_else(|| crate::path_util::default_profile());
             colima::collect_diagnostic_logs(profile.to_string())
                 .await
                 .map_err(|e| e.to_string())
@@ -1594,7 +1594,7 @@ async fn execute_safe_query(
         }
         "lima-templates" => lima::lima_templates().await.map_err(|e| e.to_string()),
         "model-list" => {
-            let profile = str_field(payload, &["profile"]).unwrap_or("default");
+            let profile = str_field(payload, &["profile"]).unwrap_or_else(|| crate::path_util::default_profile());
             let runner = str_field(payload, &["runner"]).map(str::to_string);
             let list = models::list_models(profile.to_string(), runner)
                 .await
@@ -1612,7 +1612,7 @@ async fn execute_safe_query(
             serde_json::to_string_pretty(&presets).map_err(|e| e.to_string())
         }
         "colima-config-get" => {
-            let profile = str_field(payload, &["profile", "name"]).unwrap_or("default");
+            let profile = str_field(payload, &["profile", "name"]).unwrap_or_else(|| crate::path_util::default_profile());
             let snap = colima_config::get_colima_config(profile.to_string())
                 .await
                 .map_err(|e| e.to_string())?;
@@ -1720,7 +1720,7 @@ async fn execute_mutating_event(event: &str, payload: &Value) -> Result<String, 
     match event {
         "start-instance" | "create-instance" => start_colima_preserving_yaml(payload).await,
         "stop-instance" => {
-            let profile = str_field(payload, &["profile", "name"]).unwrap_or("default");
+            let profile = str_field(payload, &["profile", "name"]).unwrap_or_else(|| crate::path_util::default_profile());
             let force = payload
                 .get("force")
                 .and_then(Value::as_bool)
@@ -1741,7 +1741,7 @@ async fn execute_mutating_event(event: &str, payload: &Value) -> Result<String, 
                 .map_err(|e| e.to_string())
         }
         "colima-restart" => {
-            let profile = str_field(payload, &["profile", "name"]).unwrap_or("default");
+            let profile = str_field(payload, &["profile", "name"]).unwrap_or_else(|| crate::path_util::default_profile());
             let force = payload
                 .get("force")
                 .and_then(Value::as_bool)
@@ -1751,7 +1751,7 @@ async fn execute_mutating_event(event: &str, payload: &Value) -> Result<String, 
             Ok(format!("Instance '{profile}' restarted"))
         }
         "colima-config-apply" => {
-            let profile = str_field(payload, &["profile", "name"]).unwrap_or("default");
+            let profile = str_field(payload, &["profile", "name"]).unwrap_or_else(|| crate::path_util::default_profile());
             let changes_val = payload.get("changes").unwrap_or(payload);
             let changes: colima_config::ConfigChanges =
                 serde_json::from_value(changes_val.clone()).map_err(|e| e.to_string())?;
@@ -2239,7 +2239,7 @@ async fn execute_mutating_event(event: &str, payload: &Value) -> Result<String, 
                 .map_err(|e| e.to_string())
         }
         "model-pull" => {
-            let profile = str_field(payload, &["profile"]).unwrap_or("default");
+            let profile = str_field(payload, &["profile"]).unwrap_or_else(|| crate::path_util::default_profile());
             let model_name = str_field(payload, &["model", "modelName", "model_name", "name"])
                 .ok_or_else(|| "Missing 'model' for model-pull".to_string())?;
             let runner = str_field(payload, &["runner"]).map(str::to_string);
@@ -2248,7 +2248,7 @@ async fn execute_mutating_event(event: &str, payload: &Value) -> Result<String, 
                 .map_err(|e| e.to_string())
         }
         "model-serve" => {
-            let profile = str_field(payload, &["profile"]).unwrap_or("default");
+            let profile = str_field(payload, &["profile"]).unwrap_or_else(|| crate::path_util::default_profile());
             let model_name = str_field(payload, &["model", "modelName", "model_name", "name"])
                 .ok_or_else(|| "Missing 'model' for model-serve".to_string())?;
             let port_u32 = u32_field(payload, &["port"], 11434);
@@ -2259,7 +2259,7 @@ async fn execute_mutating_event(event: &str, payload: &Value) -> Result<String, 
                 .map_err(|e| e.to_string())
         }
         "model-delete" => {
-            let profile = str_field(payload, &["profile"]).unwrap_or("default");
+            let profile = str_field(payload, &["profile"]).unwrap_or_else(|| crate::path_util::default_profile());
             let model_name = str_field(payload, &["model", "modelName", "model_name", "name"])
                 .ok_or_else(|| "Missing 'model' for model-delete".to_string())?;
             let runner = str_field(payload, &["runner"]).map(str::to_string);

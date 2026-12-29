@@ -1,3 +1,4 @@
+import { defaultProfile } from "../lib/defaultProfile";
 import type { DockerContainer } from "../lib/api";
 import {
   containerModesApi,
@@ -69,13 +70,13 @@ function isValidOverview(value: unknown): value is ContainerModesOverview {
   );
 }
 
-export function getModeOverview(profile = "default"): ContainerModesOverview | null {
-  const clean = profile || "default";
+export function getModeOverview(profile = defaultProfile()): ContainerModesOverview | null {
+  const clean = profile || defaultProfile();
   const cached = containerModeState.overviewsByProfile[clean];
   if (cached) return cached;
   if (
     containerModeState.overview &&
-    (containerModeState.overview.profile || "default") === clean
+    (containerModeState.overview.profile || defaultProfile()) === clean
   ) {
     return containerModeState.overview;
   }
@@ -84,7 +85,7 @@ export function getModeOverview(profile = "default"): ContainerModesOverview | n
 
 export function applyModeOverview(raw: unknown): void {
   if (!isValidOverview(raw)) return;
-  const prof = raw.profile || "default";
+  const prof = raw.profile || defaultProfile();
   containerModeState.overviewsByProfile = {
     ...containerModeState.overviewsByProfile,
     [prof]: raw,
@@ -94,16 +95,16 @@ export function applyModeOverview(raw: unknown): void {
     [prof]: Date.now(),
   };
   if (
-    prof === "default" ||
+    prof === defaultProfile() ||
     !containerModeState.overview ||
-    (containerModeState.overview.profile || "default") === prof
+    (containerModeState.overview.profile || defaultProfile()) === prof
   ) {
     containerModeState.overview = raw;
   }
 }
 
-export function clearPendingVmRestart(profile = "default"): void {
-  const clean = profile || "default";
+export function clearPendingVmRestart(profile = defaultProfile()): void {
+  const clean = profile || defaultProfile();
   if (!(clean in containerModeState.pendingVmRestartByProfile)) return;
   const next = { ...containerModeState.pendingVmRestartByProfile };
   delete next[clean];
@@ -187,11 +188,11 @@ export function recomputeLiveModeDrift(liveContainers: DockerContainer[]): void 
 }
 
 export async function loadContainerModes(
-  profile = "default",
+  profile = defaultProfile(),
   opts: { force?: boolean; silent?: boolean } = {},
 ): Promise<ContainerModesOverview | null> {
   if (typeof containerModesApi?.getOverview !== "function") return null;
-  const clean = profile || "default";
+  const clean = profile || defaultProfile();
   const cached = getModeOverview(clean);
   const fetchedAt = containerModeState.lastFetchedAtByProfile[clean] ?? 0;
   if (!opts.force && cached && Date.now() - fetchedAt < MODE_SWR_TTL_MS) {
@@ -217,7 +218,7 @@ export async function loadContainerModes(
   }
 }
 
-export function scheduleAutoSaveCurrentMode(profile = "default", delayMs = 750): void {
+export function scheduleAutoSaveCurrentMode(profile = defaultProfile(), delayMs = 750): void {
   const ov = getModeOverview(profile);
   if (ov && !ov.autoSave) return;
   if (autoSaveTimer) clearTimeout(autoSaveTimer);
@@ -231,7 +232,7 @@ export async function saveModeSnapshot(
   mode?: ContainerMode,
   customNames?: string[],
   source = "manual",
-  profile = "default",
+  profile = defaultProfile(),
 ): Promise<ContainerModesOverview | null> {
   try {
     const res = await containerModesApi.saveSnapshot(mode, customNames, source, profile);
@@ -248,13 +249,13 @@ export async function saveModeSnapshot(
 export async function switchContainerMode(
   targetMode: ContainerMode,
   options: ModeSwitchOptions = {},
-  profile = "default",
+  profile = defaultProfile(),
 ): Promise<ModeSwitchResult | null> {
   if (autoSaveTimer) {
     clearTimeout(autoSaveTimer);
     autoSaveTimer = null;
   }
-  const clean = profile || "default";
+  const clean = profile || defaultProfile();
   containerModeState.switching = true;
   containerModeState.switchingTarget = targetMode;
   containerModeState.switchingProfile = clean;
@@ -308,7 +309,7 @@ export async function switchContainerMode(
   }
 }
 
-export async function undoLastModeSwitch(profile = "default"): Promise<ModeSwitchResult | null> {
+export async function undoLastModeSwitch(profile = defaultProfile()): Promise<ModeSwitchResult | null> {
   const prev = containerModeState.lastPreviousMode;
   if (!prev) return null;
   // Don't overwrite the mode we are undoing away from so the user returns cleanly.
@@ -321,7 +322,7 @@ export async function undoLastModeSwitch(profile = "default"): Promise<ModeSwitc
 
 export async function updateContainerModeConfig(
   patch: ModeConfigPatch,
-  profile = "default",
+  profile = defaultProfile(),
 ): Promise<ContainerModesOverview | null> {
   try {
     const res = await containerModesApi.setConfig(patch, profile);
@@ -337,7 +338,7 @@ export async function updateContainerModeConfig(
 
 export async function resetContainerModeSnapshot(
   mode: ContainerMode,
-  profile = "default",
+  profile = defaultProfile(),
 ): Promise<ContainerModesOverview | null> {
   try {
     const res = await containerModesApi.resetMode(mode, profile);
@@ -353,7 +354,7 @@ export async function resetContainerModeSnapshot(
 
 export async function suggestContainerModeProfiles(
   options: ModeSuggestOptions = { useAi: true, apply: false },
-  profile = "default",
+  profile = defaultProfile(),
 ): Promise<ModeProfileSuggestion | null> {
   if (typeof containerModesApi?.suggestProfiles !== "function") return null;
   containerModeState.suggesting = true;
@@ -379,7 +380,7 @@ export function clearContainerModeSuggestion(): void {
 
 export async function togglePinContainer(
   containerName: string,
-  profile = "default",
+  profile = defaultProfile(),
 ): Promise<boolean> {
   const clean = normalizeName(containerName);
   if (!clean) return false;
@@ -393,7 +394,7 @@ export async function togglePinContainer(
 
 export function getContainerModeBadges(
   containerName: string,
-  profile = "default",
+  profile = defaultProfile(),
 ): {
   pinned: boolean;
   modes: ContainerMode[];

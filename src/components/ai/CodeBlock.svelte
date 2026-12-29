@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { defaultProfile } from "../../lib/defaultProfile";
   import { t } from "../../lib/i18n.svelte";
   import { globalToast } from "../../lib/globalToast";
   import { dashboardState, openTerminalSession } from "../../store.svelte";
@@ -75,7 +76,7 @@
       ? (runningColima.name === "colima" || runningColima.name === "default"
           ? "default"
           : runningColima.name.replace(/^colima-/, ""))
-      : "default";
+      : defaultProfile();
 
     const target = { kind: "colima" as const, profile: targetProfile };
     openTerminalSession(target);

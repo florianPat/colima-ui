@@ -576,6 +576,15 @@ pub fn arg_str(val: &Value, keys: &[&str], default: &str) -> String {
     arg_opt_str(val, keys).unwrap_or(default).to_owned()
 }
 
+/// A missing or blank profile means the default one.
+pub fn arg_profile(val: &Value, keys: &[&str]) -> String {
+    arg_opt_str(val, keys)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| crate::path_util::default_profile())
+        .to_owned()
+}
+
 pub fn arg_req_str(val: &Value, keys: &[&str], field_label: &str) -> NgcResult<String> {
     arg_opt_str(val, keys)
         .map(str::trim)

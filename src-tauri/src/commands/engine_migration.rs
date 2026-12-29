@@ -750,7 +750,7 @@ pub(crate) fn inspect_source_at(sock: &Path, home: &Path) -> Result<MigrationInv
 fn resolve_target_colima_socket(target_profile: &str) -> Result<PathBuf, String> {
     crate::validation::ensure_valid_profile(target_profile)?;
     let profile = if target_profile.trim().is_empty() {
-        "default"
+        crate::path_util::default_profile()
     } else {
         target_profile.trim()
     };
@@ -1062,7 +1062,7 @@ fn execute_migration_blocking(plan: &MigrationPlan) -> Result<MigrationReport, S
         return Err(format!(
             "Target Colima profile '{}' daemon is not running at {}",
             if plan.target_profile.trim().is_empty() {
-                "default"
+                crate::path_util::default_profile()
             } else {
                 plan.target_profile.trim()
             },
@@ -1141,7 +1141,7 @@ pub async fn migrate_from_external_engine(plan: MigrationPlan) -> Result<Migrati
     let source_id = plan.source_engine.id().to_string();
     let source_name = plan.source_engine.display_name().to_string();
     let target_profile = if plan.target_profile.trim().is_empty() {
-        "default".to_string()
+        crate::path_util::default_profile().to_string()
     } else {
         plan.target_profile.trim().to_string()
     };

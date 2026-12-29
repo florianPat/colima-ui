@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { defaultProfile } from "../lib/defaultProfile";
   import { onMount } from "svelte";
   import { modelsApi, colimaApi, type AiModel, type ColimaInstance } from "../lib/api";
   import { globalToast } from "../lib/globalToast";
@@ -8,7 +9,7 @@
 
   let models = $state<AiModel[]>([]);
   let instances = $state<ColimaInstance[]>([]);
-  let selectedProfile = $state("default");
+  let selectedProfile = $state(defaultProfile());
   let selectedRunner = $state("");
   let loading = $state(true);
   let error = $state<string | null>(null);

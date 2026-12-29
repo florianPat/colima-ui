@@ -63,6 +63,7 @@
   let mtime = $state(0);
   /** The values as loaded, used to compute what actually changed. */
   let original = $state<FormState | null>(null);
+  const vmTypes = $derived(original?.vmType === "krunkit" ? [...VM_TYPES, "krunkit"] : VM_TYPES);
   let form = $state<FormState | null>(null);
   let preview = $state<ApplyResult | null>(null);
 
@@ -381,7 +382,7 @@
     <label class="cfg-row">
       <span class="cfg-label">{t("colima_config.vm_type", { default: "VM type" })}</span>
       <select class="input select" bind:value={form.vmType} onchange={refreshPreview}>
-        {#each VM_TYPES as value (value)}<option {value}>{value}</option>{/each}
+        {#each vmTypes as value (value)}<option {value}>{value}</option>{/each}
       </select>
     </label>
 

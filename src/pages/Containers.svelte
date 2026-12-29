@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { defaultProfile } from "../lib/defaultProfile";
   import { onMount } from "svelte";
   import * as api from "../lib/api";
   import {
@@ -178,7 +179,7 @@
       (i) => (i.status || "").toLowerCase() === "running",
     );
     const chosen = running ?? dashboardState.colimaInstances[0];
-    if (!chosen?.name) return "default";
+    if (!chosen?.name) return defaultProfile();
     return chosen.name === "colima" ? "default" : chosen.name.replace(/^colima-/, "");
   });
   let selected = $state<Set<string>>(new Set());

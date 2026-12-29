@@ -1,3 +1,4 @@
+import { defaultProfile } from "./defaultProfile";
 import { colimaApi, dockerApi, composeApi, k8sApi, sysMethods, knowledgeBankApi, sandboxApi, aiApi } from "./api";
 import type { ChatMessage } from "./api";
 import { gapApi, type DecisionQuestionInput } from "./api/gap";
@@ -573,7 +574,7 @@ Built-in Presets: ${JSON.stringify(BUILT_IN_PRESETS)}
         });
         callbacks.onMessage({ id: stepId, role: "system", content: serializeToolStep(step) });
         try {
-          const diagReport = await knowledgeBankApi.collectDiagnosticLogs("default");
+          const diagReport = await knowledgeBankApi.collectDiagnosticLogs(defaultProfile());
           toolContext += `\n\n### Diagnostic Report\n${capToolOutput(diagReport)}\n`;
           step = transitionToolStep(step, "succeeded", { output: capToolOutput(diagReport, 1200) });
           callbacks.onMessageUpdate(stepId, serializeToolStep(step));

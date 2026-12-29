@@ -56,6 +56,7 @@
 </script>
 
 <script lang="ts">
+  import { defaultProfile } from "../../lib/defaultProfile";
   import { untrack } from "svelte";
   import { migrationApi } from "../../lib/api/migration";
   import { t } from "../../lib/i18n.svelte";
@@ -74,7 +75,7 @@
 
   let {
     open = true,
-    targetProfile = "default",
+    targetProfile = defaultProfile(),
     availableProfiles = [],
     onClose,
     onMigrated,
@@ -89,7 +90,7 @@
   let selectedSocket = $state("");
   // Initialized from prop when the modal opens; updated by user input afterward.
   // svelte-ignore state_referenced_locally
-  let chosenProfile = $state(targetProfile || "default");
+  let chosenProfile = $state(targetProfile || defaultProfile());
 
   let inspecting = $state(false);
   let inventory = $state<MigrationInventory | null>(null);
@@ -147,7 +148,7 @@
       wasOpen = true;
       untrack(() => {
         step = 1;
-        chosenProfile = targetProfile || "default";
+        chosenProfile = targetProfile || defaultProfile();
         inventory = null;
         selectedImages = [];
         selectedVolumes = [];
@@ -224,7 +225,7 @@
     if (!selectedEngine) return null;
     return {
       source_engine: selectedEngine.kind,
-      target_profile: chosenProfile.trim() || "default",
+      target_profile: chosenProfile.trim() || defaultProfile(),
       selected_images: [...selectedImages],
       selected_volumes: [...selectedVolumes],
       dry_run: dryRun,
@@ -419,7 +420,7 @@
                 class="input"
                 type="text"
                 bind:value={chosenProfile}
-                placeholder="default"
+                placeholder={defaultProfile()}
               />
             {/if}
           </div>

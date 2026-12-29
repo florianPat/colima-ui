@@ -183,7 +183,7 @@ pub(crate) fn build_vm_start_config(
     k8s: bool,
 ) -> colima::StartConfig {
     let norm_profile = if profile.trim().is_empty() {
-        "default".to_string()
+        crate::path_util::default_profile().to_string()
     } else {
         profile.trim().to_string()
     };

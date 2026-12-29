@@ -11,7 +11,7 @@ use gap_proto::ngc::v1::{
 use serde_json::Value;
 
 use super::{
-    BranchOpSpec, MutationCache, arg_bool, arg_opt_str, arg_req_str, arg_str, arg_u16, arg_u32,
+    BranchOpSpec, MutationCache, arg_bool, arg_opt_str, arg_profile, arg_req_str, arg_str, arg_u16, arg_u32,
     arg_vec_str, build_describe_response, extract_raw_map, normalize_branch_op, payload_map,
     query_one, resolve_topics, subscribe_sse_topics_async, to_ngc_err,
 };
@@ -290,7 +290,7 @@ impl Connector for DockerConnector {
             )
             .map_err(to_ngc_err)?,
             "modelsList" => {
-                let profile = arg_str(&raw, &["profile"], "default");
+                let profile = arg_profile(&raw, &["profile"]);
                 let runner = arg_opt_str(&raw, &["runner"])
                     .filter(|s| !s.is_empty())
                     .map(str::to_owned);
@@ -343,7 +343,7 @@ impl Connector for DockerConnector {
                 .map_err(to_ngc_err)?
             }
             "containerModes" => {
-                let profile = arg_str(&raw, &["profile"], "default");
+                let profile = arg_profile(&raw, &["profile"]);
                 serde_json::to_value(
                     container_modes::get_container_modes(profile)
                         .await
@@ -352,7 +352,7 @@ impl Connector for DockerConnector {
                 .map_err(to_ngc_err)?
             }
             "previewContainerModeSwitch" => {
-                let profile = arg_str(&raw, &["profile"], "default");
+                let profile = arg_profile(&raw, &["profile"]);
                 let target = arg_req_str(&raw, &["targetMode", "target_mode", "mode"], "targetMode")?;
                 serde_json::to_value(
                     container_modes::preview_container_mode_switch(profile, target)
@@ -406,7 +406,7 @@ impl Connector for DockerConnector {
                         Value::String(containers::unpause_container(id).await.map_err(to_ngc_err)?)
                     }
                     "switchContainerMode" => {
-                        let profile = arg_str(&raw, &["profile"], "default");
+                        let profile = arg_profile(&raw, &["profile"]);
                         let target = arg_req_str(&raw, &["targetMode", "target_mode", "mode"], "targetMode")?;
                         let custom_names = raw
                             .get("customNames")
@@ -448,7 +448,7 @@ impl Connector for DockerConnector {
                         .map_err(to_ngc_err)?
                     }
                     "saveContainerModeSnapshot" => {
-                        let profile = arg_str(&raw, &["profile"], "default");
+                        let profile = arg_profile(&raw, &["profile"]);
                         let mode = arg_opt_str(&raw, &["mode"]).map(str::to_owned);
                         let source = arg_opt_str(&raw, &["source"]).map(str::to_owned);
                         let custom_names = raw
@@ -475,7 +475,7 @@ impl Connector for DockerConnector {
                         .map_err(to_ngc_err)?
                     }
                     "setContainerModeConfig" => {
-                        let profile = arg_str(&raw, &["profile"], "default");
+                        let profile = arg_profile(&raw, &["profile"]);
                         let input_obj = raw.get("input").unwrap_or(&raw);
                         let patch: container_modes::ModeConfigPatch =
                             serde_json::from_value(input_obj.clone()).map_err(|e| {
@@ -492,7 +492,7 @@ impl Connector for DockerConnector {
                         .map_err(to_ngc_err)?
                     }
                     "resetContainerMode" => {
-                        let profile = arg_str(&raw, &["profile"], "default");
+                        let profile = arg_profile(&raw, &["profile"]);
                         let mode = arg_req_str(&raw, &["mode"], "mode")?;
                         serde_json::to_value(
                             container_modes::reset_container_mode(profile, mode)
@@ -502,7 +502,7 @@ impl Connector for DockerConnector {
                         .map_err(to_ngc_err)?
                     }
                     "suggestContainerModeProfiles" => {
-                        let profile = arg_str(&raw, &["profile"], "default");
+                        let profile = arg_profile(&raw, &["profile"]);
                         let opts = container_modes::ModeSuggestOptions {
                             use_ai: raw
                                 .get("useAi")
@@ -721,7 +721,7 @@ impl Connector for DockerConnector {
                         .map_err(to_ngc_err)?
                     }
                     "modelPull" => {
-                        let profile = arg_str(&raw, &["profile"], "default");
+                        let profile = arg_profile(&raw, &["profile"]);
                         let model_name = arg_req_str(&raw, &["modelName", "model_name"], "modelName")?;
                         let runner = arg_opt_str(&raw, &["runner"])
                             .filter(|s| !s.is_empty())
@@ -733,7 +733,7 @@ impl Connector for DockerConnector {
                         )
                     }
                     "modelServe" => {
-                        let profile = arg_str(&raw, &["profile"], "default");
+                        let profile = arg_profile(&raw, &["profile"]);
                         let model_name = arg_req_str(&raw, &["modelName", "model_name"], "modelName")?;
                         let port = arg_u16(&raw, &["port"]).unwrap_or(11434);
                         let runner = arg_opt_str(&raw, &["runner"])
@@ -746,7 +746,7 @@ impl Connector for DockerConnector {
                         )
                     }
                     "modelDelete" => {
-                        let profile = arg_str(&raw, &["profile"], "default");
+                        let profile = arg_profile(&raw, &["profile"]);
                         let model_name = arg_req_str(&raw, &["modelName", "model_name"], "modelName")?;
                         let runner = arg_opt_str(&raw, &["runner"])
                             .filter(|s| !s.is_empty())

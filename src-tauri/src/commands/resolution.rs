@@ -106,7 +106,7 @@ fn parse_colima_yaml_summary(text: &str) -> String {
 
 fn colima_profile_summary_row(rows: &mut Vec<EnvironmentRow>) {
     let path = instance_reader::colima_home()
-        .join("default")
+        .join(crate::path_util::default_profile())
         .join("colima.yaml");
     let (rule, chosen, detail, health) = match std::fs::read_to_string(&path) {
         Ok(text) => (

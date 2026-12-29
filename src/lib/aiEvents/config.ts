@@ -1,3 +1,4 @@
+import { defaultProfile } from "../defaultProfile";
 import { runSandboxed } from "./shell";
 import { EventHandler } from "./types";
 import { gapOp, modelsApi, settingsApi } from "../api";
@@ -10,13 +11,13 @@ export const configRegistry: Record<string, EventHandler> = {
   "model-list": {
     category: "SAFE",
     description: "List locally pulled AI models",
-    handler: async (p) => JSON.stringify(await modelsApi.listModels(p.profile || "default"), null, 2)
+    handler: async (p) => JSON.stringify(await modelsApi.listModels(p.profile || defaultProfile()), null, 2)
   },
   "model-pull": {
     category: "NORMAL",
     description: "Pull an AI model",
     handler: async (p) => {
-      await modelsApi.pullModel(p.profile || "default", p.name);
+      await modelsApi.pullModel(p.profile || defaultProfile(), p.name);
       return `Model '${p.name}' pulled.`;
     }
   },
@@ -24,7 +25,7 @@ export const configRegistry: Record<string, EventHandler> = {
     category: "DANGEROUS",
     description: "Delete an AI model",
     handler: async (p) => {
-      await modelsApi.deleteModel(p.profile || "default", p.name);
+      await modelsApi.deleteModel(p.profile || defaultProfile(), p.name);
       return `Model '${p.name}' deleted.`;
     }
   },
@@ -32,7 +33,7 @@ export const configRegistry: Record<string, EventHandler> = {
     category: "NORMAL",
     description: "Serve an AI model on a port",
     handler: async (p) => {
-      await modelsApi.serveModel(p.profile || "default", p.name, p.port);
+      await modelsApi.serveModel(p.profile || defaultProfile(), p.name, p.port);
       return `Model '${p.name}' serving on port ${p.port}.`;
     }
   },

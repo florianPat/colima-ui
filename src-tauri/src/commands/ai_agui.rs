@@ -241,7 +241,7 @@ fn parse_slash_command(prompt: &str) -> Option<SlashCommand> {
             let profile = parts
                 .next()
                 .filter(|s| is_safe_identifier(s))
-                .unwrap_or("default")
+                .unwrap_or_else(|| crate::path_util::default_profile())
                 .to_string();
             match arg.map(str::to_ascii_lowercase).as_deref() {
                 None | Some("status") => Some(SlashCommand::ModeStatus),
@@ -281,7 +281,7 @@ impl SlashCommand {
             Self::Ps { all } => FastOp::ListContainers { all },
             Self::Instances => FastOp::ListInstances,
             Self::ModeStatus => FastOp::ModeStatus {
-                profile: "default".to_string(),
+                profile: crate::path_util::default_profile().to_string(),
             },
             Self::ModeSwitch {
                 target_mode,
@@ -304,19 +304,19 @@ fn s1_intent_to_fast_op(choice: &str) -> Option<FastOp> {
         "list_containers" => Some(FastOp::ListContainers { all: true }),
         "list_instances" => Some(FastOp::ListInstances),
         "mode_status" => Some(FastOp::ModeStatus {
-            profile: "default".to_string(),
+            profile: crate::path_util::default_profile().to_string(),
         }),
         "mode_minimum" => Some(FastOp::ModeSwitch {
             target_mode: "minimum".to_string(),
-            profile: "default".to_string(),
+            profile: crate::path_util::default_profile().to_string(),
         }),
         "mode_normal" => Some(FastOp::ModeSwitch {
             target_mode: "normal".to_string(),
-            profile: "default".to_string(),
+            profile: crate::path_util::default_profile().to_string(),
         }),
         "mode_maximum" => Some(FastOp::ModeSwitch {
             target_mode: "maximum".to_string(),
-            profile: "default".to_string(),
+            profile: crate::path_util::default_profile().to_string(),
         }),
         "health_status" => Some(FastOp::Status),
         "diagnose" => Some(FastOp::Diagnose),
@@ -579,7 +579,7 @@ fn format_mode_status_markdown(data: Option<&Value>) -> String {
     let Some(obj) = data.and_then(Value::as_object) else {
         return "Container modes status is currently unavailable.".to_string();
     };
-    let profile = obj.get("profile").and_then(Value::as_str).unwrap_or("default");
+    let profile = obj.get("profile").and_then(Value::as_str).unwrap_or_else(|| crate::path_util::default_profile());
     let active = obj
         .get("activeMode")
         .and_then(Value::as_str)

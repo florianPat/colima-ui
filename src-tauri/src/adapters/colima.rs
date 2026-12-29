@@ -121,7 +121,7 @@ impl VMManager for ColimaAdapter {
 
     async fn start(&self, config: VMConfig) -> Result<String, AdapterError> {
         let profile = if config.profile.is_empty() {
-            "default".to_string()
+            crate::path_util::default_profile().to_string()
         } else {
             config.profile.clone()
         };

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { defaultProfile } from "../../lib/defaultProfile";
   import Icon from "../Icon.svelte";
   import { globalToast } from "../../lib/globalToast";
   import { t } from "../../lib/i18n.svelte";
@@ -25,7 +26,7 @@
   let {
     compact = false,
     embedded = false,
-    profile = "default",
+    profile = defaultProfile(),
   }: {
     compact?: boolean;
     embedded?: boolean;
@@ -64,7 +65,7 @@
   const isProfileSwitching = $derived(
     containerModeState.switching &&
       (!containerModeState.switchingProfile ||
-        containerModeState.switchingProfile === (profile || "default")),
+        containerModeState.switchingProfile === (profile || defaultProfile())),
   );
   const busy = $derived(isProfileSwitching || previewingTarget !== null);
   const switchingTarget = $derived(

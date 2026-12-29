@@ -357,7 +357,7 @@ fn now_secs() -> i64 {
 
 fn normalize_profile(profile: &str) -> Result<String, ColimaError> {
     let trimmed = profile.trim();
-    let effective = if trimmed.is_empty() { "default" } else { trimmed };
+    let effective = if trimmed.is_empty() { crate::path_util::default_profile() } else { trimmed };
     crate::validation::ensure_valid_profile(effective).map_err(ColimaError::validation)?;
     Ok(effective.to_owned())
 }

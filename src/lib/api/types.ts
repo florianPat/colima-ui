@@ -73,6 +73,7 @@ export interface SystemInfo {
   docker_version: string;
   lima_installed: boolean;
   lima_version: string;
+  default_profile?: string;
 }
 
 export interface AiModel {

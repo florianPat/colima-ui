@@ -14,7 +14,7 @@ use gap_proto::ngc::v1::{
 use serde_json::{Value, json};
 
 use super::{
-    BranchOpSpec, MutationCache, arg_bool, arg_opt_bool, arg_opt_str, arg_req_str, arg_str,
+    BranchOpSpec, MutationCache, arg_bool, arg_opt_bool, arg_opt_str, arg_profile, arg_req_str, arg_str,
     arg_u64, arg_usize, arg_vec_str, build_describe_response, deserialize_input, extract_raw_map,
     normalize_branch_op, payload_map, query_one, resolve_topics, subscribe_sse_topics, to_ngc_err,
 };
@@ -313,7 +313,7 @@ impl Connector for SystemConnector {
                 serde_json::to_value(st).map_err(to_ngc_err)?
             }
             "diagnosticLogs" => {
-                let profile = arg_str(&raw, &["profile"], "default");
+                let profile = arg_profile(&raw, &["profile"]);
                 Value::String(colima::collect_diagnostic_logs(profile).await.map_err(to_ngc_err)?)
             }
             "diagnosticBundle" => {
@@ -368,7 +368,7 @@ impl Connector for SystemConnector {
             }
             "presetSnapshot" => {
                 let preset_id = arg_req_str(&raw, &["presetId", "preset_id"], "presetId")?;
-                let profile = arg_str(&raw, &["instanceProfile", "instance_profile", "profile"], "default");
+                let profile = arg_profile(&raw, &["instanceProfile", "instance_profile", "profile"]);
                 serde_json::to_value(
                     knowledge_bank::load_preset_snapshot(preset_id, profile)
                         .await
@@ -377,7 +377,7 @@ impl Connector for SystemConnector {
                 .map_err(to_ngc_err)?
             }
             "allPresetSnapshots" => {
-                let profile = arg_str(&raw, &["instanceProfile", "instance_profile", "profile"], "default");
+                let profile = arg_profile(&raw, &["instanceProfile", "instance_profile", "profile"]);
                 serde_json::to_value(
                     knowledge_bank::list_all_preset_snapshots(profile)
                         .await
@@ -515,7 +515,7 @@ impl Connector for SystemConnector {
                     }
                     "savePresetSnapshot" => {
                         let preset_id = arg_req_str(&raw, &["presetId", "preset_id"], "presetId")?;
-                        let profile = arg_str(&raw, &["instanceProfile", "instance_profile", "profile"], "default");
+                        let profile = arg_profile(&raw, &["instanceProfile", "instance_profile", "profile"]);
                         let containers_json = arg_opt_str(&raw, &["containersJson", "containers_json"])
                             .unwrap_or("[]")
                             .to_owned();

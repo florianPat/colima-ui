@@ -272,7 +272,7 @@ pub fn active_profile_states() -> serde_json::Value {
 fn normalize_profile(profile: &str) -> String {
     let trimmed = profile.trim();
     if trimmed.is_empty() {
-        "default".to_string()
+        crate::path_util::default_profile().to_string()
     } else {
         trimmed.to_string()
     }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { defaultProfile, onKrunStack } from "../lib/defaultProfile";
   import { onMount } from "svelte";
   import { colimaApi, kindApi, sysMethods, aiApi, type ColimaInstance, type StartConfig, type HostSpecs } from "../lib/api";
   import { globalToast } from "../lib/globalToast";
@@ -72,6 +73,14 @@
     profile: "default", runtime: "docker", cpus: 2, memory: 2, disk: 60, vm_type: "vz",
     kubernetes: false, kubernetes_version: "", arch: "", mount_type: "", mounts: [], dns: [], network_address: false
   });
+  function openCreate() {
+    if (onKrunStack()) {
+      if (newConfig.profile === "default") newConfig.profile = "dev";
+      newConfig.vm_type = "krunkit";
+      newConfig.mount_type = "virtiofs";
+    }
+    showCreate = true;
+  }
   let instanceRole = $state<"standalone" | "worker">("standalone");
   let selectedMaster = $state("");
   let detecting = $state(false);
@@ -182,7 +191,7 @@ Format: {"minimal": {"cpus": N, "memory": N, "disk": N}, ...}`;
 
   onMount(() => {
     fetchKind();
-    void loadContainerModes("default");
+    void loadContainerModes();
     // Keep the Kind cluster list current even when clusters are created or
     // deleted outside this page (CLI, other tabs, the AI assistant). Without
     // polling, a stale in-memory list silently omits new clusters until the
@@ -334,7 +343,7 @@ Format: {"minimal": {"cpus": N, "memory": N, "disk": N}, ...}`;
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"/></svg>
       {t('instances.refresh', { default: 'Refresh' })}
     </button>
-    <button class="btn btn-primary" onclick={() => showCreate = true} style="display: flex; align-items: center; gap: 6px;">
+    <button class="btn btn-primary" onclick={openCreate} style="display: flex; align-items: center; gap: 6px;">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       {t('instances.new', { default: 'New Instance' })}
     </button>
@@ -350,7 +359,7 @@ Format: {"minimal": {"cpus": N, "memory": N, "disk": N}, ...}`;
     <div class="empty-state">
       <div class="empty-state-title">{t('instances.empty_title', { default: 'No instances' })}</div>
       <div class="empty-state-text">{t('instances.empty_text', { default: 'Create a Colima VM or Kind cluster to get started.' })}</div>
-      <button class="btn btn-primary" onclick={() => showCreate = true} style="display: flex; align-items: center; gap: 6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>{t('instances.new', { default: 'New Instance' })}</button>
+      <button class="btn btn-primary" onclick={openCreate} style="display: flex; align-items: center; gap: 6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>{t('instances.new', { default: 'New Instance' })}</button>
     </div>
   {:else}
     <!-- Overview strip -->
@@ -497,7 +506,9 @@ Format: {"minimal": {"cpus": N, "memory": N, "disk": N}, ...}`;
               {:else}
                 <button class="btn btn-primary" disabled={!!isLoading} onclick={() => handleAction(profileId, "start")} style="font-size: var(--text-xs);">Start</button>
               {/if}
-              <button class="btn btn-ghost" disabled={!!isLoading || isStarting} onclick={() => handleAction(profileId, "delete")} style="font-size: var(--text-xs); color: var(--accent-red);">Delete</button>
+              {#if !onKrunStack() || profileId !== defaultProfile()}
+                <button class="btn btn-ghost" disabled={!!isLoading || isStarting} onclick={() => handleAction(profileId, "delete")} style="font-size: var(--text-xs); color: var(--accent-red);">Delete</button>
+              {/if}
             </div>
           </div>
 
@@ -646,7 +657,7 @@ Format: {"minimal": {"cpus": N, "memory": N, "disk": N}, ...}`;
       <div style="padding: 20px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; max-height: 70vh;">
         <div>
           <label for="profileName" style="display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">Profile Name</label>
-          <input id="profileName" type="text" bind:value={newConfig.profile} placeholder="default" style="width: 100%; padding: 8px 12px; background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: 6px; color: var(--text-primary); font-size: var(--text-sm);" />
+          <input id="profileName" type="text" bind:value={newConfig.profile} placeholder={defaultProfile()} style="width: 100%; padding: 8px 12px; background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: 6px; color: var(--text-primary); font-size: var(--text-sm);" />
         </div>
 
         <div style="background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: 8px; padding: 16px;">
@@ -706,7 +717,7 @@ Format: {"minimal": {"cpus": N, "memory": N, "disk": N}, ...}`;
           <div>
             <label for="colimaVmType" style="display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">VM Type</label>
             <select id="colimaVmType" bind:value={newConfig.vm_type} class="input select">
-              <option value="vz">VZ (macOS 13+)</option><option value="qemu">QEMU</option>
+              {#if onKrunStack()}<option value="krunkit">krunkit</option>{/if}<option value="vz">VZ (macOS 13+)</option><option value="qemu">QEMU</option>
             </select>
             {#if qemuMissing}
               <div style="font-size: 11px; color: var(--accent-red); margin-top: 6px; display: flex; align-items: flex-start; gap: 4px;">

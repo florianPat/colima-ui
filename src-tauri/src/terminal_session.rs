@@ -151,7 +151,11 @@ pub fn build_spawn_with_env(
     match kind {
         SessionKind::Colima { profile } | SessionKind::Lima { instance: profile } => {
             ensure_valid_profile(profile)?;
-            let name = if profile.is_empty() { "default" } else { profile };
+            let name = match kind {
+                _ if !profile.is_empty() => profile,
+                SessionKind::Lima { .. } => "default",
+                _ => crate::path_util::default_profile(),
+            };
 
             let (ssh_config, host) = match kind {
                 SessionKind::Lima { .. } => {

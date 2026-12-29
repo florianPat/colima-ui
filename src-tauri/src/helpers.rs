@@ -209,6 +209,7 @@ pub fn load_system_info() -> system::SystemInfo {
         docker_version: docker_version.trim().to_string(),
         lima_installed: !lima_version.is_empty(),
         lima_version: lima_version.trim().to_string(),
+        default_profile: crate::path_util::default_profile().to_string(),
     }
 }
 

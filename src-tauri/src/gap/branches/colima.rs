@@ -10,7 +10,7 @@ use gap_proto::ngc::v1::{
 use serde_json::{Value, json};
 
 use super::{
-    BranchOpSpec, MutationCache, arg_bool, arg_opt_str, arg_req_str, arg_str, arg_u32,
+    BranchOpSpec, MutationCache, arg_bool, arg_opt_str, arg_profile, arg_req_str, arg_str, arg_u32,
     build_describe_response, deserialize_input, extract_raw_map, normalize_branch_op, payload_map,
     query_one, resolve_topics, subscribe_sse_topics_async, to_ngc_err,
 };
@@ -100,17 +100,17 @@ impl Connector for ColimaConnector {
                 serde_json::to_value(instances).map_err(to_ngc_err)?
             }
             "instanceStatus" => {
-                let profile = arg_str(&raw, &["profile"], "default");
+                let profile = arg_profile(&raw, &["profile"]);
                 let status = colima::instance_status(profile).await.map_err(to_ngc_err)?;
                 serde_json::to_value(status).map_err(to_ngc_err)?
             }
             "sshCommand" => {
-                let profile = arg_str(&raw, &["profile"], "default");
+                let profile = arg_profile(&raw, &["profile"]);
                 let args = colima::get_ssh_command(profile).await.map_err(to_ngc_err)?;
                 serde_json::to_value(args).map_err(to_ngc_err)?
             }
             "colimaConfig" => {
-                let profile = arg_str(&raw, &["profile"], "default");
+                let profile = arg_profile(&raw, &["profile"]);
                 let snap = colima_config::get_colima_config(profile).await.map_err(to_ngc_err)?;
                 serde_json::to_value(snap).map_err(to_ngc_err)?
             }
@@ -164,12 +164,12 @@ impl Connector for ColimaConnector {
                         Value::String(colima::start_instance(config).await.map_err(to_ngc_err)?)
                     }
                     "stopInstance" => {
-                        let profile = arg_str(&raw, &["profile"], "default");
+                        let profile = arg_profile(&raw, &["profile"]);
                         let force = arg_bool(&raw, &["force"], false);
                         Value::String(colima::stop_instance_inner(profile, force).await.map_err(to_ngc_err)?)
                     }
                     "deleteInstance" => {
-                        let profile = arg_str(&raw, &["profile"], "default");
+                        let profile = arg_profile(&raw, &["profile"]);
                         let force = arg_bool(&raw, &["force"], false);
                         Value::String(colima::delete_instance_inner(profile, force).await.map_err(to_ngc_err)?)
                     }
@@ -185,7 +185,7 @@ impl Connector for ColimaConnector {
                         )
                     }
                     "k8sAction" => {
-                        let profile = arg_str(&raw, &["profile"], "default");
+                        let profile = arg_profile(&raw, &["profile"]);
                         let action = arg_req_str(&raw, &["action"], "action")?;
                         Value::String(colima::kubernetes_action(profile, action).await.map_err(to_ngc_err)?)
                     }
@@ -297,5 +297,5 @@ impl Connector for ColimaConnector {
 }
 
 fn default_profile() -> String {
-    "default".to_owned()
+    crate::path_util::default_profile().to_owned()
 }

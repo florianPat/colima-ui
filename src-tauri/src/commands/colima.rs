@@ -89,6 +89,15 @@ impl StartConfig {
         self.memory = normalize_bytes_to_gib(self.memory);
         self.disk = normalize_bytes_to_gib(self.disk);
     }
+
+    fn apply_krun_defaults(&mut self) {
+        if self.vm_type.is_empty() {
+            self.vm_type = "krunkit".to_string();
+        }
+        if self.mount_type.is_empty() {
+            self.mount_type = "virtiofs".to_string();
+        }
+    }
 }
 
 pub(crate) fn colima_cmd() -> Command {
@@ -107,12 +116,26 @@ pub async fn list_instances() -> Result<Vec<ColimaInstance>, crate::error::Colim
         .map_err(crate::error::ColimaError::from)
 }
 
+/// The krun profile needs guest setup and a login item that only the stack's own
+/// scripts create and remove.
+fn ensure_not_stack_profile(profile: &str, action: &str) -> Result<(), crate::error::ColimaError> {
+    if crate::path_util::krun_prefix().is_some()
+        && (profile.is_empty() || profile == crate::path_util::default_profile())
+    {
+        return Err(crate::error::ColimaError::validation(format!(
+            "The profile '{}' belongs to the krun stack and cannot be {action} here. See ~/.krun-lab/README.md.",
+            crate::path_util::default_profile()
+        )));
+    }
+    Ok(())
+}
+
 /// Does this profile already have a colima.yaml?
 ///
 /// The answer decides whether `start_instance` may pass resource flags — see
 /// the doc comment there.
 fn profile_config_exists(profile: &str) -> bool {
-    let profile = if profile.is_empty() { "default" } else { profile };
+    let profile = if profile.is_empty() { crate::path_util::default_profile() } else { profile };
     crate::instance_reader::colima_home()
         .join(profile)
         .join("colima.yaml")
@@ -141,7 +164,14 @@ pub async fn start_instance(mut config: StartConfig) -> Result<String, crate::er
     crate::validation::ensure_valid_profile(&config.profile)
         .map_err(crate::error::ColimaError::validation)?;
     config.normalize_resources();
+    if config.profile.is_empty() {
+        config.profile = crate::path_util::default_profile().to_string();
+    }
     let is_first_start = !profile_config_exists(&config.profile);
+    if is_first_start && crate::path_util::krun_prefix().is_some() {
+        ensure_not_stack_profile(&config.profile, "set up")?;
+        config.apply_krun_defaults();
+    }
     crate::docker_state::notify_instance_started(&config.profile);
     // The block below takes ownership, so what the record needs is kept here.
     let logged_profile = config.profile.clone();
@@ -365,6 +395,7 @@ pub async fn stop_instance_cli(profile: String, force: bool) -> Result<String, c
 /// Used by HTTP route handlers which don't have access to Tauri managed state.
 pub async fn delete_instance_cli(profile: String, force: bool) -> Result<String, crate::error::ColimaError> {
     crate::validation::ensure_valid_profile(&profile).map_err(crate::error::ColimaError::validation)?;
+    ensure_not_stack_profile(&profile, "deleted")?;
     crate::docker_state::notify_instance_stopping(&profile);
     tokio::task::spawn_blocking(move || {
         let mut args = vec!["delete".to_string()];
@@ -483,6 +514,7 @@ pub async fn delete_instance_inner(
 ) -> Result<String, crate::error::ColimaError> {
     crate::validation::ensure_valid_profile(&profile)
         .map_err(crate::error::ColimaError::validation)?;
+    ensure_not_stack_profile(&profile, "deleted")?;
     crate::docker_state::notify_instance_stopping(&profile);
     let logged_profile = profile.clone();
     let result = async move {

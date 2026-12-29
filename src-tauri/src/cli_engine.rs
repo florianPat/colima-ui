@@ -46,6 +46,7 @@ static KB_INIT: Once = Once::new();
 pub fn init_process_env() {
     ENV_INIT.call_once(|| {
         crate::shell_env::adopt();
+        crate::path_util::adopt_krun_stack();
         crate::path_util::fix_path_env();
     });
 }

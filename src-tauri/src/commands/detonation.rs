@@ -382,7 +382,7 @@ fn is_detonation_context(name: &str) -> bool {
 
 /// Contexts to fall back to when the captured one cannot be restored, in order
 /// of preference. `colima` is what a default Colima install selects.
-const FALLBACK_CONTEXTS: [&str; 2] = ["colima", "default"];
+const FALLBACK_CONTEXTS: [&str; 3] = ["colima-krun", "colima", "default"];
 
 fn restore_docker_context(previous: Option<&str>) {
     // Restoring *to* a detonation context would point the CLI at a VM that is

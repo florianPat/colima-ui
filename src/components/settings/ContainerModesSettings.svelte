@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { defaultProfile } from "../../lib/defaultProfile";
   import { onMount } from "svelte";
   import SettingsSection from "./SettingsSection.svelte";
   import Icon from "../Icon.svelte";
@@ -22,7 +23,7 @@
   let pinInput = $state("");
 
   onMount(() => {
-    void loadContainerModes("default");
+    void loadContainerModes(defaultProfile());
   });
 
   function modeLabel(mode: ContainerMode): string {
@@ -32,7 +33,7 @@
   }
 
   async function handleSuggest() {
-    const res = await suggestContainerModeProfiles({ useAi: true, apply: false }, "default");
+    const res = await suggestContainerModeProfiles({ useAi: true, apply: false }, defaultProfile());
     if (!res) {
       globalToast(
         "error",
@@ -51,7 +52,7 @@
     }
     const updated = await updateContainerModeConfig(
       { linkVmResources: true, vmProfiles },
-      "default",
+      defaultProfile(),
     );
     if (updated) {
       clearContainerModeSuggestion();

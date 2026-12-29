@@ -348,13 +348,13 @@ pub enum VmCommand {
 
     /// Show detailed status for a Colima profile
     Status {
-        #[arg(default_value = "default")]
+        #[arg(default_value = crate::path_util::default_profile())]
         profile: String,
     },
 
     /// Start a Colima profile (preserves colima.yaml unless override flags are supplied)
     Start {
-        #[arg(default_value = "default")]
+        #[arg(default_value = crate::path_util::default_profile())]
         profile: String,
         #[arg(long = "cpus", visible_alias = "cpu")]
         cpus: Option<u32>,
@@ -374,7 +374,7 @@ pub enum VmCommand {
 
     /// Stop a running Colima profile
     Stop {
-        #[arg(default_value = "default")]
+        #[arg(default_value = crate::path_util::default_profile())]
         profile: String,
         #[arg(short, long)]
         force: bool,
@@ -382,7 +382,7 @@ pub enum VmCommand {
 
     /// Restart a Colima profile
     Restart {
-        #[arg(default_value = "default")]
+        #[arg(default_value = crate::path_util::default_profile())]
         profile: String,
     },
 
@@ -395,7 +395,7 @@ pub enum VmCommand {
 
     /// Run an SSH command inside a Colima VM (or print SSH command when cmd is omitted)
     Ssh {
-        #[arg(default_value = "default")]
+        #[arg(default_value = crate::path_util::default_profile())]
         profile: String,
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         cmd: Vec<String>,
@@ -404,7 +404,7 @@ pub enum VmCommand {
     /// Create and join a K3s worker Colima node
     #[command(name = "create-worker")]
     CreateWorker {
-        #[arg(long = "master-profile", default_value = "default")]
+        #[arg(long = "master-profile", default_value = crate::path_util::default_profile())]
         master_profile: String,
         #[arg(long = "worker-profile", default_value = "k3s-worker-1")]
         worker_profile: String,
@@ -429,7 +429,7 @@ pub enum VmCommand {
 pub enum ConfigCommand {
     /// Read managed colima.yaml fields for a profile
     Get {
-        #[arg(long, default_value = "default")]
+        #[arg(long, default_value = crate::path_util::default_profile())]
         profile: String,
     },
 
@@ -438,7 +438,7 @@ pub enum ConfigCommand {
         /// Inline YAML/JSON snippet or `@path/to/file.yaml`
         #[arg(long)]
         yaml: String,
-        #[arg(long, default_value = "default")]
+        #[arg(long, default_value = crate::path_util::default_profile())]
         profile: String,
     },
 
@@ -447,7 +447,7 @@ pub enum ConfigCommand {
         /// Inline YAML/JSON snippet or `@path/to/file.yaml`
         #[arg(long)]
         yaml: String,
-        #[arg(long, default_value = "default")]
+        #[arg(long, default_value = crate::path_util::default_profile())]
         profile: String,
         #[arg(long)]
         restart: bool,
@@ -487,7 +487,7 @@ pub enum PresetsCommand {
 
     /// List container snapshots recorded for presets
     Snapshots {
-        #[arg(long, default_value = "default")]
+        #[arg(long, default_value = crate::path_util::default_profile())]
         profile: String,
     },
 }
@@ -708,7 +708,7 @@ pub enum ImportCommand {
     Run {
         #[arg(long = "from", visible_alias = "engine")]
         from: String,
-        #[arg(long = "profile", default_value = "default")]
+        #[arg(long = "profile", default_value = crate::path_util::default_profile())]
         profile: String,
         #[arg(long = "image")]
         images: Vec<String>,
@@ -1277,21 +1277,21 @@ pub enum ModelsCommand {
     /// List AI models installed in the VM runner
     #[command(visible_alias = "ls")]
     List {
-        #[arg(long, default_value = "default")]
+        #[arg(long, default_value = crate::path_util::default_profile())]
         profile: String,
     },
 
     /// Pull an AI model into the VM runner
     Pull {
         model: String,
-        #[arg(long, default_value = "default")]
+        #[arg(long, default_value = crate::path_util::default_profile())]
         profile: String,
     },
 
     /// Serve an AI model on a local port
     Serve {
         model: String,
-        #[arg(long, default_value = "default")]
+        #[arg(long, default_value = crate::path_util::default_profile())]
         profile: String,
         #[arg(long, default_value_t = 11434)]
         port: u16,
@@ -1300,7 +1300,7 @@ pub enum ModelsCommand {
     /// Delete an AI model from the VM runner
     Delete {
         model: String,
-        #[arg(long, default_value = "default")]
+        #[arg(long, default_value = crate::path_util::default_profile())]
         profile: String,
     },
 }
@@ -1963,14 +1963,14 @@ pub struct TuiArgs {
 pub enum ModeCommand {
     /// Show active container mode, saved snapshots, pinned containers, and sync drift
     Status {
-        #[arg(long, default_value = "default")]
+        #[arg(long, default_value = crate::path_util::default_profile())]
         profile: String,
     },
 
     /// Switch active container mode (`minimum`, `normal`, or `maximum`)
     Switch {
         mode: String,
-        #[arg(long, default_value = "default")]
+        #[arg(long, default_value = crate::path_util::default_profile())]
         profile: String,
         #[arg(long = "dry-run")]
         dry_run: bool,
@@ -1985,27 +1985,27 @@ pub enum ModeCommand {
     /// Save current running containers to a mode snapshot (defaults to active mode)
     Save {
         mode: Option<String>,
-        #[arg(long, default_value = "default")]
+        #[arg(long, default_value = crate::path_util::default_profile())]
         profile: String,
     },
 
     /// Pin a container so it is never stopped when switching down to Minimum/Normal
     Pin {
         name: String,
-        #[arg(long, default_value = "default")]
+        #[arg(long, default_value = crate::path_util::default_profile())]
         profile: String,
     },
 
     /// Unpin a container from Container Modes
     Unpin {
         name: String,
-        #[arg(long, default_value = "default")]
+        #[arg(long, default_value = crate::path_util::default_profile())]
         profile: String,
     },
 
     /// Ask AI (with hardware-calibrated fallback) to suggest Minimum/Normal/Maximum VM CPU/RAM profiles
     Suggest {
-        #[arg(long, default_value = "default")]
+        #[arg(long, default_value = crate::path_util::default_profile())]
         profile: String,
         /// Apply suggested VM profiles immediately and enable VM resource linking
         #[arg(long)]

@@ -809,7 +809,7 @@ async fn perform(action: HealAction, container_id: &str) -> Result<(), String> {
 
 /// Directly execute a healing action against a given target (or default instance).
 pub async fn execute_heal(action: HealAction) -> Result<(), String> {
-    perform_inner(action, "default").await
+    perform_inner(action, crate::path_util::default_profile()).await
 }
 
 pub async fn execute_heal_target(action: HealAction, target: &str) -> Result<(), String> {
@@ -831,7 +831,7 @@ async fn perform_inner(action: HealAction, container_id: &str) -> Result<(), Str
             .map_err(|e| e.to_string()),
         HealAction::RestartVm => {
             let profile = if container_id.is_empty() {
-                "default".to_string()
+                crate::path_util::default_profile().to_string()
             } else {
                 container_id.to_string()
             };

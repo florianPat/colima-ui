@@ -85,6 +85,7 @@ pub fn run() {
     //  2. A custom `XDG_CONFIG_HOME` exported in `.zshenv` wins over our
     //     `$HOME/.config` fallback below.
     shell_env::adopt();
+    path_util::adopt_krun_stack();
 
     let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".to_string());
     let xdg_absent = match std::env::var("XDG_CONFIG_HOME") {

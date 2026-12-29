@@ -39,6 +39,7 @@ pub struct SystemInfo {
     pub docker_version: String,
     pub lima_installed: bool,
     pub lima_version: String,
+    pub default_profile: String,
 }
 
 /// Probe a tool's version, resolving it through the fixed PATH so it also works
@@ -153,6 +154,7 @@ pub async fn check_system() -> Result<SystemInfo, crate::error::ColimaError> {
         docker_version,
         lima_installed,
         lima_version,
+        default_profile: crate::path_util::default_profile().to_string(),
     })
 }
 
@@ -1280,6 +1282,7 @@ mod tests {
             docker_version: String::new(),
             lima_installed: false,
             lima_version: String::new(),
+            default_profile: String::new(),
         };
         assert!(!has_any_tool_detected(&all_false));
         cache_if_detected(&cache, &all_false);

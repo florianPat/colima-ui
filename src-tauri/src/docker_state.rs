@@ -528,7 +528,7 @@ pub async fn start_docker_watcher(app: AppHandle, state: Arc<RwLock<DockerState>
 
         let (detected_host, detected_profile) = match crate::path_util::detect_docker_host() {
             Some((h, p)) => (h, p),
-            None => (String::new(), "default".to_string()),
+            None => (String::new(), crate::path_util::default_profile().to_string()),
         };
 
         // Stream Docker events until connection drops

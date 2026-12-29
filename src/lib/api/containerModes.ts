@@ -1,3 +1,4 @@
+import { defaultProfile } from "../defaultProfile";
 import { gapOp } from "./gapClient";
 
 export type ContainerMode = "minimum" | "normal" | "maximum";
@@ -139,10 +140,10 @@ export interface ModeConfigPatch {
 }
 
 export const containerModesApi = {
-  getOverview: (profile = "default") =>
+  getOverview: (profile = defaultProfile()) =>
     gapOp<ContainerModesOverview>("query", "containerModes", { profile }),
 
-  previewSwitch: (targetMode: ContainerMode, profile = "default") =>
+  previewSwitch: (targetMode: ContainerMode, profile = defaultProfile()) =>
     gapOp<ModeSwitchPlan>("query", "previewContainerModeSwitch", {
       profile,
       targetMode,
@@ -151,7 +152,7 @@ export const containerModesApi = {
   switchMode: (
     targetMode: ContainerMode,
     options: ModeSwitchOptions = {},
-    profile = "default",
+    profile = defaultProfile(),
   ) =>
     gapOp<ModeSwitchResult>("mutation", "switchContainerMode", {
       profile,
@@ -163,7 +164,7 @@ export const containerModesApi = {
     mode?: ContainerMode,
     customNames?: string[],
     source = "manual",
-    profile = "default",
+    profile = defaultProfile(),
   ) =>
     gapOp<ContainerModesOverview>("mutation", "saveContainerModeSnapshot", {
       profile,
@@ -172,19 +173,19 @@ export const containerModesApi = {
       source,
     }),
 
-  setConfig: (patch: ModeConfigPatch, profile = "default") =>
+  setConfig: (patch: ModeConfigPatch, profile = defaultProfile()) =>
     gapOp<ContainerModesOverview>("mutation", "setContainerModeConfig", {
       profile,
       ...patch,
     }),
 
-  resetMode: (mode: ContainerMode, profile = "default") =>
+  resetMode: (mode: ContainerMode, profile = defaultProfile()) =>
     gapOp<ContainerModesOverview>("mutation", "resetContainerMode", {
       profile,
       mode,
     }),
 
-  suggestProfiles: (options: ModeSuggestOptions = {}, profile = "default") =>
+  suggestProfiles: (options: ModeSuggestOptions = {}, profile = defaultProfile()) =>
     gapOp<ModeProfileSuggestion>("mutation", "suggestContainerModeProfiles", {
       profile,
       ...options,

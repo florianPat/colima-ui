@@ -49,7 +49,7 @@ pub const MANAGED_FIELDS: &[&str] = &[
 ];
 
 const VALID_RUNTIMES: &[&str] = &["docker", "containerd", "incus"];
-const VALID_VM_TYPES: &[&str] = &["qemu", "vz"];
+const VALID_VM_TYPES: &[&str] = &["qemu", "vz", "krunkit"];
 const VALID_MOUNT_TYPES: &[&str] = &["sshfs", "9p", "virtiofs"];
 
 // ===== Wire types =====
@@ -147,7 +147,7 @@ pub struct ApplyResult {
 /// [`write_atomic`], where the path does exist and the check is meaningful.
 fn config_path(home: &Path, profile: &str) -> Result<PathBuf, ColimaError> {
     crate::validation::ensure_valid_profile(profile).map_err(ColimaError::validation)?;
-    let profile = if profile.is_empty() { "default" } else { profile };
+    let profile = if profile.is_empty() { crate::path_util::default_profile() } else { profile };
     Ok(home.join(profile).join("colima.yaml"))
 }
 

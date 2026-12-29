@@ -46,6 +46,40 @@ const USER_PATHS: &[&str] = &[
 /// The computed PATH, stored for use by `apply_path_to_cmd()` in late-spawned contexts.
 static COMPUTED_PATH: std::sync::OnceLock<String> = std::sync::OnceLock::new();
 
+static KRUN_PREFIX: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+/// The installed krun stack, unless `COLIMA_HOME` points somewhere else.
+fn find_krun_prefix(home: &std::path::Path, colima_home: Option<&str>) -> Option<PathBuf> {
+    let prefix = home.join(".krun-lab");
+    let selected = colima_home
+        .map(str::trim)
+        .filter(|v| !v.is_empty())
+        .is_none_or(|v| std::path::Path::new(v) == prefix.join("home"));
+    (selected && prefix.join("bin/krun-colima").is_file()).then_some(prefix)
+}
+
+/// Point this process at the krun stack if it is installed, as its `krun-colima`
+/// wrapper does. Same threading rule as [`fix_path_env`], and must run before it.
+pub fn adopt_krun_stack() {
+    let Ok(home) = env::var("HOME") else { return };
+    let Some(prefix) = find_krun_prefix(std::path::Path::new(&home), env::var("COLIMA_HOME").ok().as_deref()) else {
+        return;
+    };
+    let path = env::var("PATH").unwrap_or_default();
+    env::set_var("COLIMA_HOME", prefix.join("home"));
+    env::set_var("PATH", format!("{0}/libexec:{0}/lima/bin:{path}", prefix.display()));
+    let _ = KRUN_PREFIX.set(prefix);
+}
+
+pub fn krun_prefix() -> Option<&'static std::path::Path> {
+    KRUN_PREFIX.get().map(PathBuf::as_path)
+}
+
+/// The profile meant when none is named.
+pub fn default_profile() -> &'static str {
+    if krun_prefix().is_some() { "krun" } else { "default" }
+}
+
 /// `~/.colima-ui` — where this app keeps everything it writes.
 ///
 /// Extracted when a third caller appeared (crash reports). Two ad-hoc copies of
@@ -538,10 +572,10 @@ pub fn detect_docker_host() -> Option<(String, String)> {
             if trimmed.starts_with("unix://") {
                 let sock_path = std::path::Path::new(trimmed.trim_start_matches("unix://"));
                 if probe_docker_socket_cached(sock_path) {
-                    return Some((trimmed.to_string(), "default".to_string()));
+                    return Some((trimmed.to_string(), default_profile().to_string()));
                 }
             } else {
-                return Some((trimmed.to_string(), "default".to_string()));
+                return Some((trimmed.to_string(), default_profile().to_string()));
             }
         }
     }
@@ -894,5 +928,22 @@ mod tests {
     fn test_ensure_private_dir_allows_system_temp_dir() {
         ensure_private_dir(&std::env::temp_dir())
             .expect("ensure_private_dir must succeed without chmodding system temp_dir");
+    }
+
+    #[test]
+    fn krun_stack_is_used_only_when_installed_and_not_overridden() {
+        let home = std::env::temp_dir().join(format!("cui-krun-{}", uuid::Uuid::now_v7()));
+        let prefix = home.join(".krun-lab");
+        assert_eq!(find_krun_prefix(&home, None), None);
+
+        std::fs::create_dir_all(prefix.join("bin")).unwrap();
+        std::fs::write(prefix.join("bin/krun-colima"), "").unwrap();
+        let own_home = prefix.join("home");
+        assert_eq!(find_krun_prefix(&home, None), Some(prefix.clone()));
+        assert_eq!(find_krun_prefix(&home, Some("")), Some(prefix.clone()));
+        assert_eq!(find_krun_prefix(&home, own_home.to_str()), Some(prefix.clone()));
+        assert_eq!(find_krun_prefix(&home, Some("/elsewhere")), None);
+
+        std::fs::remove_dir_all(&home).unwrap();
     }
 }
