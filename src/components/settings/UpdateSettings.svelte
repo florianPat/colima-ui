@@ -53,6 +53,14 @@
           </button>
         {/if}
       </div>
+    {:else if updates.status?.setup}
+      <div class="update-row">
+        <span>{t("updates.stack", { default: "VM package" })}</span>
+        <span class="update-version">{t("setup.missing", { default: "not installed" })}</span>
+        <button type="button" class="btn btn-primary" onclick={() => openUpdatePopup("stack")}>
+          {t("setup.start", { default: "Set up" })}
+        </button>
+      </div>
     {/if}
 
     {#if configured}

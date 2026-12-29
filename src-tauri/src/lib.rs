@@ -285,6 +285,12 @@ pub fn run() {
             commands::stack::stack_containers,
             commands::stack::stack_install,
             commands::stack::stack_dismiss,
+            commands::stack::stack_setup_info,
+            commands::stack::stack_setup,
+            commands::stack::stack_migration_plan,
+            commands::stack::stack_migrate,
+            commands::stack::stack_migration_dismiss,
+            commands::stack::stack_activate,
             commands::stack::app_restart,
             // Best-effort closed-vocabulary UI telemetry funnel (Thin Shell)
             telemetry::telemetry_feature_used,

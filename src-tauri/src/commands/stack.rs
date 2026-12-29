@@ -1,8 +1,9 @@
-//! Updates the VM stack in `~/.krun-lab` from the bundle that ships inside the app.
+//! Installs and updates the VM stack in `~/.krun-lab` from the bundle that ships inside the app,
+//! and copies the data of another Docker engine into it.
 //!
-//! `install.sh` runs detached and reports through files in `~/.colima-ui/stack`,
-//! so an update survives closing the app and any later start can follow it:
-//! `lock` is held as long as it runs, `exit` holds its exit code afterwards.
+//! `install.sh` and `krun-migrate` run detached and report through files in `~/.colima-ui/stack`
+//! and `~/.colima-ui/migrate`, so they survive closing the app and any later start can follow them:
+//! `lock` is held as long as one runs, `exit` holds its exit code afterwards.
 
 use serde::Serialize;
 use std::fs::{self, File};
@@ -15,10 +16,10 @@ use tauri::Manager;
 const PROFILE: &str = "krun";
 const LOG_TAIL: usize = 64 * 1024;
 
-/// stdin is the lock: only this shell holds it. The VM processes that `install.sh`
+/// stdin is the lock: only this shell holds it. The VM processes that a script
 /// leaves behind get /dev/null and cannot keep the lock.
 const RUNNER: &str = r#"cd "$0" || exit
-/bin/bash work/*/install.sh "$@" </dev/null >log 2>&1
+/bin/bash "$@" </dev/null >log 2>&1
 rc=$?
 rm -rf work
 echo "$rc" >exit.new && mv exit.new exit"#;
@@ -52,7 +53,32 @@ pub struct UpdateStatus {
     installed: Option<String>,
     bundled: Option<String>,
     offered: bool,
+    /// The app brings a VM package and none is installed completely.
+    setup: bool,
+    /// False until the first start after the setup, see `adopt_krun_stack`.
+    adopted: bool,
     run: Run,
+    migration: Run,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SetupInfo {
+    cpus: u32,
+    memory: u32,
+    disk: u32,
+    max_cpus: u32,
+    max_memory: u32,
+    free_gib: Option<u64>,
+    docker_cli: bool,
+    /// Values for `krun-migrate --from`.
+    sources: Vec<String>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct MigrationPlan {
+    ok: bool,
+    lines: Vec<String>,
 }
 
 #[derive(Debug, PartialEq, Eq, Serialize)]
@@ -108,6 +134,33 @@ fn path_outside_stack(path: &str, prefix: &Path) -> String {
         .join(":")
 }
 
+fn sysctl(name: &str) -> Option<u64> {
+    let out = Command::new("/usr/sbin/sysctl").args(["-n", name]).output().ok()?;
+    String::from_utf8_lossy(&out.stdout).trim().parse().ok()
+}
+
+fn free_gib(dir: &Path) -> Option<u64> {
+    let out = Command::new("/bin/df").arg("-Pk").arg(dir).output().ok()?;
+    let text = String::from_utf8_lossy(&out.stdout).into_owned();
+    let kib: u64 = text.lines().nth(1)?.split_whitespace().nth(3)?.parse().ok()?;
+    Some(kib / 1024 / 1024)
+}
+
+/// The engines on this Mac that `krun-migrate` can read, from `docker context ls`.
+fn migration_sources(contexts: &str, prefix: &Path) -> Vec<String> {
+    let own = format!("unix://{}/", prefix.display());
+    contexts
+        .lines()
+        .filter_map(|line| line.split_once('\t'))
+        .filter(|(_, endpoint)| endpoint.starts_with("unix://") && !endpoint.starts_with(&own))
+        .filter_map(|(name, _)| match name {
+            "desktop-linux" => Some("desktop".to_owned()),
+            "orbstack" | "colima" => Some(name.to_owned()),
+            _ => name.strip_prefix("colima-").map(|profile| format!("colima:{profile}")),
+        })
+        .collect()
+}
+
 struct Stack {
     home: PathBuf,
     dir: PathBuf,
@@ -117,6 +170,10 @@ impl Stack {
     fn new(home: PathBuf) -> Self {
         let dir = home.join(".colima-ui/stack");
         Self { home, dir }
+    }
+
+    fn migration(&self) -> Self {
+        Self { home: self.home.clone(), dir: self.home.join(".colima-ui/migrate") }
     }
 
     fn from_env() -> Result<Self, String> {
@@ -189,28 +246,47 @@ impl Stack {
         }
     }
 
+    fn is_busy(&self) -> bool {
+        let stack = Self::new(self.home.clone());
+        stack.migration().read_run().state == RunState::Running
+            || stack.read_run().state == RunState::Running
+            || installer_process_exists()
+    }
+
     fn start(&self, tarball: &Path, args: &[&str]) -> Result<(), String> {
-        let _access = LOCK_ACCESS.lock().unwrap_or_else(PoisonError::into_inner);
         let bundle = bundle_name(tarball).ok_or("not a VM package")?.to_owned();
+        self.launch(&bundle, args, || {
+            let script = self.unpack(tarball)?;
+            self.drop_old_bundles(&bundle);
+            Ok(script)
+        })
+    }
+
+    fn launch(
+        &self,
+        name: &str,
+        args: &[&str],
+        prepare: impl FnOnce() -> Result<PathBuf, String>,
+    ) -> Result<(), String> {
+        const BUSY: &str = "The VM package is being installed or data is being copied.";
+        let _access = LOCK_ACCESS.lock().unwrap_or_else(PoisonError::into_inner);
+        if self.is_busy() {
+            return Err(BUSY.to_owned());
+        }
         crate::path_util::ensure_private_dir(&self.dir).map_err(|e| e.to_string())?;
         let lock = self.lock_file().map_err(|e| e.to_string())?;
-        if lock.try_lock().is_err() || installer_process_exists() {
-            return Err("The VM package is already being installed.".to_owned());
+        if lock.try_lock().is_err() {
+            return Err(BUSY.to_owned());
         }
         self.clear()?;
-        let prepared = self.unpack(tarball).and_then(|()| {
-            self.drop_old_bundles(&bundle);
-            fs::write(self.dir.join("bundle"), &bundle).map_err(|e| e.to_string())?;
-            let prefix = self.prefix();
-            let path = path_outside_stack(&std::env::var("PATH").unwrap_or_default(), &prefix);
-            Command::new("/bin/bash")
+        let started = prepare().and_then(|script| {
+            fs::write(self.dir.join("bundle"), name).map_err(|e| e.to_string())?;
+            self.command("/bin/bash")
                 .arg("-c")
                 .arg(RUNNER)
                 .arg(&self.dir)
+                .arg(script)
                 .args(args)
-                .env("HOME", &self.home)
-                .env("PATH", path)
-                .env_remove("COLIMA_HOME")
                 .stdin(lock)
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
@@ -219,7 +295,7 @@ impl Stack {
                 .spawn()
                 .map_err(|e| e.to_string())
         });
-        match prepared {
+        match started {
             Ok(mut child) => {
                 std::thread::spawn(move || child.wait());
                 Ok(())
@@ -231,7 +307,16 @@ impl Stack {
         }
     }
 
-    fn unpack(&self, tarball: &Path) -> Result<(), String> {
+    /// The scripts expect the environment of a terminal, not the one this app points at the stack.
+    fn command(&self, program: impl AsRef<std::ffi::OsStr>) -> Command {
+        let path = path_outside_stack(&std::env::var("PATH").unwrap_or_default(), &self.prefix());
+        let mut command = Command::new(program);
+        command.env("HOME", &self.home).env("PATH", path).env_remove("COLIMA_HOME");
+        command
+    }
+
+    /// Returns the path of the unpacked `install.sh`.
+    fn unpack(&self, tarball: &Path) -> Result<PathBuf, String> {
         let kept = self.keep(tarball).map_err(|e| e.to_string())?;
         let work = self.dir.join("work");
         fs::create_dir(&work).map_err(|e| e.to_string())?;
@@ -243,7 +328,12 @@ impl Stack {
             .output()
             .map_err(|e| e.to_string())?;
         if out.status.success() {
-            return Ok(());
+            return fs::read_dir(&work)
+                .map_err(|e| e.to_string())?
+                .flatten()
+                .map(|entry| entry.path().join("install.sh"))
+                .find(|script| script.is_file())
+                .ok_or_else(|| "The VM package contains no install.sh.".to_owned());
         }
         // A copy that cannot be unpacked would make every retry fail.
         let _ = fs::remove_file(kept);
@@ -280,10 +370,76 @@ impl Stack {
         UpdateStatus {
             updater_configured,
             offered: is_offered(installed.as_deref(), bundled_name.as_deref(), self.unfinished()),
+            setup: installed.is_none() && bundled_name.is_some(),
+            adopted: crate::path_util::krun_prefix().is_some(),
             installed,
             bundled: bundled_name,
             run: self.run(),
+            migration: self.migration().run(),
         }
+    }
+
+    fn migration_sources(&self) -> Vec<String> {
+        self.command("docker")
+            .args(["context", "ls", "--format", "{{.Name}}\t{{.DockerEndpoint}}"])
+            .output()
+            .map_or_default(|out| migration_sources(&String::from_utf8_lossy(&out.stdout), &self.prefix()))
+    }
+
+    fn setup_info(&self) -> SetupInfo {
+        let max_cpus = sysctl("hw.ncpu").and_then(|n| u32::try_from(n).ok()).unwrap_or(4);
+        let max_memory = sysctl("hw.memsize").and_then(|n| u32::try_from(n >> 30).ok()).unwrap_or(8);
+        SetupInfo {
+            cpus: max_cpus,
+            memory: (max_memory / 2).clamp(4, 16),
+            disk: 100,
+            max_cpus,
+            max_memory,
+            free_gib: free_gib(&self.home),
+            docker_cli: self.command("docker").arg("--version").output().is_ok_and(|out| out.status.success()),
+            sources: self.migration_sources(),
+        }
+    }
+
+    fn migrate_args<'a>(&self, source: &'a str, images: bool) -> Result<Vec<&'a str>, String> {
+        if !self.migration_sources().iter().any(|known| known == source) {
+            return Err(format!("There is no Docker engine {source} to copy from."));
+        }
+        let mut args = vec!["--from", source];
+        if images {
+            args.push("--images");
+        }
+        Ok(args)
+    }
+
+    fn plan_migration(&self, source: &str, images: bool) -> Result<MigrationPlan, String> {
+        let out = self
+            .command("/bin/bash")
+            .arg(self.prefix().join("bin/krun-migrate"))
+            .args(self.migrate_args(source, images)?)
+            .arg("--dry-run")
+            .stdin(Stdio::null())
+            .output()
+            .map_err(|e| e.to_string())?;
+        let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+        Ok(MigrationPlan { ok: out.status.success(), lines: text.lines().map(str::to_owned).collect() })
+    }
+
+    fn migrate(&self, source: &str, images: bool) -> Result<(), String> {
+        let args = self.migrate_args(source, images)?;
+        self.migration().launch(source, &args, || Ok(self.prefix().join("bin/krun-migrate")))
+    }
+
+    fn activate(&self) -> Result<(), String> {
+        let out = self
+            .command("docker")
+            .args(["context", "use", &format!("colima-{PROFILE}")])
+            .output()
+            .map_err(|e| e.to_string())?;
+        if out.status.success() {
+            return Ok(());
+        }
+        Err(String::from_utf8_lossy(&out.stderr).trim().to_owned())
     }
 
     fn running_containers(&self) -> Result<Vec<AffectedContainer>, String> {
@@ -361,6 +517,58 @@ pub async fn stack_containers() -> Result<Vec<AffectedContainer>, String> {
 pub async fn stack_install(app: tauri::AppHandle) -> Result<(), String> {
     let tarball = bundled(&app).ok_or("This build contains no VM package.")?;
     blocking(move |stack| stack.start(&tarball, &["--profile", PROFILE])).await
+}
+
+#[tauri::command]
+pub async fn stack_setup_info() -> Result<SetupInfo, String> {
+    blocking(|stack| Ok(stack.setup_info())).await
+}
+
+/// Without `activate` the user's current engine stays the one that `docker` talks to.
+#[tauri::command]
+pub async fn stack_setup(
+    app: tauri::AppHandle,
+    cpus: u32,
+    memory: u32,
+    disk: u32,
+    autostart: bool,
+    activate: bool,
+) -> Result<(), String> {
+    let tarball = bundled(&app).ok_or("This build contains no VM package.")?;
+    let numbers = [cpus, memory, disk].map(|n| n.to_string());
+    blocking(move |stack| {
+        let mut args = vec![
+            "--profile", PROFILE, "--cpus", &numbers[0], "--memory", &numbers[1], "--disk", &numbers[2],
+        ];
+        if !autostart {
+            args.push("--no-autostart");
+        }
+        if !activate {
+            args.push("--no-activate");
+        }
+        stack.start(&tarball, &args)
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn stack_migration_plan(source: String, images: bool) -> Result<MigrationPlan, String> {
+    blocking(move |stack| stack.plan_migration(&source, images)).await
+}
+
+#[tauri::command]
+pub async fn stack_migrate(source: String, images: bool) -> Result<(), String> {
+    blocking(move |stack| stack.migrate(&source, images)).await
+}
+
+#[tauri::command]
+pub async fn stack_migration_dismiss() -> Result<(), String> {
+    blocking(|stack| stack.migration().dismiss()).await
+}
+
+#[tauri::command]
+pub async fn stack_activate() -> Result<(), String> {
+    blocking(|stack| stack.activate()).await
 }
 
 #[tauri::command]
@@ -548,6 +756,34 @@ mod tests {
         let path = tarball(&home, "krun-lab-20261229-5", "exit 0\n");
         stack.start(&path, &[]).unwrap();
         assert_eq!(wait_while_running(&stack).code, Some(0));
+    }
+
+    #[test]
+    fn finds_the_engines_that_can_be_copied() {
+        let contexts = "default\tunix:///var/run/docker.sock\ndesktop-linux\tunix:///h/.docker/run/docker.sock\n\
+            orbstack\tunix:///h/.orbstack/run/docker.sock\ncolima\tunix:///h/.colima/default/docker.sock\n\
+            colima-work\tunix:///h/.colima/work/docker.sock\ncolima-krun\tunix:///h/.krun-lab/home/krun/docker.sock\n\
+            colima-far\tssh://server\n";
+        assert_eq!(
+            migration_sources(contexts, Path::new("/h/.krun-lab")),
+            ["desktop", "orbstack", "colima", "colima:work"]
+        );
+    }
+
+    #[test]
+    fn copying_and_installing_exclude_each_other() {
+        let _serial = SERIAL.lock().unwrap_or_else(PoisonError::into_inner);
+        let (home, stack) = fixture("krun-lab-20261229-3");
+        let script = home.0.join("migrate");
+        fs::write(&script, WAITING).unwrap();
+        stack.migration().launch("desktop", &[], || Ok(script.clone())).unwrap();
+        assert!(stack.start(&tarball(&home, "krun-lab-20261229-4", ""), &[]).is_err());
+        assert_eq!(stack.run().state, RunState::Idle);
+
+        fs::write(home.0.join("go"), "").unwrap();
+        let run = wait_while_running(&stack.migration());
+        assert_eq!((run.code, run.bundle.as_str()), (Some(0), "desktop"));
+        assert!(script.exists());
     }
 
     #[test]

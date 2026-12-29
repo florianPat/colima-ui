@@ -17,6 +17,8 @@ cask "colima-ui-krun" do
   auto_updates true
   depends_on arch: :arm64
   depends_on formula: "docker"
+  depends_on formula: "docker-buildx"
+  depends_on formula: "docker-compose"
   # colima and limactl in the VM package are built for the macOS of the build machine.
   depends_on macos: ">= :golden_gate"
 

@@ -28,7 +28,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   for (const key of Object.keys(settings)) delete settings[key];
   Object.assign(updates, { status: null, available: null, checking: false, downloading: false, error: null, popup: null });
-  status = { updaterConfigured: true, installed: "krun-lab-20261229-3", bundled: "krun-lab-20261229-3", offered: false, run: idle };
+  status = { updaterConfigured: true, installed: "krun-lab-20261229-3", bundled: "krun-lab-20261229-3", offered: false, setup: false, adopted: true, run: idle, migration: idle };
   check.mockResolvedValue(null);
   invoke.mockImplementation(async (cmd: string) => {
     if (cmd === "update_status") return structuredClone(status);

@@ -7,7 +7,7 @@
   import { startTransferNotifications } from "./lib/transferNotifications";
   import { startAnnouncements } from "./lib/announcements";
   import { startAlertNotifications } from "./lib/alertNotifications";
-  import { startUpdateChecks } from "./lib/updates.svelte";
+  import { SETUP_KEY, startUpdateChecks, updates } from "./lib/updates.svelte";
   import { startUiBridge } from "./lib/uiBridge";
   import * as Icons from "./components/Icons.svelte";
 
@@ -31,6 +31,7 @@
   import Help from "./pages/Help.svelte";
 
   import SetupWizard from "./components/SetupWizard.svelte";
+  import StackSetup from "./components/StackSetup.svelte";
   import UpdateModal from "./components/UpdateModal.svelte";
   import GettingStartedTour from "./components/GettingStartedTour.svelte";
   import ErrorBoundary from "./components/ErrorBoundary.svelte";
@@ -116,12 +117,22 @@
   });
 
   $effect(() => {
-    if (appState.isSettingsLoaded) {
-      if (getAppSetting("colimaui_setup_complete") !== "true" && !showWizard && !showTour) {
-        showWizard = true;
-      }
+    if (appState.isSettingsLoaded && updates.loaded && !updates.setupOpen) {
+      const firstRun = getAppSetting("colimaui_setup_complete") !== "true" && !showWizard && !showTour;
+      if (getAppSetting(SETUP_KEY) || (firstRun && updates.status?.setup)) updates.setupOpen = true;
+      else if (firstRun) showWizard = true;
     }
   });
+
+  function offerTour() {
+    if (getAppSetting("colimaui_tour_complete") !== "true") setTimeout(() => showTour = true, 300);
+  }
+
+  function closeWizard() {
+    showWizard = false;
+    setAppSetting("colimaui_setup_complete", "true");
+    offerTour();
+  }
 
   onMount(() => {
     // Redact secrets from any uncaught frontend error before it hits the console.
@@ -291,24 +302,10 @@
 
   <ErrorDetailPanel />
 
-  {#if showWizard}
-    <SetupWizard
-      systemInfo={dashboardState.systemInfo}
-      onComplete={() => {
-        showWizard = false;
-        setAppSetting("colimaui_setup_complete", "true");
-        if (getAppSetting("colimaui_tour_complete") !== "true") {
-          setTimeout(() => showTour = true, 300);
-        }
-      }}
-      onSkip={() => {
-        showWizard = false;
-        setAppSetting("colimaui_setup_complete", "true");
-        if (getAppSetting("colimaui_tour_complete") !== "true") {
-          setTimeout(() => showTour = true, 300);
-        }
-      }}
-    />
+  {#if updates.setupOpen}
+    <StackSetup onClose={() => { updates.setupOpen = false; offerTour(); }} />
+  {:else if showWizard}
+    <SetupWizard systemInfo={dashboardState.systemInfo} onComplete={closeWizard} onSkip={closeWizard} />
   {/if}
 
   {#if showTour}

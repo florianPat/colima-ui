@@ -5,19 +5,24 @@ import { invokeThinShell } from "./api/client";
 import { isRunningInTauri } from "./env";
 import { getAppSetting, setAppSetting } from "./settingsStore.svelte";
 
+export interface DetachedRun {
+  state: "idle" | "running" | "interrupted" | "finished";
+  bundle: string;
+  code: number | null;
+  steps: string[];
+  log: string;
+}
+
 /** Mirrors `UpdateStatus` in `src-tauri/src/commands/stack.rs`. */
 export interface UpdateStatus {
   updaterConfigured: boolean;
   installed: string | null;
   bundled: string | null;
   offered: boolean;
-  run: {
-    state: "idle" | "running" | "interrupted" | "finished";
-    bundle: string;
-    code: number | null;
-    steps: string[];
-    log: string;
-  };
+  setup: boolean;
+  adopted: boolean;
+  run: DetachedRun;
+  migration: DetachedRun;
 }
 
 export interface AffectedContainer {
@@ -27,6 +32,8 @@ export interface AffectedContainer {
 
 export const UPDATES_ENABLED_KEY = "updates.enabled";
 export const SKIPPED_VERSION_KEY = "updates.skipped_version";
+/** The chosen options from the start of the first-run setup until its end, so that it survives a restart. */
+export const SETUP_KEY = "setup.stack";
 export const APP_VERSION: string = __APP_VERSION__;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -45,6 +52,9 @@ export const updates = $state({
   progress: null as number | null,
   startingStack: false,
   popup: null as "app" | "stack" | null,
+  /** The first status has arrived or failed, so it is known whether the setup is needed. */
+  loaded: false,
+  setupOpen: false,
 });
 
 let pending: Update | null = null;
@@ -70,17 +80,25 @@ export function updateHint(): "running" | "failed" | "app" | "stack" | null {
   return updates.status?.offered ? "stack" : null;
 }
 
+const settingUp = () => updates.setupOpen || updates.status?.setup || getAppSetting(SETUP_KEY) !== "";
+
 export function openUpdatePopup(popup: "app" | "stack") {
   updates.error = null;
+  if (popup === "stack" && updates.status?.setup) {
+    updates.setupOpen = true;
+    return;
+  }
   updates.popup = popup;
 }
 
 export async function refreshStatus(): Promise<void> {
   updates.status = await invokeThinShell<UpdateStatus>("update_status");
-  if (updates.status.run.state === "running" && followTimer === undefined) follow();
+  const { run, migration } = updates.status;
+  if ((run.state === "running" || migration.state === "running") && followTimer === undefined) follow();
 }
 
 function follow() {
+  const installing = updates.status?.run.state === "running";
   followTimer = setTimeout(async () => {
     followTimer = undefined;
     try {
@@ -90,7 +108,7 @@ function follow() {
       follow();
       return;
     }
-    if (updates.status?.run.state !== "running") updates.popup = "stack";
+    if (installing && updates.status?.run.state !== "running" && !settingUp()) updates.popup = "stack";
   }, FOLLOW_MS);
 }
 
@@ -126,7 +144,7 @@ export async function checkForUpdate(manual: boolean): Promise<void> {
 /** Asks once per package and app start. The app update comes first, it may bring a newer package. */
 function askForStack() {
   const { offered, bundled, run } = updates.status ?? {};
-  if (updates.popup || !offered || !bundled || run?.state !== "idle" || bundled === askedBundle) return;
+  if (updates.popup || settingUp() || !offered || !bundled || run?.state !== "idle" || bundled === askedBundle) return;
   askedBundle = bundled;
   updates.popup = "stack";
 }
@@ -189,7 +207,10 @@ export const loadAffectedContainers = () => invokeThinShell<AffectedContainer[]>
 
 /** Checks at start and then daily. Returns the teardown. */
 export function startUpdateChecks(): () => void {
-  if (!isRunningInTauri()) return () => {};
+  if (!isRunningInTauri()) {
+    updates.loaded = true;
+    return () => {};
+  }
   lastCheck = 0;
   askedBundle = "";
 
@@ -198,7 +219,8 @@ export function startUpdateChecks(): () => void {
   };
   void (async () => {
     await refreshStatus().catch((e) => console.warn("Update status unavailable:", e));
-    if (updates.status && updates.status.run.state !== "idle") updates.popup = "stack";
+    updates.loaded = true;
+    if (updates.status && updates.status.run.state !== "idle" && !settingUp()) updates.popup = "stack";
     await tick();
     askForStack();
   })();
