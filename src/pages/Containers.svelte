@@ -374,8 +374,11 @@
   }).filter(c => {
     if (!searchTerm) return true;
     const term = searchTerm.toLowerCase();
-    return c.Names.toLowerCase().includes(term) || c.Image.toLowerCase().includes(term) || c.Id.toLowerCase().includes(term);
+    return c.Names.toLowerCase().includes(term) || c.Image.toLowerCase().includes(term) || c.Id.toLowerCase().includes(term) || (c.Ports || "").includes(term);
   }));
+
+  /** While nobody has saved another mode, "Normal" on every row says nothing. */
+  let showModes = $derived(dockerState.containers.some((c) => getContainerModeBadges(c.Names).modes.some((mode) => mode !== "normal")));
 
   let runningCount = $derived(dockerState.containers.filter(c => c.State === "running").length);
 
@@ -1167,7 +1170,7 @@
                   {#if modeBadges.pinned}
                     <span class="mode-row-badge mode-row-pinned" title={t('modes.pinned_badge_title', { default: 'Pinned across all modes' })}>{t('modes.pinned_short', { default: 'Pin' })}</span>
                   {/if}
-                  {#each modeBadges.modes as modeBadge (modeBadge)}
+                  {#each showModes ? modeBadges.modes : [] as modeBadge (modeBadge)}
                     <span class="mode-row-badge mode-row-{modeBadge}">{modeBadge === 'minimum' ? t('modes.minimum_short', { default: 'Min' }) : modeBadge === 'maximum' ? t('modes.maximum_short', { default: 'Max' }) : t('modes.normal_short', { default: 'Normal' })}</span>
                   {/each}
                   {#if rowErrors[c.Id]}
@@ -1217,6 +1220,15 @@
       </div>
       </div>
       </div>
+    </div>
+  {:else if dockerState.loading && dockerState.containers.length === 0}
+    <div class="loading-screen"><div class="spinner"></div><span>{t('containers.loading', { default: 'Loading containers…' })}</span></div>
+  {:else if dockerState.containers.length > 0}
+    <div class="empty-state">
+      <div class="empty-state-title">{t('containers.no_match', { default: 'No matching containers' })}</div>
+      <button type="button" class="btn btn-ghost" onclick={() => { searchTerm = ""; filter = "all"; }}>
+        {t('containers.clear_filter', { default: 'Clear search and filter' })}
+      </button>
     </div>
   {:else}
     {const blocked = $derived(blockingCapability("colima", "docker"))}

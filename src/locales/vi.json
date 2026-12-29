@@ -49,7 +49,8 @@
     "infrastructure": "Hạ tầng",
     "observe_secure": "Quan sát & Bảo mật",
     "ai_developer": "AI & Lập trình",
-    "settings_shortcut": "Cài đặt (⌘,)"
+    "settings_shortcut": "Cài đặt (⌘,)",
+    "colima_checking": "Đang kiểm tra Colima…"
   },
   "dashboard": {
     "title": "Bảng Điều Khiển",
@@ -416,7 +417,10 @@
     },
     "unhealthy": "Không khoẻ",
     "restarting": "Đang khởi động lại",
-    "problems": "{count} có sự cố"
+    "problems": "{count} có sự cố",
+    "loading": "Đang tải container…",
+    "no_match": "Không có container phù hợp",
+    "clear_filter": "Xóa tìm kiếm và bộ lọc"
   },
   "diff": {
     "no_changes": "Không có thay đổi",

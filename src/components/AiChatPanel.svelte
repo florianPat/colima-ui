@@ -1942,7 +1942,7 @@
     position: fixed;
     bottom: 20px;
     right: 20px;
-    z-index: 9999;
+    z-index: 90;
     width: 48px;
     height: 48px;
     border-radius: var(--radius-full);

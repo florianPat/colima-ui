@@ -49,7 +49,8 @@
     "infrastructure": "インフラ",
     "observe_secure": "監視とセキュリティ",
     "ai_developer": "AI と開発者",
-    "settings_shortcut": "設定 (⌘,)"
+    "settings_shortcut": "設定 (⌘,)",
+    "colima_checking": "Colima を確認中…"
   },
   "dashboard": {
     "title": "ダッシュボード",
@@ -416,7 +417,10 @@
     },
     "unhealthy": "異常",
     "restarting": "再起動中",
-    "problems": "問題あり {count} 件"
+    "problems": "問題あり {count} 件",
+    "loading": "コンテナを読み込み中…",
+    "no_match": "一致するコンテナはありません",
+    "clear_filter": "検索とフィルターをクリア"
   },
   "diff": {
     "no_changes": "変更なし",

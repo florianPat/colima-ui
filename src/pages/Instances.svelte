@@ -237,7 +237,7 @@ Format: {"minimal": {"cpus": N, "memory": N, "disk": N}, ...}`;
     }
 
     const labels: Record<string, string> = { start: "Starting", stop: "Stopping", restart: "Restarting" };
-    globalToast("success", `${labels[action]} instance '${profile}'...`);
+    globalToast("info", `${labels[action]} instance '${profile}'...`);
     actionLoading = `${profile}-${action}`;
 
     const finalConfig = config ?? startConfigFor(profile);
@@ -443,7 +443,7 @@ Format: {"minimal": {"cpus": N, "memory": N, "disk": N}, ...}`;
           {const profileId = $derived(profileIdFor(inst.name))}
           {const statusLower = $derived((inst.status || "stopped").toLowerCase())}
           {const isRunning = $derived(statusLower === "running")}
-          {const isStarting = $derived(statusLower === "starting")}
+          {const isStarting = $derived(statusLower === "starting" || actionLoading === `${profileId}-start`)}
           {const isUnhealthy = $derived(statusLower === "unhealthy")}
           {const isLoading = $derived(actionLoading?.startsWith(profileId))}
           {const modeOv = $derived(getModeOverview(profileId))}
@@ -457,7 +457,7 @@ Format: {"minimal": {"cpus": N, "memory": N, "disk": N}, ...}`;
             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap;">
               <span class="status-pill {isRunning ? 'pill-running' : isStarting ? 'pill-starting' : isUnhealthy ? 'pill-unhealthy' : 'pill-stopped'}">
                 <span class="status-dot"></span>
-                {inst.status || "Stopped"}
+                {isStarting ? "Starting…" : inst.status || "Stopped"}
               </span>
               <h2 style="margin: 0; font-size: var(--text-xl); font-weight: 700;">{inst.name}</h2>
               {#if modeOv}

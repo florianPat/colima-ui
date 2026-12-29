@@ -155,6 +155,14 @@
       : null;
     const detected = Boolean(version || systemInfo?.colima_installed || instances.length > 0);
 
+    if (!detected && !dashboardState.instancesLoaded) {
+      return {
+        tone: "idle" as const,
+        label: t("sidebar.colima_checking", { default: "Checking Colima…" }),
+        detail: "",
+        target: "instances",
+      };
+    }
     if (!detected) {
       return {
         tone: "off" as const,

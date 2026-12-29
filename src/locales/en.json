@@ -49,7 +49,8 @@
     "infrastructure": "Infrastructure",
     "observe_secure": "Observe & Secure",
     "ai_developer": "AI & Developer",
-    "settings_shortcut": "Settings (⌘,)"
+    "settings_shortcut": "Settings (⌘,)",
+    "colima_checking": "Checking Colima…"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -416,7 +417,10 @@
     },
     "unhealthy": "Unhealthy",
     "restarting": "Restarting",
-    "problems": "{count} with problems"
+    "problems": "{count} with problems",
+    "loading": "Loading containers…",
+    "no_match": "No matching containers",
+    "clear_filter": "Clear search and filter"
   },
   "diff": {
     "no_changes": "No changes",

@@ -1,3 +1,4 @@
+import { flushSync } from "svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
 // Raw source, not the compiled component: the assertion is about how many times
@@ -206,10 +207,14 @@ describe("Sidebar Colima detection status", () => {
   });
 
   it("displays Colima not detected only when version, colima_installed, and instances are all absent", () => {
+    dashboardState.instancesLoaded = false;
     const { container } = render(Sidebar, {
       props: { systemInfo: missingSystemInfo, onStartTour: vi.fn() },
     });
+    expect(container.querySelector(".footer-status-label")?.textContent).toBe("Checking Colima…");
 
+    dashboardState.instancesLoaded = true;
+    flushSync();
     expect(container.querySelector(".footer-status-label")?.textContent).toBe("Colima not detected");
     expect(container.querySelector(".footer-status-detail")?.textContent).toBe("Open Help to install it");
   });
