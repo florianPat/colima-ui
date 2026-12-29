@@ -60,7 +60,7 @@ const MAX_READ_IDS = 300;
 const MAX_TITLE_LENGTH = 200;
 const MAX_BODY_LENGTH = 1000;
 
-/** The app's own version, injected at build time from `package.json`. */
+/** The app's own version, injected at build time from `Cargo.toml`. */
 const APP_VERSION: string = __APP_VERSION__;
 
 // ===== Version comparison =====
@@ -252,10 +252,11 @@ export async function markShown(ids: string[]): Promise<void> {
 /**
  * Off means no request, not a filtered result — the fetch itself discloses an IP,
  * a time and an app version to the host, so the only honest switch is one that
- * stops it happening. Default on; the UI for it lands in Phase 3.
+ * stops it happening. Default off: the feed belongs to the upstream project, not to
+ * this fork.
  */
 export function announcementsEnabled(): boolean {
-  return getAppSetting(ANNOUNCEMENTS_ENABLED_KEY, "true") !== "false";
+  return getAppSetting(ANNOUNCEMENTS_ENABLED_KEY) === "true";
 }
 
 /**

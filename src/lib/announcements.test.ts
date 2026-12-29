@@ -62,6 +62,7 @@ beforeEach(() => {
   fetchMock.mockReset();
   _resetNotificationsForTest();
   for (const key of Object.keys(settingsState)) delete settingsState[key];
+  settingsState[ANNOUNCEMENTS_ENABLED_KEY] = "true";
   proState.paid = false;
 });
 
@@ -213,12 +214,12 @@ describe("pollAnnouncements", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("polls by default, with no setting written", async () => {
-    fetchMock.mockResolvedValue(feed());
+  it("stays off by default, with no setting written", async () => {
+    delete settingsState[ANNOUNCEMENTS_ENABLED_KEY];
 
     await pollAnnouncements();
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("runs one poll at a time", async () => {

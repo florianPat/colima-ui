@@ -28,7 +28,7 @@
 
   /** Same read-through reasoning as `enabled` above. */
   let announcements = $derived(
-    getAppSetting(ANNOUNCEMENTS_ENABLED_KEY, "true") !== "false"
+    getAppSetting(ANNOUNCEMENTS_ENABLED_KEY) === "true"
   );
 
   function toggle(e: Event) {
