@@ -437,20 +437,22 @@ pub(crate) fn combined_peer_types_sdl() -> String {
     .join("\n\n")
 }
 
+const ALL_OPS: [&[BranchOpSpec]; 8] = [
+    system::OPS,
+    colima::OPS,
+    docker::OPS,
+    k8s::OPS,
+    security::OPS,
+    net::OPS,
+    kb::OPS,
+    sandbox::OPS,
+];
+
 /// All `Query` and `Mutation` descriptors exposed to external local/federated NGC peers.
 /// Excludes `OpScope::DesktopLocal` ops and `OpKind::Subscription` streams.
 pub(crate) fn all_peer_callable_ops() -> Vec<BranchOpSpec> {
     let mut out = Vec::new();
-    for branch_ops in [
-        system::OPS,
-        colima::OPS,
-        docker::OPS,
-        k8s::OPS,
-        security::OPS,
-        net::OPS,
-        kb::OPS,
-        sandbox::OPS,
-    ] {
+    for branch_ops in ALL_OPS {
         for spec in branch_ops {
             if spec.scope == OpScope::PeerCallable
                 && matches!(spec.kind, OpKind::Query | OpKind::Mutation)
@@ -464,16 +466,7 @@ pub(crate) fn all_peer_callable_ops() -> Vec<BranchOpSpec> {
 
 /// Returns `true` when `op_name` is marked `OpScope::DesktopLocal` in any core branch.
 pub(crate) fn is_desktop_local_op(op_name: &str) -> bool {
-    for branch_ops in [
-        system::OPS,
-        colima::OPS,
-        docker::OPS,
-        k8s::OPS,
-        security::OPS,
-        net::OPS,
-        kb::OPS,
-        sandbox::OPS,
-    ] {
+    for branch_ops in ALL_OPS {
         if branch_ops
             .iter()
             .any(|spec| spec.name == op_name && spec.scope == OpScope::DesktopLocal)
@@ -1042,6 +1035,157 @@ mod tests {
     fn prost_str(s: &str) -> prost_types::Value {
         prost_types::Value {
             kind: Some(prost_types::value::Kind::StringValue(s.to_string())),
+        }
+    }
+
+    /// Mutations that only read or compute. A new one that executes, writes or
+    /// deletes does not belong here.
+    const READ_ONLY_MUTATIONS: &[&str] = &[
+        "alertsBacktest",
+        "composeAutofixPropose",
+        "composeDiagnose",
+        "composeIntel",
+        "composeValidate",
+        "falcoExplain",
+        "previewColimaConfig",
+        "securityAutofixPropose",
+        "securityTriage",
+    ];
+
+    /// These do write, but the gateway refuses a reversible mutation without a
+    /// compensating operation, and irreversible would put each behind an approval.
+    const UNGATED_WRITES: &[&str] = &[
+        "activityExport",
+        "aiChat",
+        "aiConversationCreate",
+        "aiConversationRename",
+        // shortcut: runs shell commands with allowActions, gate it once `cui` has its own identity
+        "aiHeadlessChat",
+        "aiSaveMessage",
+        "alertsSaveRule",
+        "buildxCreate",
+        "buildxUse",
+        "cliInstall",
+        "composeAutofixApply",
+        "composeAutofixUndo",
+        "composeRestart",
+        "composeStop",
+        "containerFsCleanup",
+        "createNetwork",
+        "createVolume",
+        "createWorkerNode",
+        "detonationCancel",
+        "detonationExport",
+        "extensionInstall",
+        "extensionSetEnabled",
+        "falcoSetWatching",
+        "gapAttachLocalPeer",
+        "gapDetachLocalPeer",
+        "gapLanAcceptQr",
+        "gapLanIssueQr",
+        "gapLanPromotePeer",
+        "gapLanRevokePeer",
+        "gapReloadBranch",
+        "gapSetPeerInbound",
+        "gapSetResponseCache",
+        "gapSetRouterConfig",
+        "gapSetTransportModes",
+        "gapTriggerCuaKillSwitch",
+        "gapUnregisterBranch",
+        "k8sAction",
+        "k8sGenericScale",
+        "k8sPfStop",
+        "k8sRestart",
+        "k8sScale",
+        "k8sSetContext",
+        "kbFeedback",
+        "kbLearn",
+        "kbMemoryAdd",
+        "kbMemoryUpdate",
+        "kbSaveAntiPattern",
+        "kbSaveSolution",
+        "kindCreate",
+        "labReset",
+        "labVerifyStep",
+        "limaCreate",
+        "limaStop",
+        "localCaInit",
+        "localCaInstall",
+        "localDomainsRefresh",
+        "localDomainsStop",
+        "metricsSetInterval",
+        "modelPull",
+        "modelServe",
+        "pullImage",
+        "registryLogin",
+        "registryLogout",
+        "registryProxySet",
+        "renameContainer",
+        "resetContainerMode",
+        "restartContainer",
+        "sandboxApplyPatch",
+        "sandboxCreate",
+        "sandboxExec",
+        "sandboxExecute",
+        "sandboxExportPatch",
+        "saveContainerModeSnapshot",
+        "savePreset",
+        "savePresetSnapshot",
+        "securityAudit",
+        "securityPolicySave",
+        "securitySbom",
+        "securityScan",
+        "securityScanCancel",
+        "securityWatchSet",
+        "selfHealSaveRule",
+        "selfHealSetEnabled",
+        "setContainerModeConfig",
+        "setResourceSaver",
+        "setSetting",
+        "shareStop",
+        "stopContainer",
+        "stopInstance",
+        "subscriptionClear",
+        "subscriptionStore",
+        "suggestContainerModeProfiles",
+        "tagImage",
+        "telemetrySetConsent",
+        "telemetryTrack",
+        "uiNavigate",
+        "unpauseContainer",
+        "watchStop",
+    ];
+
+    #[test]
+    fn only_listed_mutations_are_labelled_free_of_side_effects() {
+        let unlabelled: Vec<&str> = ALL_OPS
+            .iter()
+            .flat_map(|ops| ops.iter())
+            .filter(|op| op.kind == OpKind::Mutation && op.side_effect == SideEffectHint::SeNone)
+            .map(|op| op.name)
+            .filter(|name| !READ_ONLY_MUTATIONS.contains(name) && !UNGATED_WRITES.contains(name))
+            .collect();
+        assert!(unlabelled.is_empty(), "classify the side effect of {unlabelled:?}");
+    }
+
+    #[test]
+    fn execution_and_loss_need_approval() {
+        for name in [
+            "applyColimaConfig",
+            "composeDown",
+            "containerExec",
+            "extensionRunAction",
+            "k8sApply",
+            "k8sExec",
+            "k8sNodeAction",
+            "k8sWorkloadMigrate",
+            "limaShell",
+            "migrationExecute",
+            "runContainer",
+            "sandboxExecuteApproved",
+        ] {
+            let op = ALL_OPS.iter().flat_map(|ops| ops.iter()).find(|op| op.name == name);
+            assert_eq!(op.map(|op| op.side_effect), Some(SideEffectHint::SeIrreversible), "{name}");
         }
     }
 

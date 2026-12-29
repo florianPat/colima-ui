@@ -54,14 +54,14 @@ pub(crate) const OPS: &[BranchOpSpec] = &[
         .with_example("Start Colima Kubernetes", "mutation { k8sAction(input: { profile: \"default\", action: \"start\" }) { ok data } }"),
     BranchOpSpec::mutation("previewColimaConfig", SideEffectHint::SeNone, "ColimaPayload!", "Validate and diff proposed colima.yaml changes without writing.")
         .with_schema(r#"{"type":"object","properties":{"profile":{"type":"string"},"changes":{"type":"object"}},"required":["changes"]}"#),
-    BranchOpSpec::mutation("applyColimaConfig", SideEffectHint::SeNone, "ColimaPayload!", "Atomically apply colima.yaml changes with optimistic mtime guard.")
+    BranchOpSpec::mutation("applyColimaConfig", SideEffectHint::SeIrreversible, "ColimaPayload!", "Atomically apply colima.yaml changes with optimistic mtime guard.")
         .with_schema(r#"{"type":"object","properties":{"profile":{"type":"string"},"changes":{"type":"object"},"expectedMtime":{"type":"integer"}},"required":["changes","expectedMtime"]}"#),
     BranchOpSpec::mutation("limaCreate", SideEffectHint::SeNone, "ColimaPayload!", "Create a new Lima Linux VM."),
     BranchOpSpec::mutation_reversible("limaStart", "limaStop", "ColimaPayload!", "Start a Lima VM."),
     BranchOpSpec::mutation("limaStop", SideEffectHint::SeNone, "ColimaPayload!", "Stop a Lima VM."),
     BranchOpSpec::mutation("limaDelete", SideEffectHint::SeIrreversible, "ColimaPayload!", "Permanently delete a Lima VM."),
-    BranchOpSpec::mutation("limaShell", SideEffectHint::SeNone, "ColimaPayload!", "Open or run safe shell action in a Lima VM."),
-    BranchOpSpec::mutation("migrationExecute", SideEffectHint::SeNone, "ColimaPayload!", "Migrate images and volumes from external container engine."),
+    BranchOpSpec::mutation("limaShell", SideEffectHint::SeIrreversible, "ColimaPayload!", "Open or run safe shell action in a Lima VM."),
+    BranchOpSpec::mutation("migrationExecute", SideEffectHint::SeIrreversible, "ColimaPayload!", "Migrate images and volumes from external container engine."),
     BranchOpSpec::subscription("instanceEvents", "(topics: [String!])", "ColimaEvent!", "Stream real-time Colima VM state changes."),
 ];
 

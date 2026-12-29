@@ -118,7 +118,7 @@ pub(crate) const OPS: &[BranchOpSpec] = &[
     BranchOpSpec::mutation("pruneNetworks", SideEffectHint::SeIrreversible, "DockerPayload!", "Remove custom networks without a running container."),
     BranchOpSpec::mutation("dockerPrune", SideEffectHint::SeIrreversible, "DockerPayload!", "Remove stopped containers, unused networks, unused images and build cache; volumes stay."),
     BranchOpSpec::mutation_reversible("composeUp", "composeDown", "DockerPayload!", "Start services defined in a Docker Compose project directory."),
-    BranchOpSpec::mutation("composeDown", SideEffectHint::SeNone, "DockerPayload!", "Stop and tear down a Docker Compose project."),
+    BranchOpSpec::mutation("composeDown", SideEffectHint::SeIrreversible, "DockerPayload!", "Stop and tear down a Docker Compose project."),
     BranchOpSpec::mutation("composeRestart", SideEffectHint::SeNone, "DockerPayload!", "Restart a Docker Compose project."),
     BranchOpSpec::mutation("composeStop", SideEffectHint::SeNone, "DockerPayload!", "Stop a Docker Compose project."),
     BranchOpSpec::mutation_reversible("composeStart", "composeStop", "DockerPayload!", "Start an existing stopped Docker Compose project."),

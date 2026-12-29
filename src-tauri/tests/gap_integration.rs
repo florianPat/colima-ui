@@ -2028,21 +2028,18 @@ async fn declarative_extensions_and_interactive_labs_over_graphql() {
     assert_eq!(body_val_inj["data"]["extensionValidate"]["data"]["valid"], false);
 
     // 3. extensionRunAction executes safe query gap-audit-pack / gateway-status with receipt.
-    let (st_run, body_run) = post_graphql_http(
-        &app,
-        "agent-tok",
-        &json!({
-            "query": "mutation ($input: JSON) { extensionRunAction(input: $input) { ok data } }",
-            "variables": {
-                "input": {
-                    "id": "gap-audit-pack",
-                    "actionId": "gateway-status"
-                }
-            }
-        }),
+    let body_run = serde_json::to_value(
+        gw.execute_local(GapExecuteRequest {
+            query: "mutation ($input: JSON) { extensionRunAction(input: $input) { ok data } }".to_string(),
+            variables: json!({ "input": { "id": "gap-audit-pack", "actionId": "gateway-status" } })
+                .as_object()
+                .cloned()
+                .unwrap_or_default(),
+            ..GapExecuteRequest::default()
+        })
+        .await,
     )
-    .await;
-    assert_eq!(st_run, StatusCode::OK);
+    .expect("response");
     let run_res = &body_run["data"]["extensionRunAction"]["data"];
     assert_eq!(run_res["ok"], true, "extensionRunAction failed: {body_run}");
     assert_eq!(run_res["data"]["protocolVersion"], "2.0.1");
@@ -2550,6 +2547,9 @@ async fn command_execution_by_agents_suspends_for_approval() {
         r#"runContainer(input: { image: \"\" })"#,
         r#"containerExec(input: { containerId: \"\", command: \"\" })"#,
         r#"sandboxExecuteApproved(input: { command: \"\" })"#,
+        r#"composeDown(input: { projectName: \"\" })"#,
+        r#"k8sApply(input: { yaml: \"\" })"#,
+        r#"extensionRunAction(input: { id: \"\", actionId: \"\" })"#,
     ] {
         let query = format!(
             r#"mutation {{ gap {{ runPipeline(input: {{ steps: [{{ id: "run", gapql: "mutation {{ {call} {{ ok data }} }}" }}] }}) {{ state }} }} }}"#

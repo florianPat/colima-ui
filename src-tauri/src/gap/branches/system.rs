@@ -145,7 +145,7 @@ pub(crate) const OPS: &[BranchOpSpec] = &[
     BranchOpSpec::mutation("extensionInstall", SideEffectHint::SeNone, "SystemPayload!", "Validate and persist a user declarative extension manifest."),
     BranchOpSpec::mutation("extensionSetEnabled", SideEffectHint::SeNone, "SystemPayload!", "Enable or disable a declarative extension pack."),
     BranchOpSpec::mutation("extensionRemove", SideEffectHint::SeIrreversible, "SystemPayload!", "Remove a user-installed declarative extension pack."),
-    BranchOpSpec::mutation("extensionRunAction", SideEffectHint::SeNone, "SystemPayload!", "Execute a declared safe extension action through GraphProtocol.")
+    BranchOpSpec::mutation("extensionRunAction", SideEffectHint::SeIrreversible, "SystemPayload!", "Execute a declared safe extension action through GraphProtocol.")
         .with_schema(r#"{"type":"object","properties":{"extensionId":{"type":"string"},"actionId":{"type":"string"},"input":{"type":"object"}},"required":["extensionId","actionId"]}"#),
     // Subscription
     BranchOpSpec::subscription("uiEvents", "(topics: [String!])", "SystemEvent!", "Stream UI remote navigation and agent turn events."),
