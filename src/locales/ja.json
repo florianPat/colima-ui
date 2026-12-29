@@ -1041,7 +1041,7 @@
     "count": "images",
     "search": "Search images...",
     "pruning": "Pruning...",
-    "prune": "Prune",
+    "prune": "未使用を整理",
     "pull": "Pull Image",
     "pull_title": "Pull Docker Image",
     "name": "Image name",
@@ -1093,7 +1093,10 @@
       "truncated": "切り詰め済み (256 KiB)",
       "binary_notice": "バイナリデータのためテキストプレビューを省略しました。",
       "symlink_blocked": "読み取り専用プレビューではシンボリックリンク先 ({path}) を直接開きません。"
-    }
+    },
+    "prune_title": "未使用のイメージを削除しますか？",
+    "prune_action": "未使用のイメージを削除",
+    "prune_confirm": "どのコンテナも使用していないイメージを、タグ付きも含めてすべて削除します。停止中のコンテナのイメージは残ります。削除したイメージは再度プルまたはビルドが必要です。"
   },
   "activity": {
     "title": "アクティビティ",
@@ -1220,9 +1223,9 @@
     "announcements_hint": "ColimaUI は数時間ごとに GitHub 上のファイルを確認します。あなたに関する情報は送信されませんが、そのリクエスト自体が IP アドレスと時刻を GitHub に伝えます。オフにするとリクエスト自体を行いません。"
   },
   "volumes": {
-    "prune_title": "ボリュームの整理",
-    "prune_action": "すべて整理",
-    "prune_confirm": "未使用のボリュームをすべて削除しますか？元に戻せません。",
+    "prune_title": "未使用の匿名ボリュームを削除しますか？",
+    "prune_action": "匿名ボリュームを削除",
+    "prune_confirm": "どのコンテナも使用していない匿名ボリュームをデータごと削除します。名前付きボリュームは残ります。元に戻せません。",
     "remove_title": "ボリュームの削除",
     "remove_action": "削除",
     "remove_confirm": "ボリューム「{name}」を削除しますか？",
@@ -1234,7 +1237,7 @@
     "count_label": "volume(s)",
     "removing": "Removing...",
     "pruning": "Pruning...",
-    "prune": "Prune",
+    "prune": "匿名ボリュームを整理",
     "create_button": "Create Volume",
     "refresh": "Refresh",
     "create_title": "Create Volume",
@@ -1589,7 +1592,7 @@
     "removing": "Removing...",
     "remove_selected": "選択した {count} 件を削除",
     "pruning": "Pruning...",
-    "prune": "Prune",
+    "prune": "未使用を整理",
     "create_button": "Create Network",
     "refresh": "↻ Refresh",
     "create_title": "Create Network",
@@ -1603,7 +1606,10 @@
     "loading": "Loading networks...",
     "no_match": "No networks match your search",
     "no_networks": "No networks found",
-    "remove": "Remove"
+    "remove": "Remove",
+    "prune_title": "未使用のネットワークを削除しますか？",
+    "prune_action": "未使用のネットワークを削除",
+    "prune_confirm": "実行中のコンテナがないカスタムネットワークをすべて削除します。停止中のコンテナは、ネットワークを再作成するまで起動できません。Docker 標準のネットワーク（bridge、host、none）は残ります。"
   },
   "xray": {
     "title": "X-Ray Analysis",

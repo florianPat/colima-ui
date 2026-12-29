@@ -111,8 +111,8 @@
 
   async function handlePrune() {
     confirm = {
-      title: t("volumes.prune_title", { default: "Prune Volumes" }), danger: false, confirmLabel: t("volumes.prune_action", { default: "Prune All" }),
-      message: t("volumes.prune_confirm", { default: "Remove all unused volumes? This cannot be undone." }),
+      title: t('volumes.prune_title', { default: "Remove unused anonymous volumes?" }), danger: false, confirmLabel: t('volumes.prune_action', { default: "Remove anonymous volumes" }),
+      message: t('volumes.prune_confirm', { default: "Deletes anonymous volumes that no container uses, with their data. Named volumes stay. This cannot be undone." }),
       onConfirm: async () => {
         confirm = null;
         actionLoading = "prune";
@@ -208,7 +208,7 @@
       </button>
     {/if}
     <button class="btn btn-ghost" onclick={handlePrune} disabled={actionLoading === "prune"}>
-      {actionLoading === "prune" ? t('volumes.pruning', { default: 'Pruning...' }) : t('volumes.prune', { default: 'Prune' })}
+      {actionLoading === "prune" ? t('volumes.pruning', { default: 'Pruning...' }) : t('volumes.prune', { default: 'Prune anonymous' })}
     </button>
     <button class="btn btn-primary" onclick={() => showCreate = !showCreate}>
       + {t('volumes.create_button', { default: 'Create Volume' })}

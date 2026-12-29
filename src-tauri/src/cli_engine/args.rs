@@ -630,7 +630,7 @@ pub enum ImageCommand {
         force: bool,
     },
 
-    /// Prune unused / dangling images
+    /// Remove all images no container uses, tagged ones too
     Prune,
 
     /// Save an image to a tar archive (`docker save -o <output_tar> <image>`)
@@ -838,7 +838,7 @@ pub enum VolumeCommand {
         force: bool,
     },
 
-    /// Prune unused volumes
+    /// Remove anonymous volumes no container uses (named volumes stay)
     Prune,
 }
 
@@ -872,7 +872,7 @@ pub enum NetworkCommand {
         name: String,
     },
 
-    /// Prune unused networks
+    /// Remove custom networks without a running container
     Prune,
 }
 

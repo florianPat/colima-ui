@@ -78,7 +78,7 @@ export const dockerRegistry: Record<string, EventHandler> = {
   },
   "prune-images": {
     category: "DANGEROUS",
-    description: "Prune unused images",
+    description: "Remove all images no container uses, tagged ones too",
     handler: async () => {
       await dockerApi.pruneImages();
       return `Unused images pruned.`;

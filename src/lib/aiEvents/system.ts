@@ -29,7 +29,7 @@ export const systemRegistry: Record<string, EventHandler> = {
   },
   "system-prune": {
     category: "DANGEROUS",
-    description: "Prune entire system (containers, networks, images, volumes)",
+    description: "Remove stopped containers, unused networks, all images no container uses, and build cache (volumes stay)",
     handler: async () => {
       await sysMethods.systemPrune();
       return `System pruned successfully.`;

@@ -143,8 +143,8 @@
 
   async function handlePrune() {
     confirm = {
-      title: "Prune Images", danger: false, confirmLabel: "Prune All",
-      message: "Remove all unused images? This cannot be undone.",
+      title: t('images.prune_title', { default: "Remove unused images?" }), danger: false, confirmLabel: t('images.prune_action', { default: "Remove unused images" }),
+      message: t('images.prune_confirm', { default: "Deletes every image that no container uses, tagged ones too. Images of stopped containers stay. Deleted images must be pulled or built again." }),
       onConfirm: async () => {
         confirm = null;
         actionLoading = "prune";
@@ -302,7 +302,7 @@
     </div>
     {#if activeView === "images"}
       <input class="input header-search" placeholder={t('images.search', { default: 'Search images...' })} bind:value={searchTerm} />
-      <button class="btn btn-ghost toolbar-secondary" onclick={handlePrune} disabled={actionLoading === "prune"}>{actionLoading === "prune" ? t('images.pruning', { default: 'Pruning...' }) : t('images.prune', { default: 'Prune' })}</button>
+      <button class="btn btn-ghost toolbar-secondary" onclick={handlePrune} disabled={actionLoading === "prune"}>{actionLoading === "prune" ? t('images.pruning', { default: 'Pruning...' }) : t('images.prune', { default: 'Prune unused' })}</button>
       <button class="btn btn-ghost toolbar-secondary" onclick={() => transfer = { mode: "import", images: [] }}>{t('images.import', { default: 'Import TAR' })}</button>
       <!-- Export needs a selection: exporting "whatever is on screen" would be a
            surprising several-gigabyte write. -->
@@ -313,7 +313,7 @@
         items={[
           {
             id: "prune",
-            label: actionLoading === "prune" ? t('images.pruning', { default: 'Pruning...' }) : t('images.prune', { default: 'Prune' }),
+            label: actionLoading === "prune" ? t('images.pruning', { default: 'Pruning...' }) : t('images.prune', { default: 'Prune unused' }),
             disabled: actionLoading === "prune",
             onSelect: () => { void handlePrune(); },
           },

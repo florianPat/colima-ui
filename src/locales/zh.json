@@ -1041,7 +1041,7 @@
     "count": "images",
     "search": "Search images...",
     "pruning": "Pruning...",
-    "prune": "Prune",
+    "prune": "清理未使用",
     "pull": "Pull Image",
     "pull_title": "Pull Docker Image",
     "name": "Image name",
@@ -1093,7 +1093,10 @@
       "truncated": "已截断 (256 KiB)",
       "binary_notice": "检测到二进制负载；已跳过文本预览。",
       "symlink_blocked": "只读预览已阻止直接跟随符号链接目标 ({path})。"
-    }
+    },
+    "prune_title": "删除未使用的镜像？",
+    "prune_action": "删除未使用的镜像",
+    "prune_confirm": "删除没有容器使用的所有镜像，包括带标签的镜像。已停止容器的镜像会保留。删除的镜像需要重新拉取或构建。"
   },
   "activity": {
     "title": "活动",
@@ -1220,9 +1223,9 @@
     "announcements_hint": "ColimaUI 每隔几小时读取一次 GitHub 上的文件。不会发送任何关于你的数据——但该请求本身会让 GitHub 得知你的 IP 地址和时间。关闭后将不再发出任何请求。"
   },
   "volumes": {
-    "prune_title": "清理数据卷",
-    "prune_action": "全部清理",
-    "prune_confirm": "删除所有未使用的数据卷？此操作无法撤销。",
+    "prune_title": "删除未使用的匿名卷？",
+    "prune_action": "删除匿名卷",
+    "prune_confirm": "删除没有容器使用的匿名卷及其数据。命名卷会保留。此操作无法撤销。",
     "remove_title": "删除数据卷",
     "remove_action": "删除",
     "remove_confirm": "删除数据卷“{name}”？",
@@ -1234,7 +1237,7 @@
     "count_label": "volume(s)",
     "removing": "Removing...",
     "pruning": "Pruning...",
-    "prune": "Prune",
+    "prune": "清理匿名卷",
     "create_button": "Create Volume",
     "refresh": "Refresh",
     "create_title": "Create Volume",
@@ -1589,7 +1592,7 @@
     "removing": "Removing...",
     "remove_selected": "删除选中的 {count} 个",
     "pruning": "Pruning...",
-    "prune": "Prune",
+    "prune": "清理未使用",
     "create_button": "Create Network",
     "refresh": "↻ Refresh",
     "create_title": "Create Network",
@@ -1603,7 +1606,10 @@
     "loading": "Loading networks...",
     "no_match": "No networks match your search",
     "no_networks": "No networks found",
-    "remove": "Remove"
+    "remove": "Remove",
+    "prune_title": "删除未使用的网络？",
+    "prune_action": "删除未使用的网络",
+    "prune_confirm": "删除没有运行中容器的所有自定义网络。已停止的容器在其网络重新创建之前无法再次启动。Docker 自带的网络（bridge、host、none）会保留。"
   },
   "xray": {
     "title": "X-Ray Analysis",

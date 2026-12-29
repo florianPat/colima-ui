@@ -1041,7 +1041,7 @@
     "count": "images",
     "search": "Search images...",
     "pruning": "Pruning...",
-    "prune": "Prune",
+    "prune": "Dọn image không dùng",
     "pull": "Pull Image",
     "pull_title": "Pull Docker Image",
     "name": "Image name",
@@ -1093,7 +1093,10 @@
       "truncated": "Đã cắt ngắn (256 KiB)",
       "binary_notice": "Phát hiện dữ liệu nhị phân; bỏ qua xem trước dạng văn bản.",
       "symlink_blocked": "Chế độ chỉ đọc chặn mở trực tiếp symlink ({path})."
-    }
+    },
+    "prune_title": "Xoá image không dùng?",
+    "prune_action": "Xoá image không dùng",
+    "prune_confirm": "Xoá mọi image không container nào dùng, kể cả image có tag. Image của container đã dừng được giữ lại. Image đã xoá phải được pull hoặc build lại."
   },
   "activity": {
     "title": "Hoạt động",
@@ -1220,9 +1223,9 @@
     "announcements_hint": "ColimaUI đọc một tệp trên GitHub vài giờ một lần. Không có dữ liệu nào về bạn được gửi đi — nhưng bản thân yêu cầu đó cho GitHub biết địa chỉ IP và thời điểm. Tắt đi là không còn yêu cầu nào cả."
   },
   "volumes": {
-    "prune_title": "Dọn Volume",
-    "prune_action": "Dọn tất cả",
-    "prune_confirm": "Xoá mọi volume không dùng? Không thể hoàn tác.",
+    "prune_title": "Xoá volume ẩn danh không dùng?",
+    "prune_action": "Xoá volume ẩn danh",
+    "prune_confirm": "Xoá các volume ẩn danh không container nào dùng, kèm dữ liệu. Volume có tên được giữ lại. Không thể hoàn tác.",
     "remove_title": "Xoá Volume",
     "remove_action": "Xoá",
     "remove_confirm": "Xoá volume \"{name}\"?",
@@ -1234,7 +1237,7 @@
     "count_label": "volume(s)",
     "removing": "Removing...",
     "pruning": "Pruning...",
-    "prune": "Prune",
+    "prune": "Dọn volume ẩn danh",
     "create_button": "Create Volume",
     "refresh": "Refresh",
     "create_title": "Create Volume",
@@ -1589,7 +1592,7 @@
     "removing": "Removing...",
     "remove_selected": "Xoá {count} mục đã chọn",
     "pruning": "Pruning...",
-    "prune": "Prune",
+    "prune": "Dọn mạng không dùng",
     "create_button": "Create Network",
     "refresh": "↻ Refresh",
     "create_title": "Create Network",
@@ -1603,7 +1606,10 @@
     "loading": "Loading networks...",
     "no_match": "No networks match your search",
     "no_networks": "No networks found",
-    "remove": "Remove"
+    "remove": "Remove",
+    "prune_title": "Xoá mạng không dùng?",
+    "prune_action": "Xoá mạng không dùng",
+    "prune_confirm": "Xoá mọi mạng tuỳ chỉnh không có container đang chạy. Container đã dừng không thể khởi động lại cho đến khi mạng của nó được tạo lại. Các mạng có sẵn của Docker (bridge, host, none) được giữ lại."
   },
   "xray": {
     "title": "X-Ray Analysis",

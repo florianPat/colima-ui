@@ -1041,7 +1041,7 @@
     "count": "images",
     "search": "Search images...",
     "pruning": "Pruning...",
-    "prune": "Prune",
+    "prune": "Prune unused",
     "pull": "Pull Image",
     "pull_title": "Pull Docker Image",
     "name": "Image name",
@@ -1093,7 +1093,10 @@
       "truncated": "Truncated (256 KiB)",
       "binary_notice": "Binary payload detected; text preview omitted.",
       "symlink_blocked": "Read-only preview blocks direct symlink targets ({path})."
-    }
+    },
+    "prune_title": "Remove unused images?",
+    "prune_action": "Remove unused images",
+    "prune_confirm": "Deletes every image that no container uses, tagged ones too. Images of stopped containers stay. Deleted images must be pulled or built again."
   },
   "activity": {
     "title": "Activity",
@@ -1220,9 +1223,9 @@
     "announcements_hint": "ColimaUI checks a file on GitHub every few hours. Nothing about you is sent — but the request itself shows GitHub your IP address and the time. Switching this off stops the request entirely."
   },
   "volumes": {
-    "prune_title": "Prune Volumes",
-    "prune_action": "Prune All",
-    "prune_confirm": "Remove all unused volumes? This cannot be undone.",
+    "prune_title": "Remove unused anonymous volumes?",
+    "prune_action": "Remove anonymous volumes",
+    "prune_confirm": "Deletes anonymous volumes that no container uses, with their data. Named volumes stay. This cannot be undone.",
     "remove_title": "Remove Volume",
     "remove_action": "Remove",
     "remove_confirm": "Remove volume \"{name}\"?",
@@ -1234,7 +1237,7 @@
     "count_label": "volume(s)",
     "removing": "Removing...",
     "pruning": "Pruning...",
-    "prune": "Prune",
+    "prune": "Prune anonymous",
     "create_button": "Create Volume",
     "refresh": "Refresh",
     "create_title": "Create Volume",
@@ -1589,7 +1592,7 @@
     "removing": "Removing...",
     "remove_selected": "Remove {count} Selected",
     "pruning": "Pruning...",
-    "prune": "Prune",
+    "prune": "Prune unused",
     "create_button": "Create Network",
     "refresh": "↻ Refresh",
     "create_title": "Create Network",
@@ -1603,7 +1606,10 @@
     "loading": "Loading networks...",
     "no_match": "No networks match your search",
     "no_networks": "No networks found",
-    "remove": "Remove"
+    "remove": "Remove",
+    "prune_title": "Remove unused networks?",
+    "prune_action": "Remove unused networks",
+    "prune_confirm": "Deletes every custom network without a running container. Stopped containers cannot start again until their network is recreated. Docker's own networks (bridge, host, none) stay."
   },
   "xray": {
     "title": "X-Ray Analysis",

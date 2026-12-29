@@ -30,7 +30,7 @@ export const volumesRegistry: Record<string, EventHandler> = {
   },
   "volume-prune": {
     category: "DANGEROUS",
-    description: "Remove all unused volumes",
+    description: "Remove anonymous volumes no container uses (named volumes stay)",
     handler: async () => {
       await volumesApi.pruneVolumes();
       return `Unused volumes pruned.`;
@@ -64,7 +64,7 @@ export const volumesRegistry: Record<string, EventHandler> = {
   },
   "network-prune": {
     category: "DANGEROUS",
-    description: "Remove all unused networks",
+    description: "Remove custom networks without a running container",
     handler: async () => {
       await networksApi.pruneNetworks();
       return `Unused networks pruned.`;

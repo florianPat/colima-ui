@@ -113,8 +113,8 @@
 
   async function handlePrune() {
     confirm = {
-      title: "Prune Networks", danger: false, confirmLabel: "Prune All",
-      message: "Remove all unused networks?",
+      title: t('networks.prune_title', { default: "Remove unused networks?" }), danger: false, confirmLabel: t('networks.prune_action', { default: "Remove unused networks" }),
+      message: t('networks.prune_confirm', { default: "Deletes every custom network without a running container. Stopped containers cannot start again until their network is recreated. Docker's own networks (bridge, host, none) stay." }),
       onConfirm: async () => {
         confirm = null;
         actionLoading = "prune";
@@ -224,7 +224,7 @@
       </button>
     {/if}
     <button class="btn btn-ghost" onclick={handlePrune} disabled={actionLoading === "prune"}>
-      {actionLoading === "prune" ? t('networks.pruning', { default: 'Pruning...' }) : t('networks.prune', { default: 'Prune' })}
+      {actionLoading === "prune" ? t('networks.pruning', { default: 'Pruning...' }) : t('networks.prune', { default: 'Prune unused' })}
     </button>
     <button class="btn btn-primary" onclick={() => showCreate = !showCreate}>
       + {t('networks.create_button', { default: 'Create Network' })}
