@@ -867,7 +867,7 @@
     "start": "Khởi động",
     "stop": "Stop",
     "restart": "Restart",
-    "down": "Down",
+    "down": "Xoá container",
     "error_title": "Docker not connected",
     "empty_title": "No Compose Projects",
     "error_text": "Docker daemon is not connected. Make sure a Colima profile is running.",
@@ -875,7 +875,9 @@
     "intel": {
       "resolved_services": "Dịch vụ Stack đã nhận diện",
       "depends_on": "Phụ thuộc vào"
-    }
+    },
+    "down_title": "Xoá container của dự án?",
+    "down_confirm": "Thao tác này dừng \"{name}\" và xoá container cùng mạng của dự án. Volume và image được giữ lại."
   },
   "pro": {
     "gate": {

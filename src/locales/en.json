@@ -867,7 +867,7 @@
     "start": "Start",
     "stop": "Stop",
     "restart": "Restart",
-    "down": "Down",
+    "down": "Remove containers",
     "error_title": "Docker not connected",
     "empty_title": "No Compose Projects",
     "error_text": "Docker daemon is not connected. Make sure a Colima profile is running.",
@@ -875,7 +875,9 @@
     "intel": {
       "resolved_services": "Detected Stack Services",
       "depends_on": "Depends on"
-    }
+    },
+    "down_title": "Remove project containers?",
+    "down_confirm": "This stops \"{name}\" and deletes its containers and networks. Volumes and images stay."
   },
   "pro": {
     "gate": {

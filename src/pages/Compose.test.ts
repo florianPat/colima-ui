@@ -4,6 +4,7 @@ import Compose from "./Compose.svelte";
 import { composeApi } from "../lib/api/compose";
 import * as gapClient from "../lib/api/gapClient";
 import { parseComposeStatus } from "../lib/composeGrouping";
+import { confirmState } from "../store/confirm.svelte";
 import { refreshManual } from "../lib/dataPoller";
 import { setEventCooldown, isEventCooldownActive, clearEventCooldown, dockerState } from "../store.svelte";
 
@@ -134,6 +135,25 @@ describe("Compose page actions, affordances, and status parsing", () => {
       expect(refreshManual).toHaveBeenCalled();
     });
 
+    unmount();
+  });
+
+  it("asks before Down and removes nothing when the answer is no", async () => {
+    vi.mocked(composeApi.list).mockResolvedValue([
+      { Name: "shop", Status: "running(2)", ConfigFiles: "/docker-compose.yml" },
+    ]);
+    const { unmount } = render(Compose);
+    await waitFor(() => expect(screen.getByText("shop")).toBeDefined());
+
+    for (const answer of [false, true]) {
+      await fireEvent.click(screen.getByLabelText(/more actions/i));
+      await fireEvent.click(screen.getByText("Remove containers"));
+      expect(confirmState.options.message).toContain("Volumes and images stay");
+      expect(composeApi.down).not.toHaveBeenCalled();
+      confirmState.resolve?.(answer);
+      await Promise.resolve();
+      await waitFor(() => expect(composeApi.down).toHaveBeenCalledTimes(answer ? 1 : 0));
+    }
     unmount();
   });
 });

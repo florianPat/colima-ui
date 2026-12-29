@@ -867,7 +867,7 @@
     "start": "起動",
     "stop": "Stop",
     "restart": "Restart",
-    "down": "Down",
+    "down": "コンテナを削除",
     "error_title": "Docker not connected",
     "empty_title": "No Compose Projects",
     "error_text": "Docker daemon is not connected. Make sure a Colima profile is running.",
@@ -875,7 +875,9 @@
     "intel": {
       "resolved_services": "検出されたスタックサービス",
       "depends_on": "依存先"
-    }
+    },
+    "down_title": "プロジェクトのコンテナを削除しますか？",
+    "down_confirm": "「{name}」を停止し、コンテナとネットワークを削除します。ボリュームとイメージは残ります。"
   },
   "pro": {
     "gate": {

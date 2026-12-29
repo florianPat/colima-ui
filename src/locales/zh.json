@@ -867,7 +867,7 @@
     "start": "启动",
     "stop": "Stop",
     "restart": "Restart",
-    "down": "Down",
+    "down": "删除容器",
     "error_title": "Docker not connected",
     "empty_title": "No Compose Projects",
     "error_text": "Docker daemon is not connected. Make sure a Colima profile is running.",
@@ -875,7 +875,9 @@
     "intel": {
       "resolved_services": "已识别的栈服务",
       "depends_on": "依赖于"
-    }
+    },
+    "down_title": "删除项目容器？",
+    "down_confirm": "这将停止“{name}”并删除其容器和网络。数据卷和镜像会保留。"
   },
   "pro": {
     "gate": {

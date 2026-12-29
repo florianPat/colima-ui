@@ -10,6 +10,7 @@
   import { setVisibleInterval } from "../lib/visibleInterval";
   import { refreshManual } from "../lib/dataPoller";
   import { clearEventCooldown, setEventCooldown } from "../store.svelte";
+  import { confirm } from "../store/confirm.svelte";
   import { parseComposeStatus } from "../lib/composeGrouping";
 
   let projects = $state<ComposeProject[]>([]);
@@ -111,6 +112,16 @@
       actionLoading = null;
       await Promise.allSettled([fetchProjects(), refreshManual()]);
     }
+  }
+
+  async function handleDown(name: string) {
+    const ok = await confirm({
+      title: t('compose.down_title', { default: 'Remove project containers?' }),
+      message: t('compose.down_confirm', { name, default: 'This stops "{name}" and deletes its containers and networks. Volumes and images stay.' }),
+      confirmText: t('compose.down', { default: 'Remove containers' }),
+      variant: "danger",
+    });
+    if (ok) await handleAction(name, "down");
   }
 
   async function openProject(p: ComposeProject) {
@@ -248,11 +259,11 @@
                   },
                 ]}
                 menu={[{
-                  label: t('compose.down', { default: 'Down' }),
+                  label: t('compose.down', { default: 'Remove containers' }),
                   icon: Icons.Trash,
                   danger: true,
                   disabled: !!isLoading,
-                  action: () => handleAction(p.Name, "down"),
+                  action: () => handleDown(p.Name),
                 }]}
               />
             </div>
