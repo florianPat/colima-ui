@@ -16,7 +16,6 @@
   import SettingsSearchBar from "../components/settings/SettingsSearchBar.svelte";
   import SettingsSection from "../components/settings/SettingsSection.svelte";
   import System1DecisionSection from "../components/settings/System1DecisionSection.svelte";
-  import UpdateSettings from "../components/settings/UpdateSettings.svelte";
   import ResourceSaverSettings from "../components/settings/ResourceSaverSettings.svelte";
   import TraySettings from "../components/settings/TraySettings.svelte";
   import NotificationSettings from "../components/settings/NotificationSettings.svelte";
@@ -38,7 +37,6 @@
     appearance: "general",
     tray: "general",
     notifications: "general",
-    updates: "general",
     about: "general",
     licenses: "general",
     "container-modes": "runtime",
@@ -70,7 +68,7 @@
     {
       id: "general" as const,
       label: t("settings.cat_general", { default: "General" }),
-      desc: t("settings.cat_general_desc", { default: "Language, tray, notifications & updates" }),
+      desc: t("settings.cat_general_desc", { default: "Language, tray & notifications" }),
     },
     {
       id: "runtime" as const,
@@ -184,12 +182,6 @@
       title: t("settings.notifications_title", { default: "Notifications" }),
       categoryLabel: categoryLabelMap.general,
       keywords: ["notification", "alert", "thông báo", "通知"],
-    },
-    {
-      id: "updates",
-      title: t("settings.updates_title", { default: "Updates" }),
-      categoryLabel: categoryLabelMap.general,
-      keywords: ["update", "updater", "version", "cập nhật", "アップデート"],
     },
     {
       id: "about",
@@ -407,10 +399,6 @@
 
           <div id="settings-notifications" tabindex="-1" class={{ "settings-highlight": highlightedSection === "notifications" }}>
             <NotificationSettings />
-          </div>
-
-          <div id="settings-updates" tabindex="-1" class={{ "settings-highlight": highlightedSection === "updates" }}>
-            <UpdateSettings />
           </div>
 
           <div id="settings-about" tabindex="-1" class={{ "settings-highlight": highlightedSection === "about" }}>

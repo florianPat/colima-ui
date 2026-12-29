@@ -192,7 +192,7 @@
     "system1_title": "System-1 Decision Engine",
     "categories_label": "Settings categories",
     "cat_general": "General",
-    "cat_general_desc": "Language, tray, notifications & updates",
+    "cat_general_desc": "Language, tray & notifications",
     "cat_runtime": "Runtime & Containers",
     "cat_runtime_desc": "Container modes, VM resources, CLI & migration",
     "cat_security": "Registries & Security",

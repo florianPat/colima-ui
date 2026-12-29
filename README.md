@@ -172,10 +172,10 @@ CI additionally runs `cargo test --manifest-path src-tauri/Cargo.toml --lib`. Ru
 ### Production Build
 
 ```bash
-# Local macOS .app bundle without an updater signing private key
-npx tauri build --bundles app --config '{"bundle":{"createUpdaterArtifacts":false}}'
+# Local macOS .app bundle
+npx tauri build --bundles app
 
-# Signed release bundle (when TAURI_SIGNING_PRIVATE_KEY is set)
+# Release bundle
 npm run tauri build
 
 # Frontend static bundle → dist/

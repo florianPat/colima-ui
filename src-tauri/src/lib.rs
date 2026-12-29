@@ -118,7 +118,6 @@ pub fn run() {
         // are confined in commands::file_transfer regardless of how they arrived.
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(PollerState::default())
         // One manager for the whole app: terminal tabs are Tauri commands, and
         // they all have to reach the same set of live ptys.

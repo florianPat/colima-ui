@@ -117,4 +117,4 @@ passed as a query parameter — exactly what `redact()` strips.
 ## Deferred
 
 - The network sink and batching queue (no endpoint exists yet).
-- Apple Developer ID code signing and macOS notarization remain optional in CI until `APPLE_SIGNING_IDENTITY` / `APPLE_ID` repository secrets are configured (in-app auto-updates via `tauri-plugin-updater` and `UpdateSettings.svelte` are already implemented and activate automatically when `TAURI_SIGNING_PRIVATE_KEY` is set).
+- Apple Developer ID code signing and macOS notarization remain optional in CI until `APPLE_SIGNING_IDENTITY` / `APPLE_ID` repository secrets are configured.

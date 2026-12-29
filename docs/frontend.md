@@ -41,7 +41,7 @@ src/
 | Linux VMs | `LinuxVMs.svelte` | Lima VM management |
 | Models | `Models.svelte` | Ollama AI model management |
 | Terminal | `Terminal.svelte` | Integrated xterm.js PTY terminal (`colima`, `lima`, `dockerExec`, `k8sExec`) |
-| Settings | `Settings.svelte` | System info, Colima `colima.yaml` editor, AI provider config, auto-updates, privacy/telemetry, notifications, disk usage, prune |
+| Settings | `Settings.svelte` | System info, Colima `colima.yaml` editor, AI provider config, privacy/telemetry, notifications, disk usage, prune |
 | Help | `Help.svelte` | Offline FTS5-searchable troubleshooting & setup guides across 4 locales (`en`, `ja`, `vi`, `zh`) |
 | *(Sub-view)* Terminal Instance | `TerminalInstance.svelte` | Individual PTY terminal tab mounted inside `Terminal.svelte` |
 | *(Sub-view)* X-Ray | `XRay.svelte` | Kubernetes resource relationship diagnostics (`Ingress ↔ Service ↔ Deployment/StatefulSet/DaemonSet ↔ Pod`) |
@@ -67,7 +67,6 @@ src/
 | `Icon.svelte` | Dynamic icon component |
 | `Icons.svelte` | SVG icon definitions |
 | `KubernetesHealth.svelte` | Cluster health dashboard |
-| `settings/UpdateSettings.svelte` | Signed in-app auto-update check, release notes preview, and install via `tauri-plugin-updater` |
 
 ## State Management
 
