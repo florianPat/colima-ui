@@ -90,6 +90,7 @@ pub mod falco_triage;
 /// Runs an untrusted image in a throwaway instance and records what it did.
 pub mod detonation;
 pub mod shell_sandbox;
+pub mod stack;
 pub mod system;
 pub mod system_capabilities;
 pub mod terminal;

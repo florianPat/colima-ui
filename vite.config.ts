@@ -1,14 +1,14 @@
 import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 
 // @ts-expect-error process is a nodejs global
 const host = process.env.TAURI_DEV_HOST;
 
 // The app's own version, so the frontend can tell whether a version-targeted
-// announcement is meant for this build. Read from `package.json`, which is
-// already the version `tauri.conf.json` ships.
-const { version: appVersion } = createRequire(import.meta.url)("./package.json");
+// announcement is meant for this build. `Cargo.toml` is the only place that names
+// it; `tauri.conf.json` has no version of its own and falls back to it.
+const appVersion = readFileSync(new URL("./src-tauri/Cargo.toml", import.meta.url), "utf8").match(/^version = "(.+)"/m)![1];
 
 // https://vite.dev/config/
 export default defineConfig(async () => ({

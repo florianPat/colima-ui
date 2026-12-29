@@ -21,6 +21,7 @@
     notificationState,
   } from "../store/notifications.svelte";
   import { closeAiPanel } from "../store.svelte";
+  import { openUpdatePopup, updateHint } from "../lib/updates.svelte";
 
   let { systemInfo, onStartTour }: {
     systemInfo: SystemInfo | null;
@@ -29,6 +30,17 @@
 
   const instances = $derived(dashboardState.colimaInstances);
   const unread = $derived(unreadCount());
+
+  const hint = $derived(updateHint());
+  const hintLabel = $derived(
+    hint === "running"
+      ? t("updates.stack_running", { default: "Updating the VM package" })
+      : hint === "failed"
+        ? t("updates.stack_failed", { default: "VM package update failed" })
+        : hint === "stack"
+          ? t("updates.stack_available", { default: "VM package update" })
+          : t("updates.available", { default: "Update available" }),
+  );
 
   /**
    * Only one side panel at a time.
@@ -373,6 +385,10 @@
     text-overflow: ellipsis;
   }
 
+  .footer-update {
+    color: var(--accent-blue);
+  }
+
   .footer-status-chevron {
     margin-left: auto;
     flex-shrink: 0;
@@ -576,6 +592,23 @@
         <polyline points="9 18 15 12 9 6" />
       </svg>
     </button>
+
+    {#if hint}
+      <button
+        class="footer-status footer-update"
+        onclick={() => openUpdatePopup(hint === "app" ? "app" : "stack")}
+        title={hintLabel}
+        aria-label={hintLabel}
+      >
+        <span aria-hidden="true">{hint === "failed" ? "!" : "↑"}</span>
+        <span class="footer-status-text">
+          <span class="footer-status-label">{hintLabel}</span>
+        </span>
+        <svg class="footer-status-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </button>
+    {/if}
 
     <!-- Control row: clock plus the three actions that used to each own a
          full-width row of their own. -->
