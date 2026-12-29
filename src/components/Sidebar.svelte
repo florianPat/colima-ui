@@ -139,7 +139,7 @@
   const colimaStatus = $derived.by(() => {
     const rawVersion = systemInfo?.colima_version?.trim();
     const version = rawVersion
-      ? `v${rawVersion.split("\n")[0].replace(/.*version\s*/i, "")}`
+      ? `v${rawVersion.split("\n")[0].replace(/.*version\s*v?/i, "")}`
       : null;
     const detected = Boolean(version || systemInfo?.colima_installed || instances.length > 0);
 

@@ -85,7 +85,7 @@ it("does not mount or import any Sign-in or Account surfaces", () => {
 describe("Sidebar and Settings runtime rendering without Sign-in / Account", () => {
   const sampleSystemInfo = {
     colima_installed: true,
-    colima_version: "colima version 0.8.1",
+    colima_version: "colima version v0.8.1",
     docker_installed: true,
     docker_version: "Docker version 27.5.1",
     lima_installed: true,
