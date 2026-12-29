@@ -296,6 +296,8 @@ pub fn run() {
             commands::stack::stack_switch,
             commands::stack::stack_uninstall_plan,
             commands::stack::stack_uninstall,
+            commands::stack::stack_copy_back_plan,
+            commands::stack::stack_copy_back,
             commands::ollama::ollama_installation,
             commands::ollama::ollama_switch,
             commands::stack::app_restart,

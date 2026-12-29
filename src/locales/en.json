@@ -2357,6 +2357,14 @@
     "again": "Use this VM again",
     "uninstall": "Uninstall VM",
     "back_hint": "Switching back keeps the VM and its data. You can use it again at any time.",
-    "keep": "Keep the VM"
+    "keep": "Keep the VM",
+    "copy_back": "Copy data to another Docker",
+    "tools": "Also remove the Homebrew packages listed above. Turn this off if you use docker with another engine that does not bring its own.",
+    "app_hint": "ColimaUI itself stays. To remove it, quit it afterwards and move it to the Trash.",
+    "no_target": "No other Docker was found. Install Docker Desktop or another engine and start it first.",
+    "copy_hint": "Copies volumes and images. The other Docker must be running. Stop the containers of this VM first, their volumes are skipped otherwise.",
+    "copy_to": "Copy to",
+    "replace": "Replace volumes that already exist there. Their present contents are deleted.",
+    "existing": "{count} volumes already exist there and keep their old contents."
   }
 }

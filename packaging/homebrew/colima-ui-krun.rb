@@ -30,6 +30,7 @@ cask "colima-ui-krun" do
   # The VM and its data in ~/.krun-lab are not the app's settings and stay.
   zap trash: [
     "~/.colima-ui",
+    "~/.gap/run/colima-ui.sock",
     "~/Library/Caches/com.colima.ui",
     "~/Library/Preferences/com.colima.ui.plist",
     "~/Library/Saved Application State/com.colima.ui.savedState",

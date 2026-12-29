@@ -2357,6 +2357,14 @@
     "again": "重新使用此虚拟机",
     "uninstall": "卸载虚拟机",
     "back_hint": "切换回去会保留虚拟机及其数据。您可以随时重新使用。",
-    "keep": "保留虚拟机"
+    "keep": "保留虚拟机",
+    "copy_back": "将数据复制到其他 Docker",
+    "tools": "同时移除上面列出的 Homebrew 软件包。如果您在其他不自带 docker 命令的引擎上使用 docker，请关闭此选项。",
+    "app_hint": "ColimaUI 本身会保留。要移除它，请随后退出并将其移到废纸篓。",
+    "no_target": "未找到其他 Docker。请先安装并启动 Docker Desktop 或其他引擎。",
+    "copy_hint": "复制卷和镜像。另一个 Docker 必须正在运行。请先停止此虚拟机的容器，否则其卷会被跳过。",
+    "copy_to": "复制到",
+    "replace": "替换那里已存在的卷。其当前内容将被删除。",
+    "existing": "{count} 个卷已存在，将保留旧内容。"
   }
 }

@@ -138,6 +138,8 @@ export const THIN_SHELL_COMMANDS = [
   "stack_switch",
   "stack_uninstall_plan",
   "stack_uninstall",
+  "stack_copy_back_plan",
+  "stack_copy_back",
   "ollama_installation",
   "ollama_switch",
   "app_restart",

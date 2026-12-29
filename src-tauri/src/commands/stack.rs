@@ -444,9 +444,44 @@ impl Stack {
         self.script(if on { "bin/krun-configure" } else { "bin/krun-unconfigure" }, &["-p", PROFILE])
     }
 
-    fn uninstall(&self) -> Result<Report, String> {
+    fn uninstall(&self, keep_tools: bool) -> Result<Report, String> {
         self.refuse_while_busy()?;
-        self.script("uninstall.sh", &["--profile", PROFILE, "--yes"])
+        let mut args = vec!["--profile", PROFILE, "--yes"];
+        if keep_tools {
+            args.push("--keep-tools");
+        }
+        let report = self.script("uninstall.sh", &args)?;
+        if report.ok {
+            for dir in [&self.dir, &self.migration().dir] {
+                let _ = fs::remove_dir_all(dir);
+            }
+        }
+        Ok(report)
+    }
+
+    fn copy_back_args(&self, target: &str, images: bool, replace: bool) -> Result<Vec<String>, String> {
+        if !self.migration_sources().iter().any(|known| known == target) {
+            return Err(format!("There is no Docker engine {target} to copy to."));
+        }
+        let mut args = vec!["--from".to_owned(), format!("colima-{PROFILE}"), "--to".to_owned(), target.replace(':', "-")];
+        args.extend(images.then(|| "--images".to_owned()));
+        args.extend(replace.then(|| "--force".to_owned()));
+        Ok(args)
+    }
+
+    fn plan_copy_back(&self, target: &str, images: bool, replace: bool) -> Result<Report, String> {
+        let mut args = self.copy_back_args(target, images, replace)?;
+        args.push("--dry-run".to_owned());
+        self.script("bin/krun-migrate", &args.iter().map(String::as_str).collect::<Vec<_>>())
+    }
+
+    fn copy_back(&self, target: &str, images: bool, replace: bool) -> Result<(), String> {
+        let args = self.copy_back_args(target, images, replace)?;
+        self.migration().launch(
+            &format!("back:{target}"),
+            &args.iter().map(String::as_str).collect::<Vec<_>>(),
+            || Ok(self.prefix().join("bin/krun-migrate")),
+        )
     }
 
     fn refuse_while_busy(&self) -> Result<(), String> {
@@ -502,6 +537,16 @@ impl Stack {
         args.extend(ids.split_whitespace());
         Ok(parse_containers(&docker(&args)?))
     }
+}
+
+/// `krun-docker-tools --undo` removes the packages listed there when the VM is uninstalled.
+pub fn note_added_package(name: &str) -> Result<(), String> {
+    use std::io::Write;
+    let prefix = Stack::from_env()?.prefix();
+    fs::create_dir_all(&prefix).map_err(|e| e.to_string())?;
+    let mut file =
+        File::options().create(true).append(true).open(prefix.join("added-tools")).map_err(|e| e.to_string())?;
+    writeln!(file, "package {name}").map_err(|e| e.to_string())
 }
 
 fn parse_containers(inspected: &str) -> Vec<AffectedContainer> {
@@ -621,8 +666,18 @@ pub async fn stack_uninstall_plan() -> Result<Report, String> {
 }
 
 #[tauri::command]
-pub async fn stack_uninstall() -> Result<Report, String> {
-    blocking(|stack| stack.uninstall()).await
+pub async fn stack_uninstall(keep_tools: bool) -> Result<Report, String> {
+    blocking(move |stack| stack.uninstall(keep_tools)).await
+}
+
+#[tauri::command]
+pub async fn stack_copy_back_plan(target: String, images: bool, replace: bool) -> Result<Report, String> {
+    blocking(move |stack| stack.plan_copy_back(&target, images, replace)).await
+}
+
+#[tauri::command]
+pub async fn stack_copy_back(target: String, images: bool, replace: bool) -> Result<(), String> {
+    blocking(move |stack| stack.copy_back(&target, images, replace)).await
 }
 
 #[tauri::command]

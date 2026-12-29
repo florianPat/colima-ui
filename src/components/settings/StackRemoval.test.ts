@@ -23,7 +23,7 @@ beforeEach(() => {
     if (cmd === "stack_switch") { active = args!.on; return { ok: true, lines: ['time="x" level=info msg="stopping"', "docker context: desktop-linux"] }; }
     if (cmd === "stack_uninstall_plan") return plan;
     if (cmd === "stack_uninstall") return removed;
-    return cmd === "update_status" ? { run: { state: "idle" }, migration: { state: "idle" } } : undefined;
+    return cmd === "update_status" ? { run: { state: "idle" }, migration: { state: "idle", bundle: "" } } : undefined;
   });
 });
 afterEach(cleanup);
@@ -66,4 +66,14 @@ it("shows why the deletion failed and does not restart", async () => {
   await fireEvent.click(await button("Delete VM and data"));
   expect(await screen.findByRole("alert")).toHaveTextContent("still mounted");
   expect(commands()).not.toContain("app_restart");
+});
+
+it("keeps the Homebrew packages when asked to", async () => {
+  plan.lines.push("Homebrew packages (1):", "  docker");
+  confirm.mockResolvedValueOnce(true);
+  render(StackRemoval);
+  await fireEvent.click(await button("Uninstall VM"));
+  await fireEvent.click(await screen.findByRole("checkbox", { name: /Also remove the Homebrew packages/ }));
+  await fireEvent.click(await button("Delete VM and data"));
+  await waitFor(() => expect(invoke).toHaveBeenCalledWith("stack_uninstall", { keepTools: true }));
 });

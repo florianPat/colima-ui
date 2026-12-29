@@ -2357,6 +2357,14 @@
     "again": "Dùng lại VM này",
     "uninstall": "Gỡ cài đặt VM",
     "back_hint": "Chuyển về vẫn giữ VM và dữ liệu. Bạn có thể dùng lại bất cứ lúc nào.",
-    "keep": "Giữ VM"
+    "keep": "Giữ VM",
+    "copy_back": "Sao chép dữ liệu sang Docker khác",
+    "tools": "Đồng thời gỡ các gói Homebrew liệt kê ở trên. Hãy tắt nếu bạn dùng docker với một engine khác không kèm lệnh docker riêng.",
+    "app_hint": "Bản thân ColimaUI vẫn còn. Để gỡ, hãy thoát ứng dụng sau đó và chuyển vào Thùng rác.",
+    "no_target": "Không tìm thấy Docker nào khác. Hãy cài Docker Desktop hoặc engine khác và khởi động trước.",
+    "copy_hint": "Sao chép volume và image. Docker kia phải đang chạy. Hãy dừng các container của VM này trước, nếu không volume của chúng sẽ bị bỏ qua.",
+    "copy_to": "Sao chép đến",
+    "replace": "Thay thế các volume đã có ở đó. Nội dung hiện tại của chúng sẽ bị xóa.",
+    "existing": "{count} volume đã tồn tại ở đó và giữ nguyên nội dung cũ."
   }
 }

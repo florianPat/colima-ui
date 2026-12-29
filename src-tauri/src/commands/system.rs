@@ -321,6 +321,11 @@ pub fn install_dependency_blocking(name: &str, method: &str) -> Result<InstallRe
         _ => return Err(format!("Unknown install method: {}", method)),
     };
     path_util::apply_path_to_cmd(&mut cmd);
+    let new_docker_tool = method == "brew" && name.starts_with("docker") && {
+        let mut list = Command::new(path_util::resolve_binary("brew"));
+        path_util::apply_path_to_cmd(list.args(["list", "--formula", name]));
+        !list.output().is_ok_and(|out| out.status.success())
+    };
 
     let output = cmd
         .output()
@@ -329,6 +334,9 @@ pub fn install_dependency_blocking(name: &str, method: &str) -> Result<InstallRe
     let stderr = String::from_utf8_lossy(&output.stderr).to_string();
 
     if output.status.success() {
+        if new_docker_tool {
+            super::stack::note_added_package(name)?;
+        }
         Ok(InstallResult {
             success: true,
             output: if stdout.is_empty() { stderr } else { stdout },
