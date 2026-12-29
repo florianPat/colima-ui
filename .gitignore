@@ -56,3 +56,6 @@ AGENTS.md
 CLAUDE.md
 CHECKLIST.md
 src-tauri/resources/bin/
+# VM package, fetched by scripts/fetch-vm-bundle.sh
+src-tauri/resources/stack/
+release-out/
