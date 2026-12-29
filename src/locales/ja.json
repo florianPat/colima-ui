@@ -413,7 +413,10 @@
       "mode_ro": "RO",
       "started_toast": "監視ブリッジを開始しました",
       "stopped_toast": "監視ブリッジを停止しました"
-    }
+    },
+    "unhealthy": "異常",
+    "restarting": "再起動中",
+    "problems": "問題あり {count} 件"
   },
   "diff": {
     "no_changes": "変更なし",

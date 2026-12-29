@@ -49,7 +49,8 @@
   } from "../store/containerModes.svelte";
   import { refreshManual } from "../lib/dataPoller";
   import { blockingCapability, capabilityNotice } from "../store/capabilities.svelte";
-  import { groupContainersByProject, type ContainerGroup } from "../lib/composeGrouping";
+  import { groupContainersByProject, nameInGroup, type ContainerGroup } from "../lib/composeGrouping";
+  import { containerProblem } from "../lib/containerHealth";
   import { withErrorReport } from "../lib/errorReporter";
   import { normalizeError, errorMessage } from "../lib/errors";
   import { columnResize } from "../lib/columnResize";
@@ -407,6 +408,7 @@
           containers: filtered,
           total: filtered.length,
           running: filtered.filter(c => c.State === "running").length,
+          problems: 0,
         }]
   );
 
@@ -1107,6 +1109,9 @@
                 <span class="compose-group-count">
                   {group.running}/{group.total} {t('containers.running_lower', { default: 'running' })}
                 </span>
+                {#if group.problems > 0}
+                  <span class="compose-group-problems">{t('containers.problems', { count: group.problems, default: '{count} with problems' })}</span>
+                {/if}
               </button>
               {#if group.project}
                 <div class="compose-group-actions">
@@ -1130,6 +1135,7 @@
           {const isRunning = $derived(c.State === "running")}
           {const isPaused = $derived(c.Status.toLowerCase().includes("paused"))}
           {const isLoading = $derived(actionLoading?.startsWith(c.Id))}
+          {const problem = $derived(containerProblem(c))}
           {const modeBadges = $derived(getContainerModeBadges(c.Names))}
           <div role="button" tabindex="0" class="vtable-row {selected.has(c.Id) ? 'selected' : ''}" style="opacity: {isLoading ? 0.6 : 1};" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={() => selectedContainerId = c.Id}>
             <div role="button" tabindex="0" class="vtable-cell" style="text-align: center;" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={(e) => e.stopPropagation()}>
@@ -1138,8 +1144,8 @@
             <div class="vtable-cell vtable-cell-primary">
               <div class="vtable-primary-stack">
                 <div style="display: flex; align-items: center; gap: 6px; min-inline-size: 0;">
-                  <div style="width: 8px; height: 8px; border-radius: 50%; background: {isPaused ? 'var(--accent-yellow)' : isRunning ? 'var(--status-running)' : 'var(--status-stopped)'}; box-shadow: {isRunning && !isPaused ? '0 0 6px var(--status-running)' : 'none'}; flex-shrink: 0;"></div>
-                  <span style="font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;" title={c.Names}>{c.Names}</span>
+                  <div style="width: 8px; height: 8px; border-radius: 50%; background: {isPaused || problem ? 'var(--accent-yellow)' : isRunning ? 'var(--status-running)' : 'var(--status-stopped)'}; box-shadow: {isRunning && !isPaused && !problem ? '0 0 6px var(--status-running)' : 'none'}; flex-shrink: 0;"></div>
+                  <span style="font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;" title={c.Names}>{grouped && group.project ? nameInGroup(c, group) : c.Names}</span>
                   {#if modeBadges.pinned}
                     <span class="mode-row-badge mode-row-pinned" title={t('modes.pinned_badge_title', { default: 'Pinned across all modes' })}>{t('modes.pinned_short', { default: 'Pin' })}</span>
                   {/if}
@@ -1155,9 +1161,9 @@
             </div>
             <div class="vtable-cell" style="color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--text-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title={c.Image}>{c.Image}</div>
             <div class="vtable-cell">
-              <span class="badge badge-{isPaused ? 'stopped' : isRunning ? 'running' : 'stopped'}" title={c.Status}>
+              <span class="badge badge-{problem ? 'starting' : isPaused ? 'stopped' : isRunning ? 'running' : 'stopped'}" title={c.Status}>
                 <span class="badge-dot"></span>
-                <span class="badge-label">{isPaused ? t('containers.paused', { default: 'Paused' }) : c.State}</span>
+                <span class="badge-label">{problem === 'unhealthy' ? t('containers.unhealthy', { default: 'Unhealthy' }) : problem === 'restarting' ? t('containers.restarting', { default: 'Restarting' }) : isPaused ? t('containers.paused', { default: 'Paused' }) : c.State}</span>
                 <span class="badge-detail">{c.Status.replace(/^\S+\s*/, "")}</span>
               </span>
             </div>
@@ -1249,7 +1255,7 @@
       <div class="modal-header">
         <div>
           <h2 class="modal-title" style="display: flex; align-items: center; gap: 8px;">
-            <span style="width: 8px; height: 8px; border-radius: 50%; background: {isRunning ? 'var(--status-running)' : 'var(--status-stopped)'}; display: inline-block;"></span>
+            <span style="width: 8px; height: 8px; border-radius: 50%; background: {containerProblem(selectedContainer) ? 'var(--accent-yellow)' : isRunning ? 'var(--status-running)' : 'var(--status-stopped)'}; display: inline-block;"></span>
             {selectedContainer.Names}
           </h2>
           <p style="font-size: var(--text-xs); color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px;">{selectedContainer.Image} · {selectedContainer.Id.substring(0, 12)}</p>
@@ -1525,6 +1531,12 @@
   .compose-group-count {
     font-size: var(--text-xs);
     color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .compose-group-problems {
+    font-size: var(--text-xs);
+    color: var(--accent-yellow);
     flex-shrink: 0;
   }
 

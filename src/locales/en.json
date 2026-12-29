@@ -413,7 +413,10 @@
       "mode_ro": "RO",
       "started_toast": "Watch bridge started",
       "stopped_toast": "Watch bridge stopped"
-    }
+    },
+    "unhealthy": "Unhealthy",
+    "restarting": "Restarting",
+    "problems": "{count} with problems"
   },
   "diff": {
     "no_changes": "No changes",

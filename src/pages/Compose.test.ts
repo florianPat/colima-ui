@@ -42,10 +42,11 @@ describe("Compose page actions, affordances, and status parsing", () => {
   });
 
   it("parses compose status and determines running container count", () => {
-    expect(parseComposeStatus("running(2)")).toEqual({ running: 2, display: "running(2)" });
-    expect(parseComposeStatus("running(0)")).toEqual({ running: 0, display: "running(0)" });
-    expect(parseComposeStatus("exited(2)")).toEqual({ running: 0, display: "exited(2)" });
-    expect(parseComposeStatus("")).toEqual({ running: 0, display: "" });
+    expect(parseComposeStatus("running(2)")).toEqual({ running: 2, restarting: 0, display: "running(2)" });
+    expect(parseComposeStatus("running(0)")).toEqual({ running: 0, restarting: 0, display: "running(0)" });
+    expect(parseComposeStatus("exited(2)")).toEqual({ running: 0, restarting: 0, display: "exited(2)" });
+    expect(parseComposeStatus("exited(1), restarting(1), running(4)")).toMatchObject({ running: 4, restarting: 1 });
+    expect(parseComposeStatus("")).toEqual({ running: 0, restarting: 0, display: "" });
   });
 
   it("triggers composeApi.start when starting a stopped project", async () => {

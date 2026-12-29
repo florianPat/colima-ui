@@ -413,7 +413,10 @@
       "mode_ro": "只读",
       "started_toast": "已启动文件监听桥接",
       "stopped_toast": "已停止文件监听桥接"
-    }
+    },
+    "unhealthy": "不健康",
+    "restarting": "正在重启",
+    "problems": "{count} 个有问题"
   },
   "diff": {
     "no_changes": "没有变更",

@@ -9,9 +9,9 @@
   import { viewInTopology, consumeFocus } from "../lib/topology-link";
   import { setVisibleInterval } from "../lib/visibleInterval";
   import { refreshManual } from "../lib/dataPoller";
-  import { clearEventCooldown, setEventCooldown } from "../store.svelte";
+  import { clearEventCooldown, dockerState, setEventCooldown } from "../store.svelte";
   import { confirm } from "../store/confirm.svelte";
-  import { parseComposeStatus } from "../lib/composeGrouping";
+  import { groupContainersByProject, parseComposeStatus } from "../lib/composeGrouping";
 
   let projects = $state<ComposeProject[]>([]);
   let loading = $state(true);
@@ -114,6 +114,11 @@
     }
   }
 
+  // `docker compose ls` does not know health checks, the container list does.
+  let problemsByProject = $derived(
+    new Map(groupContainersByProject(dockerState.containers).map((g) => [g.project, g.problems]))
+  );
+
   async function handleDown(name: string) {
     const ok = await confirm({
       title: t('compose.down_title', { default: 'Remove project containers?' }),
@@ -194,7 +199,8 @@
     {#if projects.length > 0}
       <div class="resource-card-list">
         {#each projects as p (p.Name)}
-          {const { running } = $derived(parseComposeStatus(p.Status))}
+          {const { running, restarting } = $derived(parseComposeStatus(p.Status))}
+          {const problems = $derived(Math.max(restarting, problemsByProject.get(p.Name) ?? 0))}
           {const isLoading = $derived(actionLoading?.startsWith(p.Name))}
           {const hasRunning = $derived(running > 0)}
           <div role="button" tabindex="0" class="resource-card" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={() => openProject(p)} style="cursor: pointer; opacity: {isLoading ? 0.6 : 1};">
@@ -203,9 +209,9 @@
                 <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
                   <span class="compose-project-icon" style="color: {hasRunning ? 'var(--accent-blue)' : 'var(--text-muted)'};">{@html Icons.Container}</span>
                   <span class="resource-card-title">{p.Name}</span>
-                  <span class="badge badge-{hasRunning ? 'running' : 'stopped'}">
+                  <span class="badge badge-{problems > 0 ? 'starting' : hasRunning ? 'running' : 'stopped'}">
                     <span class="badge-dot"></span>
-                    {p.Status}
+                    {p.Status}{problems > 0 ? ` · ${t('containers.problems', { count: problems, default: '{count} with problems' })}` : ""}
                   </span>
                 </div>
                 {#if p.ConfigFiles}
@@ -238,7 +244,7 @@
                     label: t('common.view_in_topology', { default: 'View in topology' }),
                     onclick: () => viewInTopology("project", p.Name),
                   },
-                  ...(running === 0
+                  ...(running + restarting === 0
                     ? [{
                         icon: Icons.Play,
                         label: t('compose.start', { default: 'Start' }),

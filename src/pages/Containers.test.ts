@@ -99,7 +99,7 @@ describe("Containers.svelte component & reactive selectedContainer derivation", 
   it("opens modal on row click, updates status reactively via selectedContainer derivation, and closes on removal", async () => {
     const { unmount } = render(Containers);
 
-    const rowTitle = screen.getByText("test-redis");
+    const rowTitle = screen.getByTitle("test-redis");
     expect(rowTitle).toBeDefined();
     expect(screen.getByRole("toolbar", { name: /container modes/i })).toBeDefined();
 
@@ -147,7 +147,7 @@ describe("Containers.svelte component & reactive selectedContainer derivation", 
 
     const { unmount } = render(Containers);
 
-    const rowTitle = screen.getByText("stopped-app");
+    const rowTitle = screen.getByTitle("stopped-app");
     await fireEvent.click(rowTitle);
 
     const modalStartBtn = screen.getAllByRole("button", { name: "Start" }).find(

@@ -10,6 +10,7 @@
  */
 
 import type { DockerContainer } from "./api";
+import { containerProblem } from "./containerHealth";
 
 export const COMPOSE_PROJECT_LABEL = "com.docker.compose.project";
 export const COMPOSE_SERVICE_LABEL = "com.docker.compose.service";
@@ -25,6 +26,7 @@ export interface ContainerGroup {
   containers: DockerContainer[];
   total: number;
   running: number;
+  problems: number;
 }
 
 function projectOf(container: DockerContainer): string {
@@ -40,15 +42,23 @@ export function serviceOf(container: DockerContainer): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+/** Row label inside a project group; scaled services share a name, so they keep the full one. */
+export function nameInGroup(container: DockerContainer, group: Pick<ContainerGroup, "containers">): string {
+  const service = serviceOf(container);
+  const unique = service && group.containers.filter((c) => serviceOf(c) === service).length === 1;
+  return unique ? service : container.Names;
+}
+
 /**
  * Parses a Compose project status string (e.g. "running(2)", "exited(1)")
- * and extracts the running container count.
+ * and extracts the running and restarting container counts.
  */
-export function parseComposeStatus(status: string): { running: number; display: string } {
-  if (!status) return { running: 0, display: "" };
+export function parseComposeStatus(status: string): { running: number; restarting: number; display: string } {
+  if (!status) return { running: 0, restarting: 0, display: "" };
   const match = status.match(/running\((\d+)\)/);
   const running = match ? parseInt(match[1]) : 0;
-  return { running, display: status };
+  const restarting = parseInt(status.match(/restarting\((\d+)\)/)?.[1] ?? "0");
+  return { running, restarting, display: status };
 }
 
 function isRunning(container: DockerContainer): boolean {
@@ -84,6 +94,7 @@ export function groupContainersByProject(containers: DockerContainer[]): Contain
       containers: items,
       total: items.length,
       running: items.filter(isRunning).length,
+      problems: items.filter(containerProblem).length,
     });
   }
 

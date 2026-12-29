@@ -413,7 +413,10 @@
       "mode_ro": "Chỉ đọc",
       "started_toast": "Đã bật cầu nối theo dõi tệp",
       "stopped_toast": "Đã dừng cầu nối theo dõi tệp"
-    }
+    },
+    "unhealthy": "Không khoẻ",
+    "restarting": "Đang khởi động lại",
+    "problems": "{count} có sự cố"
   },
   "diff": {
     "no_changes": "Không có thay đổi",

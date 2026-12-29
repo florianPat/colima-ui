@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   groupContainersByProject,
+  nameInGroup,
   serviceOf,
   STANDALONE_GROUP,
   COMPOSE_PROJECT_LABEL,
@@ -108,5 +109,24 @@ describe("serviceOf", () => {
 
   it("returns an empty string when unlabelled", () => {
     expect(serviceOf(container("a", "running"))).toBe("");
+  });
+});
+
+describe("problems and names inside a group", () => {
+  it("counts a restarting service as a problem, not as running", () => {
+    const [group] = groupContainersByProject([
+      inProject("a", "shop"),
+      inProject("b", "shop", "worker", "restarting"),
+    ]);
+    expect(group).toMatchObject({ running: 1, total: 2, problems: 1 });
+  });
+
+  it("shows the service, but the full name where a service runs twice", () => {
+    const [group] = groupContainersByProject([
+      inProject("shop-db-1", "shop", "db"),
+      inProject("shop-web-1", "shop", "web"),
+      inProject("shop-web-2", "shop", "web"),
+    ]);
+    expect(group.containers.map((c) => nameInGroup(c, group))).toEqual(["db", "shop-web-1", "shop-web-2"]);
   });
 });
