@@ -60,6 +60,7 @@ mod activity_coverage;
 pub mod activity_feed;
 pub mod models;
 pub mod networks;
+pub mod ollama;
 pub mod registries;
 pub mod runtime;
 pub mod s1_offload;

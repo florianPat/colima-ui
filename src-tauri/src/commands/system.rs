@@ -273,12 +273,12 @@ pub async fn check_homebrew() -> Result<HomebrewStatus, crate::error::ColimaErro
         .map_err(|e| crate::error::ColimaError::from(format!("Task join error: {}", e)))
 }
 
-/// Blocking install of one of the tools the setup offers.
+/// Blocking install of one of the tools the setup and the model page offer.
 ///
 /// `name` and `method` are both validated against fixed lists before anything is
 /// spawned; neither ever reaches a shell.
 pub fn install_dependency_blocking(name: &str, method: &str) -> Result<InstallResult, String> {
-    const VALID_NAMES: [&str; 5] = ["colima", "docker", "docker-buildx", "docker-compose", "lima"];
+    const VALID_NAMES: [&str; 6] = ["colima", "docker", "docker-buildx", "docker-compose", "lima", "ollama"];
     if !VALID_NAMES.contains(&name) {
         return Err(format!("Invalid dependency name: {}", name));
     }

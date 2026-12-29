@@ -75,7 +75,7 @@ export const systemApi = {
     isTauri()
       ? invokeThinShell<PlatformInfo>("get_platform")
       : gapOp<PlatformInfo>("query", "platform"),
-  installDep: (name: "colima" | "docker" | "docker-buildx" | "docker-compose" | "lima", method = "brew") =>
+  installDep: (name: "colima" | "docker" | "docker-buildx" | "docker-compose" | "lima" | "ollama", method = "brew") =>
     invokeThinShell<{ success: boolean; output: string }>("install_dependency", {
       name,
       method,
@@ -102,7 +102,7 @@ export const sysMethods = {
   checkTool: (name: string) => systemApi.checkTool(name),
   getPlatform: () => systemApi.getPlatform(),
   checkHomebrew: () => systemApi.checkHomebrew(),
-  installDep: (name: "colima" | "docker" | "docker-buildx" | "docker-compose" | "lima", method = "brew") =>
+  installDep: (name: "colima" | "docker" | "docker-buildx" | "docker-compose" | "lima" | "ollama", method = "brew") =>
     systemApi.installDep(name, method),
   configureAutostart: (enable: boolean) => systemApi.configureAutostart(enable),
   setResourceSaver: (enabled: boolean, idleMinutes: number) =>

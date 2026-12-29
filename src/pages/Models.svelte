@@ -1,16 +1,18 @@
 <script lang="ts">
-  import { defaultProfile } from "../lib/defaultProfile";
+  import { defaultProfile, onKrunStack } from "../lib/defaultProfile";
   import { onMount } from "svelte";
   import { modelsApi, colimaApi, type AiModel, type ColimaInstance } from "../lib/api";
   import { globalToast } from "../lib/globalToast";
   import Icon from "../components/Icon.svelte";
+  import OllamaPanel from "../components/OllamaPanel.svelte";
   import { t } from "../lib/i18n.svelte";
   import { normalizeError, errorMessage, type ErrorCode } from "../lib/errors";
 
   let models = $state<AiModel[]>([]);
   let instances = $state<ColimaInstance[]>([]);
   let selectedProfile = $state(defaultProfile());
-  let selectedRunner = $state("");
+  let selectedRunner = $state(onKrunStack() ? "ollama" : "");
+  const showOllama = $derived(selectedRunner === "ollama");
   let loading = $state(true);
   let error = $state<string | null>(null);
   /** Kept alongside `error` so branching does not depend on localized text. */
@@ -20,6 +22,7 @@
   let pullName = $state("");
 
   async function fetchModels() {
+    if (showOllama) return;
     try {
       error = null;
       errorCode = null;
@@ -125,12 +128,14 @@
 <div class="content-header" data-tauri-drag-region>
   <h1>
     {t('models.title', { default: 'AI Models' })}
-    <span style="font-size: var(--text-sm); color: var(--text-muted); font-weight: 400; margin-left: 12px;">
-      {models.length} {t('models.count', { default: models.length !== 1 ? "models" : "model" })}
-    </span>
+    {#if !showOllama}
+      <span style="font-size: var(--text-sm); color: var(--text-muted); font-weight: 400; margin-left: 12px;">
+        {models.length} {t('models.count', { default: models.length !== 1 ? "models" : "model" })}
+      </span>
+    {/if}
   </h1>
   <div class="content-header-actions">
-    {#if instances.length > 1}
+    {#if instances.length > 1 && !showOllama}
       <select
         class="input select"
         style="width: 160px;"
@@ -147,9 +152,11 @@
       style="width: 180px;"
       bind:value={selectedRunner}
     >
+      <option value="ollama">Ollama</option>
       <option value="">{t('models.docker_runner', { default: 'Docker Model Runner' })}</option>
       <option value="ramalama">{t('models.ramalama_runner', { default: 'Ramalama' })}</option>
     </select>
+    {#if !showOllama}
     <button class="btn btn-ghost" onclick={fetchModels} aria-label={t('models.refresh', { default: 'Refresh Models' })} title={t('models.refresh', { default: 'Refresh Models' })}>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"/>
@@ -161,10 +168,14 @@
       </svg>
       {t('models.pull', { default: 'Pull Model' })}
     </button>
+    {/if}
   </div>
 </div>
 
 <div class="content-body">
+  {#if showOllama}
+    <OllamaPanel />
+  {:else}
   {#if error}
     <div class="card" style="border-color: var(--accent-yellow); margin-bottom: 16px;">
       <p style="color: var(--accent-yellow); font-size: var(--text-sm);">
@@ -261,6 +272,7 @@
         </div>
       </div>
     </div>
+  {/if}
   {/if}
 </div>
 

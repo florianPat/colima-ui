@@ -291,6 +291,8 @@ pub fn run() {
             commands::stack::stack_migrate,
             commands::stack::stack_migration_dismiss,
             commands::stack::stack_activate,
+            commands::ollama::ollama_installation,
+            commands::ollama::ollama_switch,
             commands::stack::app_restart,
             // Best-effort closed-vocabulary UI telemetry funnel (Thin Shell)
             telemetry::telemetry_feature_used,

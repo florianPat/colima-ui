@@ -133,6 +133,8 @@ export const THIN_SHELL_COMMANDS = [
   "stack_migrate",
   "stack_migration_dismiss",
   "stack_activate",
+  "ollama_installation",
+  "ollama_switch",
   "app_restart",
   "get_secret_storage_status",
   "save_ai_secret",
