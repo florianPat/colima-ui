@@ -120,7 +120,7 @@
     if (appState.isSettingsLoaded && updates.loaded && !updates.setupOpen) {
       const firstRun = getAppSetting("colimaui_setup_complete") !== "true" && !showWizard && !showTour;
       if (getAppSetting(SETUP_KEY) || (firstRun && updates.status?.setup)) updates.setupOpen = true;
-      else if (firstRun) showWizard = true;
+      else if (firstRun && !updates.status?.installed) showWizard = true;
     }
   });
 
