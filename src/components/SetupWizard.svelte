@@ -293,7 +293,7 @@
     </div>
     
     {#if step === 0}
-      <div class="wizard-logo">C</div>
+      <img src="/colima_icon.png" alt="" class="wizard-logo" />
       <div class="wizard-title">{t('getting_started.title', { default: 'Welcome to ColimaUI' })}</div>
       <div class="wizard-subtitle">
         {t('getting_started.subtitle', { default: 'Your cross-platform graphical interface for managing Colima instances, Docker containers, Kubernetes clusters, and Linux VMs.' })}
