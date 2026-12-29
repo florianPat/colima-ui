@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { dashboardState, dockerState, uiState } from "../store.svelte";
   import Icon from "../components/Icon.svelte";
   import { t } from "../lib/i18n.svelte";
@@ -85,7 +86,7 @@
   // pods/containers appear without overwriting `dockerState.containers`.
   $effect(() => {
     if (!desktopMode || uiState.currentPage !== "terminal") return;
-    loadPodTargets();
+    untrack(loadPodTargets);
     if (dockerState.containers.length === 0) {
       dockerApi
         .listContainers(false)
