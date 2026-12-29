@@ -10,6 +10,8 @@
   let errorStack = $state("");
 
   function handleError(event: ErrorEvent) {
+    // The browser reports a layout pass it postponed to the next frame as an error.
+    if (event.message?.startsWith("ResizeObserver loop")) return;
     hasError = true;
     errorMsg = event.message || "Unknown error";
     errorStack = event.error?.stack || "";
