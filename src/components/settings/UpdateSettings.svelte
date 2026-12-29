@@ -106,6 +106,7 @@
     flex-wrap: wrap;
     gap: 10px;
     min-height: 36px;
+    margin-block: 6px;
     font-size: var(--text-sm);
   }
   .update-version {

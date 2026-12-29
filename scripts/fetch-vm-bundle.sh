@@ -2,9 +2,9 @@
 # Usage: fetch-vm-bundle.sh [local krun-lab-*.tar.gz]
 # Puts the VM package pinned in vm-bundle.env into the app's resources, from its vmm-lab release or a local copy.
 set -euo pipefail
-cd "$(dirname "$0")"
-source ./vm-bundle.env
-dir=../src-tauri/resources/stack
+here=$(cd "$(dirname "$0")" && pwd)
+source "$here/vm-bundle.env"
+dir=$here/../src-tauri/resources/stack
 file=$dir/$name.tar.gz
 verify() { echo "$sha256  $1" | shasum -a 256 -c - >/dev/null 2>&1; }
 

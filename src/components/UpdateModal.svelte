@@ -239,6 +239,12 @@
     flex-direction: column;
     gap: 16px;
   }
+  .update-notes h3 {
+    margin-bottom: 4px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border-primary);
+    font-size: var(--text-xl);
+  }
   .update-names {
     font-family: var(--font-mono);
     font-size: var(--text-xs);

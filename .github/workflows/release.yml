@@ -36,6 +36,7 @@ jobs:
         with:
           workspaces: src-tauri -> target
       - run: npm ci
+      - run: npm test
       - run: scripts/package-macos.sh
       - uses: actions/upload-artifact@v7
         with:

@@ -49,6 +49,7 @@ export const updates = $state({
 
 let pending: Update | null = null;
 let announcedVersion = "";
+let askedBundle = "";
 let lastCheck = 0;
 let followTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -122,11 +123,18 @@ export async function checkForUpdate(manual: boolean): Promise<void> {
   }
 }
 
-/** Closing the app popup leads on to a VM package that waits as well. */
+/** Asks once per package and app start. The app update comes first, it may bring a newer package. */
+function askForStack() {
+  const { offered, bundled, run } = updates.status ?? {};
+  if (updates.popup || !offered || !bundled || run?.state !== "idle" || bundled === askedBundle) return;
+  askedBundle = bundled;
+  updates.popup = "stack";
+}
+
 export function closeUpdatePopup() {
-  const next = updates.popup === "app" && updateHint() === "stack" ? "stack" : null;
-  updates.popup = next;
+  updates.popup = null;
   updates.error = null;
+  askForStack();
 }
 
 export async function skipVersion(): Promise<void> {
@@ -183,6 +191,7 @@ export const loadAffectedContainers = () => invokeThinShell<AffectedContainer[]>
 export function startUpdateChecks(): () => void {
   if (!isRunningInTauri()) return () => {};
   lastCheck = 0;
+  askedBundle = "";
 
   const tick = async () => {
     if (updatesEnabled() && Date.now() - lastCheck >= DAY_MS) await checkForUpdate(false);
@@ -191,7 +200,7 @@ export function startUpdateChecks(): () => void {
     await refreshStatus().catch((e) => console.warn("Update status unavailable:", e));
     if (updates.status && updates.status.run.state !== "idle") updates.popup = "stack";
     await tick();
-    if (updateHint() === "stack") updates.popup ??= "stack";
+    askForStack();
   })();
   const timer = setInterval(() => void tick(), TICK_MS);
   return () => {

@@ -116,6 +116,21 @@ describe("VM package", () => {
     expect(updateHint()).toBe("stack");
   });
 
+  it("is asked after the app update, once", async () => {
+    Object.assign(status, { offered: true, bundled: "krun-lab-20261229-10" });
+    check.mockResolvedValue(offer("97.0.0"));
+    render(UpdateModal);
+    stop = startUpdateChecks();
+
+    await screen.findByRole("button", { name: "Skip this version" });
+    await fireEvent.click(screen.getByRole("button", { name: "Later" }));
+    expect(updates.popup).toBe("stack");
+    await fireEvent.click(await screen.findByRole("button", { name: "Later" }));
+    await checkForUpdate(true);
+    await fireEvent.click(await screen.findByRole("button", { name: "Later" }));
+    expect(updates.popup).toBeNull();
+  });
+
   it("reconnects to a running update and reports its end", async () => {
     status.run = { state: "running", bundle: "krun-lab-20261229-4", code: null, steps: ["checks", "installing into /x"], log: "== checks\n" };
     render(UpdateModal);

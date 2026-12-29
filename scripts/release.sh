@@ -17,6 +17,6 @@ fi
 node scripts/check-release.mjs "v$version"
 
 previous=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)
-git log --no-merges --format='- %s' ${previous:+"$previous.."}HEAD -- . ':!.github' |
+git log --no-merges --invert-grep --grep='^chore(release)' --format='- %s' ${previous:+"$previous.."}HEAD -- . ':!.github' |
   git tag -a -e --cleanup=whitespace -F - "v$version"
 echo "Tagged v$version. Publish it with: git push origin main v$version"
