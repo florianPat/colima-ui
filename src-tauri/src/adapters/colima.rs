@@ -227,9 +227,18 @@ impl VMManager for ColimaAdapter {
                 }
 
                 let stdout = String::from_utf8_lossy(&output.stdout);
-                let status: VMStatus = serde_json::from_str(&stdout)
-                    .map_err(|e| AdapterError::new("colima", format!("Failed to parse status: {}", e)))?;
-                Ok(status)
+                let status = crate::commands::colima::parse_status(&profile, &stdout)
+                    .map_err(|e| AdapterError::new("colima", e))?;
+                Ok(VMStatus {
+                    profile: status.profile,
+                    status: status.status,
+                    arch: status.arch,
+                    runtime: status.runtime,
+                    cpu_usage: status.cpu_usage,
+                    memory_usage: status.memory_usage,
+                    disk_usage: status.disk_usage,
+                    address: status.address,
+                })
             }),
         )
         .await;

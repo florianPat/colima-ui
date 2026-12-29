@@ -29,6 +29,7 @@ pub struct InstanceStatus {
     pub status: String,
     pub arch: String,
     pub runtime: String,
+    #[serde(default)]
     pub port_forwarding: String,
     #[serde(default)]
     pub cpu_usage: String,
@@ -38,6 +39,39 @@ pub struct InstanceStatus {
     pub disk_usage: String,
     #[serde(default)]
     pub address: String,
+}
+
+/// `colima status --json`, which only answers for a running instance.
+#[derive(Deserialize)]
+struct RawStatus {
+    #[serde(default)]
+    arch: String,
+    #[serde(default)]
+    runtime: String,
+    #[serde(default)]
+    ip_address: String,
+    #[serde(default)]
+    cpu: u32,
+    #[serde(default)]
+    memory: u64,
+    #[serde(default)]
+    disk: u64,
+}
+
+pub(crate) fn parse_status(profile: &str, json: &str) -> Result<InstanceStatus, String> {
+    let raw: RawStatus = serde_json::from_str(json).map_err(|e| format!("Failed to parse status: {}", e))?;
+    let gib = |bytes: u64| if bytes == 0 { String::new() } else { format!("{} GiB", normalize_bytes_to_gib(bytes)) };
+    Ok(InstanceStatus {
+        profile: if profile.is_empty() { crate::path_util::default_profile() } else { profile }.to_string(),
+        status: "Running".to_string(),
+        arch: raw.arch,
+        runtime: raw.runtime,
+        port_forwarding: String::new(),
+        cpu_usage: if raw.cpu == 0 { String::new() } else { format!("{} CPUs", raw.cpu) },
+        memory_usage: gib(raw.memory),
+        disk_usage: gib(raw.disk),
+        address: raw.ip_address,
+    })
 }
 
 pub const ONE_GIB_BYTES: u64 = 1_073_741_824;
@@ -621,10 +655,7 @@ pub async fn instance_status(profile: String) -> Result<InstanceStatus, crate::e
             }
 
             let stdout = String::from_utf8_lossy(&output.stdout);
-            let status: InstanceStatus =
-                serde_json::from_str(&stdout).map_err(|e| format!("Failed to parse status: {}", e))?;
-
-            Ok(status)
+            parse_status(&profile, &stdout)
         }),
     )
     .await;
@@ -933,5 +964,28 @@ mod tests {
         assert_eq!(normalize_bytes_to_gib(1_500_000_000), 1); // 1.4 GiB clamps min 1 GiB
         assert_eq!(normalize_bytes_to_gib(8_589_934_592), 8); // 8 GiB
         assert_eq!(normalize_bytes_to_gib(17_179_869_184), 16); // 16 GiB
+    }
+
+    #[test]
+    fn parses_what_colima_status_prints() {
+        let json = r#"{"display_name":"colima [profile=krun]","driver":"Krunkit","arch":"aarch64","runtime":"docker","mount_type":"virtiofs","docker_socket":"unix:///x/docker.sock","kubernetes":false,"cpu":11,"memory":8589934592,"disk":107374182400}"#;
+        let status = parse_status("krun", json).unwrap();
+        assert_eq!((status.profile.as_str(), status.status.as_str()), ("krun", "Running"));
+        assert_eq!((status.arch.as_str(), status.runtime.as_str()), ("aarch64", "docker"));
+        assert_eq!((status.cpu_usage.as_str(), status.memory_usage.as_str()), ("11 CPUs", "8 GiB"));
+        assert_eq!((status.disk_usage.as_str(), status.address.as_str()), ("100 GiB", ""));
+        assert_eq!(parse_status("", "{}").unwrap().profile, "default");
+        assert!(parse_status("krun", "colima is not running").is_err());
+    }
+
+    #[test]
+    fn krun_defaults_keep_explicit_choices() {
+        let mut config: StartConfig = serde_json::from_str(r#"{"profile":"dev","runtime":"docker"}"#).unwrap();
+        config.vm_type.clear();
+        config.apply_krun_defaults();
+        assert_eq!((config.vm_type.as_str(), config.mount_type.as_str()), ("krunkit", "virtiofs"));
+        config.vm_type = "vz".into();
+        config.apply_krun_defaults();
+        assert_eq!(config.vm_type, "vz");
     }
 }
