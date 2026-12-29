@@ -14,6 +14,7 @@ use std::sync::{Mutex, PoisonError};
 use tauri::Manager;
 
 const PROFILE: &str = "krun";
+const BUSY: &str = "The VM package is being installed or data is being copied.";
 const LOG_TAIL: usize = 64 * 1024;
 
 /// stdin is the lock: only this shell holds it. The VM processes that a script
@@ -76,7 +77,7 @@ pub struct SetupInfo {
 }
 
 #[derive(Debug, Serialize)]
-pub struct MigrationPlan {
+pub struct Report {
     ok: bool,
     lines: Vec<String>,
 }
@@ -268,7 +269,6 @@ impl Stack {
         args: &[&str],
         prepare: impl FnOnce() -> Result<PathBuf, String>,
     ) -> Result<(), String> {
-        const BUSY: &str = "The VM package is being installed or data is being copied.";
         let _access = LOCK_ACCESS.lock().unwrap_or_else(PoisonError::into_inner);
         if self.is_busy() {
             return Err(BUSY.to_owned());
@@ -412,17 +412,46 @@ impl Stack {
         Ok(args)
     }
 
-    fn plan_migration(&self, source: &str, images: bool) -> Result<MigrationPlan, String> {
+    /// Runs one of the installed scripts to its end, also when the app quits meanwhile.
+    fn script(&self, script: &str, args: &[&str]) -> Result<Report, String> {
         let out = self
             .command("/bin/bash")
-            .arg(self.prefix().join("bin/krun-migrate"))
-            .args(self.migrate_args(source, images)?)
-            .arg("--dry-run")
+            .arg(self.prefix().join(script))
+            .args(args)
             .stdin(Stdio::null())
+            .process_group(0)
             .output()
             .map_err(|e| e.to_string())?;
         let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
-        Ok(MigrationPlan { ok: out.status.success(), lines: text.lines().map(str::to_owned).collect() })
+        Ok(Report { ok: out.status.success(), lines: text.lines().map(str::to_owned).collect() })
+    }
+
+    fn plan_migration(&self, source: &str, images: bool) -> Result<Report, String> {
+        let mut args = self.migrate_args(source, images)?;
+        args.push("--dry-run");
+        self.script("bin/krun-migrate", &args)
+    }
+
+    fn is_active(&self) -> bool {
+        self.command("docker")
+            .args(["context", "show"])
+            .output()
+            .is_ok_and(|out| String::from_utf8_lossy(&out.stdout).trim() == format!("colima-{PROFILE}"))
+    }
+
+    fn switch(&self, on: bool) -> Result<Report, String> {
+        self.refuse_while_busy()?;
+        self.script(if on { "bin/krun-configure" } else { "bin/krun-unconfigure" }, &["-p", PROFILE])
+    }
+
+    fn uninstall(&self) -> Result<Report, String> {
+        self.refuse_while_busy()?;
+        self.script("uninstall.sh", &["--profile", PROFILE, "--yes"])
+    }
+
+    fn refuse_while_busy(&self) -> Result<(), String> {
+        let _access = LOCK_ACCESS.lock().unwrap_or_else(PoisonError::into_inner);
+        if self.is_busy() { Err(BUSY.to_owned()) } else { Ok(()) }
     }
 
     fn migrate(&self, source: &str, images: bool) -> Result<(), String> {
@@ -431,16 +460,8 @@ impl Stack {
     }
 
     /// Whether `docker` keeps working without Docker Desktop; `fix` installs what is missing with Homebrew.
-    fn docker_tools(&self, fix: bool) -> Result<MigrationPlan, String> {
-        let out = self
-            .command("/bin/bash")
-            .arg(self.prefix().join("bin/krun-docker-tools"))
-            .args(fix.then_some("--fix"))
-            .stdin(Stdio::null())
-            .output()
-            .map_err(|e| e.to_string())?;
-        let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
-        Ok(MigrationPlan { ok: out.status.success(), lines: text.lines().map(str::to_owned).collect() })
+    fn docker_tools(&self, fix: bool) -> Result<Report, String> {
+        self.script("bin/krun-docker-tools", if fix { &["--fix"] } else { &[] })
     }
 
     fn activate(&self) -> Result<(), String> {
@@ -565,7 +586,7 @@ pub async fn stack_setup(
 }
 
 #[tauri::command]
-pub async fn stack_migration_plan(source: String, images: bool) -> Result<MigrationPlan, String> {
+pub async fn stack_migration_plan(source: String, images: bool) -> Result<Report, String> {
     blocking(move |stack| stack.plan_migration(&source, images)).await
 }
 
@@ -580,8 +601,28 @@ pub async fn stack_migration_dismiss() -> Result<(), String> {
 }
 
 #[tauri::command]
-pub async fn stack_docker_tools(fix: bool) -> Result<MigrationPlan, String> {
+pub async fn stack_docker_tools(fix: bool) -> Result<Report, String> {
     blocking(move |stack| stack.docker_tools(fix)).await
+}
+
+#[tauri::command]
+pub async fn stack_active() -> Result<bool, String> {
+    blocking(|stack| Ok(stack.is_active())).await
+}
+
+#[tauri::command]
+pub async fn stack_switch(on: bool) -> Result<Report, String> {
+    blocking(move |stack| stack.switch(on)).await
+}
+
+#[tauri::command]
+pub async fn stack_uninstall_plan() -> Result<Report, String> {
+    blocking(|stack| stack.script("uninstall.sh", &["--profile", PROFILE, "--dry-run"])).await
+}
+
+#[tauri::command]
+pub async fn stack_uninstall() -> Result<Report, String> {
+    blocking(|stack| stack.uninstall()).await
 }
 
 #[tauri::command]

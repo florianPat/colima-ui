@@ -2312,7 +2312,11 @@
     "activate": "新しい VM を使う",
     "finish": "完了",
     "missing": "未インストール",
-    "failed_title": "インストールに失敗しました"
+    "failed_title": "インストールに失敗しました",
+    "desktop_free": "docker コマンドは Docker Desktop なしで動作します。Docker Desktop を削除するとそのボリュームとイメージも削除されるため、先に新しい VM でプロジェクトを確認してください。",
+    "desktop_needed": "docker コマンドはまだ Docker Desktop のプログラムを必要としています。後で Docker Desktop を削除できるように、Homebrew でインストールしてください。",
+    "desktop_prepare": "Homebrew でインストール",
+    "desktop_preparing": "インストール中…"
   },
   "ollama": {
     "delete_title": "モデルを削除",
@@ -2342,5 +2346,17 @@
     "use": "AI アシスタントで使う",
     "delete_named": "{name} を削除",
     "none": "モデルはまだありません。最初は小さめの llama3.2 (約 2 GB) がおすすめです。"
+  },
+  "removal": {
+    "confirm_title": "VM とそのデータを削除しますか？",
+    "confirm": "この VM のすべてのボリューム、コンテナ、イメージが削除されます。元に戻すことはできません。",
+    "delete": "VM とデータを削除",
+    "deleting": "削除中…",
+    "switching": "切り替え中…",
+    "back": "停止して以前の Docker を使用",
+    "again": "この VM を再び使用",
+    "uninstall": "VM をアンインストール",
+    "back_hint": "以前の Docker に戻しても VM とデータは残ります。いつでも再び使用できます。",
+    "keep": "VM を残す"
   }
 }

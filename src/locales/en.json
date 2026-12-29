@@ -2312,7 +2312,11 @@
     "activate": "Use the new VM",
     "finish": "Finish",
     "missing": "not installed",
-    "failed_title": "The installation failed"
+    "failed_title": "The installation failed",
+    "desktop_free": "The docker command works without Docker Desktop. Removing Docker Desktop deletes its volumes and images, so check your projects on the new VM first.",
+    "desktop_needed": "The docker command still needs programs from Docker Desktop. Install them with Homebrew to be able to remove Docker Desktop later.",
+    "desktop_prepare": "Install with Homebrew",
+    "desktop_preparing": "Installing…"
   },
   "ollama": {
     "delete_title": "Delete model",
@@ -2342,5 +2346,17 @@
     "use": "Use in the AI assistant",
     "delete_named": "Delete {name}",
     "none": "No model yet. llama3.2 is a small one to start with, about 2 GB."
+  },
+  "removal": {
+    "confirm_title": "Delete the VM and its data?",
+    "confirm": "All volumes, containers and images in this VM are deleted. This cannot be undone.",
+    "delete": "Delete VM and data",
+    "deleting": "Deleting…",
+    "switching": "Switching…",
+    "back": "Stop and use the previous Docker",
+    "again": "Use this VM again",
+    "uninstall": "Uninstall VM",
+    "back_hint": "Switching back keeps the VM and its data. You can use it again at any time.",
+    "keep": "Keep the VM"
   }
 }

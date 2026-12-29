@@ -2312,7 +2312,11 @@
     "activate": "Dùng VM mới",
     "finish": "Hoàn tất",
     "missing": "chưa cài",
-    "failed_title": "Cài đặt thất bại"
+    "failed_title": "Cài đặt thất bại",
+    "desktop_free": "Lệnh docker hoạt động mà không cần Docker Desktop. Gỡ Docker Desktop sẽ xóa các volume và image của nó, vì vậy hãy kiểm tra các dự án trên VM mới trước.",
+    "desktop_needed": "Lệnh docker vẫn cần các chương trình của Docker Desktop. Hãy cài chúng bằng Homebrew để sau này có thể gỡ Docker Desktop.",
+    "desktop_prepare": "Cài bằng Homebrew",
+    "desktop_preparing": "Đang cài đặt…"
   },
   "ollama": {
     "delete_title": "Xóa mô hình",
@@ -2342,5 +2346,17 @@
     "use": "Dùng trong trợ lý AI",
     "delete_named": "Xóa {name}",
     "none": "Chưa có mô hình. llama3.2 nhỏ gọn để bắt đầu, khoảng 2 GB."
+  },
+  "removal": {
+    "confirm_title": "Xóa VM và dữ liệu của nó?",
+    "confirm": "Mọi volume, container và image trong VM này sẽ bị xóa. Không thể hoàn tác.",
+    "delete": "Xóa VM và dữ liệu",
+    "deleting": "Đang xóa…",
+    "switching": "Đang chuyển…",
+    "back": "Dừng và dùng Docker trước đó",
+    "again": "Dùng lại VM này",
+    "uninstall": "Gỡ cài đặt VM",
+    "back_hint": "Chuyển về vẫn giữ VM và dữ liệu. Bạn có thể dùng lại bất cứ lúc nào.",
+    "keep": "Giữ VM"
   }
 }

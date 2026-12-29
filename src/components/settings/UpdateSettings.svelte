@@ -15,6 +15,7 @@
     updatesEnabled,
   } from "../../lib/updates.svelte";
   import Icon from "../Icon.svelte";
+  import StackRemoval from "./StackRemoval.svelte";
   import SettingsSection from "./SettingsSection.svelte";
 
   const inApp = isRunningInTauri();
@@ -53,6 +54,9 @@
           </button>
         {/if}
       </div>
+      {#if !busy}
+        <StackRemoval />
+      {/if}
     {:else if updates.status?.setup}
       <div class="update-row">
         <span>{t("updates.stack", { default: "VM package" })}</span>

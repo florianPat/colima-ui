@@ -2312,7 +2312,11 @@
     "activate": "使用新的 VM",
     "finish": "完成",
     "missing": "未安装",
-    "failed_title": "安装失败"
+    "failed_title": "安装失败",
+    "desktop_free": "docker 命令无需 Docker Desktop 即可使用。移除 Docker Desktop 会删除其卷和镜像，请先在新虚拟机上检查您的项目。",
+    "desktop_needed": "docker 命令仍需要 Docker Desktop 中的程序。请使用 Homebrew 安装它们，以便以后可以移除 Docker Desktop。",
+    "desktop_prepare": "使用 Homebrew 安装",
+    "desktop_preparing": "正在安装…"
   },
   "ollama": {
     "delete_title": "删除模型",
@@ -2342,5 +2346,17 @@
     "use": "在 AI 助手中使用",
     "delete_named": "删除 {name}",
     "none": "还没有模型。可以从较小的 llama3.2 开始，约 2 GB。"
+  },
+  "removal": {
+    "confirm_title": "删除虚拟机及其数据？",
+    "confirm": "此虚拟机中的所有卷、容器和镜像都将被删除。此操作无法撤销。",
+    "delete": "删除虚拟机和数据",
+    "deleting": "正在删除…",
+    "switching": "正在切换…",
+    "back": "停止并使用之前的 Docker",
+    "again": "重新使用此虚拟机",
+    "uninstall": "卸载虚拟机",
+    "back_hint": "切换回去会保留虚拟机及其数据。您可以随时重新使用。",
+    "keep": "保留虚拟机"
   }
 }
