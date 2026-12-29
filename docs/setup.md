@@ -103,18 +103,9 @@ Output bundle: `src-tauri/target/release/bundle/macos/ColimaUI.app`.
 > xattr -cr /Applications/ColimaUI.app
 > ```
 
-### Signed Release Builds
+### Release Builds
 
-When building distributable release artifacts with optional Apple notarization, export the signing credentials before running `npm run tauri build`:
-
-| Variable | Purpose |
-|----------|---------|
-| `APPLE_SIGNING_IDENTITY` / `APPLE_CERTIFICATE` / `APPLE_CERTIFICATE_PASSWORD` | Optional Apple Developer ID code-signing identity & P12 certificate |
-| `APPLE_ID` / `APPLE_PASSWORD` / `APPLE_TEAM_ID` | Optional Apple notarization credentials |
-
-```bash
-npm run tauri build
-```
+`scripts/package-macos.sh` builds the ad-hoc signed app with the VM package inside, as the release workflow does. See [releasing.md](releasing.md).
 
 ### Standalone CLI Binaries (`cui` `v0.3.3` & `colimaui` Alias), Native A2A & 22-Tool MCP Server
 
@@ -181,12 +172,6 @@ Both `cui mcp` and `colimaui mcp` expose **22 typed JSON-RPC 2.0 MCP tools** ove
 
 ---
 
-## 6. Automated GitHub Releases (`release.yml`)
+## 6. Releases
 
-Every push or merged PR on `main` that passes `.github/workflows/ci.yml` automatically triggers `.github/workflows/release.yml` (`on: workflow_run`):
-
-1. **`prepare` job** — Verifies the commit is on `main` and passed `ci`, computes the next SemVer version (`max(package.json, highest stable git tag)` with automatic patch increment when that tag already exists), pushes the `vX.Y.Z` tag, generates PR release notes since the previous published release, and creates **one single Draft GitHub Release** (`release_id`).
-2. **`build` matrix job** — Compiles `macOS ARM64 (.dmg)`, `macOS x86_64 (.dmg)`, and `Linux x86_64 (.deb, .AppImage)` plus standalone CLI archives (`cui-{aarch64-apple-darwin,x86_64-apple-darwin,x86_64-unknown-linux-gnu}.tar.gz` and `colimaui-{aarch64-apple-darwin,x86_64-apple-darwin,x86_64-unknown-linux-gnu}.tar.gz`) against the tag and uploads all artifacts to `release_id`.
-3. **`publish` job** — Verifies all platform desktop bundles and standalone CLI tarballs are attached to `release_id` before flipping the Draft release to **Published (`Latest`)**.
-
-To prepare a `minor` or `major` version jump on a feature branch before opening a PR (or to cut an explicit `-rc.N` / `-beta.N` tag), use `./scripts/release.sh`.
+See [releasing.md](releasing.md).

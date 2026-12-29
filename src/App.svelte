@@ -7,6 +7,7 @@
   import { startTransferNotifications } from "./lib/transferNotifications";
   import { startAnnouncements } from "./lib/announcements";
   import { startAlertNotifications } from "./lib/alertNotifications";
+  import { startUpdateChecks } from "./lib/updates.svelte";
   import { startUiBridge } from "./lib/uiBridge";
   import * as Icons from "./components/Icons.svelte";
 
@@ -30,6 +31,7 @@
   import Help from "./pages/Help.svelte";
 
   import SetupWizard from "./components/SetupWizard.svelte";
+  import UpdateModal from "./components/UpdateModal.svelte";
   import GettingStartedTour from "./components/GettingStartedTour.svelte";
   import ErrorBoundary from "./components/ErrorBoundary.svelte";
   import AiChatPanel from "./components/AiChatPanel.svelte";
@@ -77,6 +79,7 @@
   let cleanupTransfers: (() => void) | null = null;
   let cleanupAlerts: (() => void) | null = null;
   let cleanupUiBridge: (() => void) | null = null;
+  let cleanupUpdates: (() => void) | null = null;
   /**
    * Starts out as a "do not start" switch and becomes the real teardown once
    * polling begins — the start happens after several awaits, so a teardown that
@@ -151,6 +154,7 @@
       refreshEntitlement();
 
       if (!announcementsTornDown) cleanupAnnouncements = startAnnouncements();
+      if (!announcementsTornDown) cleanupUpdates = startUpdateChecks();
     })();
   });
 
@@ -159,6 +163,7 @@
     if (cleanupTransfers) cleanupTransfers();
     if (cleanupAlerts) cleanupAlerts();
     if (cleanupUiBridge) cleanupUiBridge();
+    if (cleanupUpdates) cleanupUpdates();
     if (cleanupAnnouncements) cleanupAnnouncements();
   });
 </script>
@@ -313,6 +318,10 @@
         setAppSetting("colimaui_tour_complete", "true");
       }}
     />
+  {/if}
+
+  {#if !showWizard && !showTour}
+    <UpdateModal />
   {/if}
 
   <ConfirmDialog />

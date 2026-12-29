@@ -301,9 +301,9 @@ async function main() {
   // CLI binary check (`cui`)
   const cuiBin = fs.existsSync(CARGO_BIN_CUI) ? CARGO_BIN_CUI : "cui";
   const verOut = execFileSync(cuiBin, ["--version"], { encoding: "utf8" }).trim();
-  const pkgVer = JSON.parse(
-    fs.readFileSync(path.resolve("package.json"), "utf8"),
-  ).version;
+  const pkgVer = fs
+    .readFileSync(path.resolve("src-tauri/Cargo.toml"), "utf8")
+    .match(/^version = "(.+)"/m)[1];
   assert(
     verOut.includes(pkgVer),
     `Expected '${cuiBin} --version' to include '${pkgVer}', got '${verOut}'`,

@@ -87,6 +87,7 @@ The central business logic layer. Both Tauri IPC and HTTP routes call into these
 | `compose_services.rs` | 232 | Per-service compose inspection |
 | `engine_resources.rs` | 232 | Aggregate engine CPU/memory (one-shot, expensive) |
 | `autostart.rs` | 217 | Launch-at-login toggle |
+| `stack.rs` | 584 | VM package update: bundled vs. installed version, detached `install.sh` run |
 | `activity_coverage.rs` | 182 | Asserts every mutating command records activity |
 | `resolution.rs` | 380 | Environment path provenance rows & `launchd`-vs-shell duality report |
 | `terminal.rs` | 126 | PTY terminal command surface |

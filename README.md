@@ -257,16 +257,7 @@ colima-ui/
 ## 🔄 CI/CD & Releases
 
 - **CI** (`.github/workflows/ci.yml`) — ESLint, TypeScript, `svelte-check`, CSS token & i18n gates, Vitest unit suite, `cargo check` + `cargo clippy` (macOS ARM64/x86, Linux), `cargo test --lib`, and frontend build verification
-- **Release** (`.github/workflows/release.yml`) — Triggered by SemVer tags (`v*`, `v*-rc.*`, `v*-beta.*`) or manual `workflow_dispatch`; waits for `CI` on `main`, runs a zero-secrets `build` job across macOS ARM64/Intel and Linux, packages/signs macOS DMGs in an isolated `package-macos` job (no checkout; ad-hoc today, auto-enables Developer ID + notarization once `APPLE_*` secrets are configured), emits free GitHub build-provenance attestations via `actions/attest-build-provenance@v4`, verifies all 10 release artifacts, and publishes the GitHub Release
-
-```bash
-# Optional: prepare a minor/major bump on a feature branch before opening a PR
-./scripts/release.sh minor          # 0.3.x → 0.4.0
-./scripts/release.sh major          # 0.x.y → 1.0.0
-
-# Optional: cut an explicit pre-release tag on main
-./scripts/release.sh 0.3.3-rc.1 --tag
-```
+- **Release** (`.github/workflows/release.yml`) — Builds the tag that `scripts/release.sh X.Y.Z` creates (Apple Silicon only), signs the update and publishes the release. See [docs/releasing.md](docs/releasing.md)
 
 ---
 
