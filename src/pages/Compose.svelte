@@ -10,6 +10,7 @@
   import { setVisibleInterval } from "../lib/visibleInterval";
   import { refreshManual } from "../lib/dataPoller";
   import { clearEventCooldown, dockerState, setEventCooldown } from "../store.svelte";
+  import StartVm from "../components/StartVm.svelte";
   import { confirm } from "../store/confirm.svelte";
   import { groupContainersByProject, parseComposeStatus } from "../lib/composeGrouping";
 
@@ -285,6 +286,7 @@
         </div>
         <div class="empty-state-title">{error ? t('compose.error_title', { default: 'Docker not connected' }) : t('compose.empty_title', { default: 'No Compose Projects' })}</div>
         <div class="empty-state-text">{error ? t('compose.error_text', { default: 'Docker daemon is not connected. Make sure a Colima profile is running.' }) : t('compose.empty_text', { default: 'Start a docker-compose project to see it listed here.' })}</div>
+        <StartVm onStarted={fetchProjects} />
       </div>
     {/if}
   {/if}

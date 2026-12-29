@@ -2218,5 +2218,11 @@
     "active_vm_label": "現在の VM",
     "switching_to": "{mode} に切り替え中…",
     "restarting_vm_to": "VM を再起動中 ({cpu}C/{mem}G)…"
+  },
+  "vm": {
+    "stopped": "VM「{name}」は停止しています",
+    "start": "VM を起動",
+    "starting": "VM を起動中…",
+    "start_failed": "「{name}」を起動できませんでした: {error}"
   }
 }

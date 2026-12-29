@@ -4,6 +4,7 @@
   import { parseItems } from "../lib/k8sUtils";
   import { dashboardState, dockerState, resourceState } from "../store.svelte";
   import { t } from "../lib/i18n.svelte";
+  import StartVm from "../components/StartVm.svelte";
   import ContainerModeBar from "../components/containers/ContainerModeBar.svelte";
 
   let { systemInfo, loading, onNavigate }: {
@@ -155,6 +156,7 @@
 </div>
 
 <div class="content-body" style="padding: 24px;">
+  <StartVm strip onStarted={fetchEngineResources} />
   {#if loading}
     <!-- Same grid and tile height as the real content below, so nothing shifts
          position when the numbers land. A centred spinner in a fixed 200px box

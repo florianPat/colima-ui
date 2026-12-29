@@ -50,6 +50,7 @@
   import { refreshManual } from "../lib/dataPoller";
   import { blockingCapability, capabilityNotice } from "../store/capabilities.svelte";
   import { groupContainersByProject, nameInGroup, type ContainerGroup } from "../lib/composeGrouping";
+  import StartVm from "../components/StartVm.svelte";
   import { publishedPorts } from "../lib/publishedPorts";
   import { openExternal } from "../lib/external-links";
   import { containerProblem } from "../lib/containerHealth";
@@ -1226,6 +1227,7 @@
              looking for a Run button that cannot work. -->
         <div class="empty-state-title">{capabilityNotice(blocked).title}</div>
         <div class="empty-state-text">{capabilityNotice(blocked).text}</div>
+        <StartVm />
       {:else}
         <div class="empty-state-title">{t('containers.no_containers', { default: 'No containers' })}</div>
         <div class="empty-state-text">{t('containers.empty_text', { default: 'Click "Run" to start a container from an image.' })}</div>

@@ -5,10 +5,11 @@
   import { globalToast } from "../lib/globalToast";
   import { t } from "../lib/i18n.svelte";
   import { dashboardState, dockerState } from "../store.svelte";
+  import { startConfigFor } from "../lib/startVm.svelte";
   import { handleInstanceStarted, handleInstanceStopping, getCurrentPresetForInstance, BUILT_IN_PRESETS } from "../lib/presetStateManager";
   import { getAppSetting } from "../lib/settingsStore.svelte";
   import { setVisibleInterval } from "../lib/visibleInterval";
-  import { normalizeMemoryToGiB, normalizeDiskToGiB } from "../lib/normalizers";
+  import { normalizeMemoryToGiB } from "../lib/normalizers";
   import { refreshContainersFast } from "../lib/dataPoller";
   import ContainerModeBar from "../components/containers/ContainerModeBar.svelte";
   import {
@@ -239,25 +240,7 @@ Format: {"minimal": {"cpus": N, "memory": N, "disk": N}, ...}`;
     globalToast("success", `${labels[action]} instance '${profile}'...`);
     actionLoading = `${profile}-${action}`;
 
-    let finalConfig = config;
-    if (!finalConfig) {
-      const inst = dashboardState.colimaInstances.find(i => i.name === profile);
-      finalConfig = {
-        profile,
-        runtime: inst?.runtime || "docker",
-        cpus: inst?.cpus || 2,
-        memory: normalizeMemoryToGiB(inst?.memory),
-        disk: normalizeDiskToGiB(inst?.disk),
-        vm_type: "",
-        kubernetes: inst?.kubernetes || false,
-        kubernetes_version: "",
-        arch: inst?.arch || "",
-        mount_type: "",
-        mounts: [],
-        dns: [],
-        network_address: false,
-      };
-    }
+    const finalConfig = config ?? startConfigFor(profile);
 
     try {
       if (action === "start") {

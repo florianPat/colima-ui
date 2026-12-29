@@ -2218,5 +2218,11 @@
     "active_vm_label": "Active VM",
     "switching_to": "Switching to {mode}…",
     "restarting_vm_to": "Restarting VM ({cpu}C/{mem}G)…"
+  },
+  "vm": {
+    "stopped": "The VM \"{name}\" is off",
+    "start": "Start VM",
+    "starting": "Starting VM…",
+    "start_failed": "Could not start \"{name}\": {error}"
   }
 }

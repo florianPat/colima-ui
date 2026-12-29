@@ -2218,5 +2218,11 @@
     "active_vm_label": "VM hiện tại",
     "switching_to": "Đang chuyển sang {mode}…",
     "restarting_vm_to": "Đang khởi động lại VM ({cpu}C/{mem}G)…"
+  },
+  "vm": {
+    "stopped": "VM \"{name}\" đang tắt",
+    "start": "Khởi động VM",
+    "starting": "Đang khởi động VM…",
+    "start_failed": "Không thể khởi động \"{name}\": {error}"
   }
 }

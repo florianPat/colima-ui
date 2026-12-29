@@ -2218,5 +2218,11 @@
     "active_vm_label": "当前 VM",
     "switching_to": "正在切换到 {mode}…",
     "restarting_vm_to": "正在重启 VM ({cpu}C/{mem}G)…"
+  },
+  "vm": {
+    "stopped": "虚拟机“{name}”已关闭",
+    "start": "启动虚拟机",
+    "starting": "正在启动虚拟机…",
+    "start_failed": "无法启动“{name}”：{error}"
   }
 }
