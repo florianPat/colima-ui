@@ -20,7 +20,7 @@ export function newIssueUrl(title: string, body: string): string {
 /**
  * Whether a string is a URL this app is willing to hand to the operating system.
  *
- * `https:` only. In the desktop app an external link leaves the webview entirely
+ * `https:`, plus `http:` to localhost for published container ports. In the desktop app an external link leaves the webview entirely
  * and is resolved by the OS handler, which is outside the CSP and outside
  * anything the app can undo — `javascript:`, `file:` and a long tail of
  * registered schemes all mean something there.
@@ -31,7 +31,8 @@ export function newIssueUrl(title: string, body: string): string {
  */
 export function isSafeExternalUrl(url: string): boolean {
   try {
-    return new URL(url).protocol === "https:";
+    const { protocol, hostname } = new URL(url);
+    return protocol === "https:" || (protocol === "http:" && hostname === "localhost");
   } catch {
     return false;
   }
@@ -74,7 +75,7 @@ export function isAllowedAnnouncementLink(url: string | undefined): boolean {
  * In the desktop app the webview must hand the URL to the OS via the opener
  * plugin; in browser mode there is no plugin, so fall back to window.open.
  *
- * Anything that is not `https:` is refused here rather than at each call site.
+ * Anything `isSafeExternalUrl` rejects is refused here rather than at each call site.
  * Every caller today passes a compile-time constant, so the guard changes
  * nothing for them — it is here for the callers that come later, and for the one
  * that already passes a value from the network (announcement links, which are
@@ -82,7 +83,7 @@ export function isAllowedAnnouncementLink(url: string | undefined): boolean {
  */
 export async function openExternal(url: string): Promise<boolean> {
   if (!isSafeExternalUrl(url)) {
-    console.warn("Refused to open a non-https URL");
+    console.warn("Refused to open an unsafe URL");
     return false;
   }
   if (isRunningInTauri()) {

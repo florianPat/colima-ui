@@ -50,6 +50,8 @@
   import { refreshManual } from "../lib/dataPoller";
   import { blockingCapability, capabilityNotice } from "../store/capabilities.svelte";
   import { groupContainersByProject, nameInGroup, type ContainerGroup } from "../lib/composeGrouping";
+  import { publishedPorts } from "../lib/publishedPorts";
+  import { openExternal } from "../lib/external-links";
   import { containerProblem } from "../lib/containerHealth";
   import { withErrorReport } from "../lib/errorReporter";
   import { normalizeError, errorMessage } from "../lib/errors";
@@ -990,6 +992,21 @@
 
 </script>
 
+{#snippet portList(ports: string)}
+  {#each publishedPorts(ports) as port, i (port.label)}
+    {i > 0 ? ", " : ""}
+    {#if port.url}
+      <a
+        class="port-link"
+        href={port.url}
+        title={port.url}
+        onkeydown={(e) => e.stopPropagation()}
+        onclick={(e) => { e.preventDefault(); e.stopPropagation(); void openExternal(port.url!); }}
+      >{port.label}</a>
+    {:else}{port.label}{/if}
+  {:else}—{/each}
+{/snippet}
+
 <div class="content-header" data-tauri-drag-region>
   <h1>
     {t('containers.title', { default: 'Containers' })}
@@ -1156,7 +1173,7 @@
                     <span class="row-error-badge" role="img" aria-label={rowErrors[c.Id]} data-tooltip={rowErrors[c.Id]}>!</span>
                   {/if}
                 </div>
-                <span class="vtable-compact-meta">{c.Ports || c.Image}</span>
+                <span class="vtable-compact-meta">{#if c.Ports}{@render portList(c.Ports)}{:else}{c.Image}{/if}</span>
               </div>
             </div>
             <div class="vtable-cell" style="color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--text-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title={c.Image}>{c.Image}</div>
@@ -1167,7 +1184,7 @@
                 <span class="badge-detail">{c.Status.replace(/^\S+\s*/, "")}</span>
               </span>
             </div>
-            <div class="vtable-cell vtable-col-secondary" style="font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title={c.Ports || ""}>{c.Ports || "—"}</div>
+            <div class="vtable-cell vtable-col-secondary" style="font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title={c.Ports || ""}>{@render portList(c.Ports)}</div>
             <div role="button" tabindex="0" class="vtable-cell vtable-cell-actions" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={(e) => e.stopPropagation()}>
               <div class="table-actions" style="justify-content: flex-end; flex-wrap: nowrap;">
                 <!-- One lifecycle button reflecting the state the row is actually
@@ -1302,7 +1319,7 @@
           <div><span style="font-size: var(--text-xs); color: var(--text-muted);">Created</span><div style="font-size: var(--text-sm);">{selectedContainer.CreatedAt}</div></div>
           <div><span style="font-size: var(--text-xs); color: var(--text-muted);">Image</span><div style="font-size: var(--text-sm); font-family: var(--font-mono); word-break: break-all;">{selectedContainer.Image}</div></div>
           <div><span style="font-size: var(--text-xs); color: var(--text-muted);">Command</span><div style="font-size: var(--text-sm); font-family: var(--font-mono); word-break: break-all;">{selectedContainer.Command}</div></div>
-          <div><span style="font-size: var(--text-xs); color: var(--text-muted);">Ports</span><div style="font-size: var(--text-sm); font-family: var(--font-mono); word-break: break-all;">{selectedContainer.Ports || "None"}</div></div>
+          <div><span style="font-size: var(--text-xs); color: var(--text-muted);">Ports</span><div style="font-size: var(--text-sm); font-family: var(--font-mono); word-break: break-all;">{@render portList(selectedContainer.Ports)}</div></div>
           <div><span style="font-size: var(--text-xs); color: var(--text-muted);">Size</span><div style="font-size: var(--text-sm);">{selectedContainer.Size || "N/A"}</div></div>
         </div>
         <div style="margin-top: 16px;">
@@ -1532,6 +1549,16 @@
     font-size: var(--text-xs);
     color: var(--text-muted);
     flex-shrink: 0;
+  }
+
+  .port-link {
+    color: var(--accent-blue);
+    text-decoration: none;
+  }
+
+  .port-link:hover,
+  .port-link:focus-visible {
+    text-decoration: underline;
   }
 
   .compose-group-problems {

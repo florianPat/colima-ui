@@ -65,6 +65,8 @@ describe("isSafeExternalUrl", () => {
       "data:text/html,<script>alert(1)</script>",
       "vscode://install?x=y",
       "http://github.com",
+      "http://localhost.example.com",
+      "http://localhost@example.com",
     ]) {
       expect(isSafeExternalUrl(url)).toBe(false);
     }
