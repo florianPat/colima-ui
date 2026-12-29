@@ -430,6 +430,19 @@ impl Stack {
         self.migration().launch(source, &args, || Ok(self.prefix().join("bin/krun-migrate")))
     }
 
+    /// Whether `docker` keeps working without Docker Desktop; `fix` installs what is missing with Homebrew.
+    fn docker_tools(&self, fix: bool) -> Result<MigrationPlan, String> {
+        let out = self
+            .command("/bin/bash")
+            .arg(self.prefix().join("bin/krun-docker-tools"))
+            .args(fix.then_some("--fix"))
+            .stdin(Stdio::null())
+            .output()
+            .map_err(|e| e.to_string())?;
+        let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+        Ok(MigrationPlan { ok: out.status.success(), lines: text.lines().map(str::to_owned).collect() })
+    }
+
     fn activate(&self) -> Result<(), String> {
         let out = self
             .command("docker")
@@ -564,6 +577,11 @@ pub async fn stack_migrate(source: String, images: bool) -> Result<(), String> {
 #[tauri::command]
 pub async fn stack_migration_dismiss() -> Result<(), String> {
     blocking(|stack| stack.migration().dismiss()).await
+}
+
+#[tauri::command]
+pub async fn stack_docker_tools(fix: bool) -> Result<MigrationPlan, String> {
+    blocking(move |stack| stack.docker_tools(fix)).await
 }
 
 #[tauri::command]

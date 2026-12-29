@@ -33,6 +33,8 @@
   let images = $state(true);
   let plan = $state<Plan | null>(null);
   let dataDone = $state(false);
+  let tools = $state<Plan | null>(null);
+  let preparing = $state(false);
 
   const status = $derived(updates.status);
   const run = $derived(status?.run);
@@ -93,7 +95,7 @@
   }));
 
   const installDocker = () => act(async () => {
-    for (const name of ["docker", "docker-compose", "docker-buildx"] as const) {
+    for (const name of ["docker", "docker-compose", "docker-buildx", "docker-credential-helper"] as const) {
       const result = await sysMethods.installDep(name, "brew");
       if (!result.success) throw new Error(result.output);
     }
@@ -134,6 +136,23 @@
     await setAppSetting("colimaui_setup_complete", "true");
     await setAppSetting(SETUP_KEY, "");
     onClose();
+  });
+
+  $effect(() => {
+    if (phase === "done" && info?.sources.includes("desktop")) {
+      // A VM package older than the check cannot answer; then there is nothing to offer.
+      invokeThinShell<Plan>("stack_docker_tools", { fix: false }).then((result) => { tools = result; }, () => {});
+    }
+  });
+
+  const prepareRemoval = () => act(async () => {
+    preparing = true;
+    try {
+      tools = await invokeThinShell<Plan>("stack_docker_tools", { fix: true });
+      if (!tools.ok) throw new Error(tools.lines.join("\n"));
+    } finally {
+      preparing = false;
+    }
   });
 
   const activate = () => act(async () => {
@@ -266,6 +285,16 @@
         <p>{t("setup.activate_hint", { default: "Should the docker command in the terminal use the new VM? You can switch back at any time with docker context use." })}</p>
       {:else}
         <p>{t("setup.done_hint", { default: "The docker command in the terminal uses the new VM." })}</p>
+      {/if}
+      {#if tools?.ok}
+        <p role="status">{t("setup.desktop_free", { default: "The docker command works without Docker Desktop. Removing Docker Desktop deletes its volumes and images, so check your projects on the new VM first." })}</p>
+      {:else if tools}
+        <div class="notice">
+          <p>{t("setup.desktop_needed", { default: "The docker command still needs programs from Docker Desktop. Install them with Homebrew to be able to remove Docker Desktop later." })}</p>
+          <button type="button" class="btn btn-ghost" disabled={busy} onclick={prepareRemoval}>
+            {preparing ? t("setup.desktop_preparing", { default: "Installing…" }) : t("setup.desktop_prepare", { default: "Install with Homebrew" })}
+          </button>
+        </div>
       {/if}
     {/if}
 

@@ -19,6 +19,7 @@ cask "colima-ui-krun" do
   depends_on formula: "docker"
   depends_on formula: "docker-buildx"
   depends_on formula: "docker-compose"
+  depends_on formula: "docker-credential-helper"
   # colima and limactl in the VM package are built for the macOS of the build machine.
   depends_on macos: ">= :golden_gate"
 

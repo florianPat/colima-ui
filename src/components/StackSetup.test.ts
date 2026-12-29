@@ -123,3 +123,25 @@ it("switches docker to the VM and ends the setup", async () => {
   expect(commands()).toContain("stack_activate");
   expect(settings[SETUP_KEY]).toBe("");
 });
+
+it("makes docker independent of Docker Desktop", async () => {
+  Object.assign(status, { setup: false, adopted: true, installed: "krun-lab-20261229-8" });
+  const answer = invoke.getMockImplementation()!;
+  invoke.mockImplementation(async (cmd: string, args?: { fix: boolean }) =>
+    cmd === "stack_docker_tools" ? { ok: args?.fix, lines: [] } : answer(cmd));
+  await show();
+  await waitFor(async () => expect(await button("Skip")).toBeEnabled());
+  await fireEvent.click(await button("Skip"));
+  await fireEvent.click(await button("Install with Homebrew"));
+  expect(await screen.findByText(/works without Docker Desktop/)).toBeInTheDocument();
+});
+
+it("does not mention Docker Desktop when it is not there", async () => {
+  Object.assign(status, { setup: false, adopted: true, installed: "krun-lab-20261229-8" });
+  info.sources = ["orbstack"];
+  await show();
+  await waitFor(async () => expect(await button("Skip")).toBeEnabled());
+  await fireEvent.click(await button("Skip"));
+  expect(await button("Use the new VM")).toBeInTheDocument();
+  expect(commands()).not.toContain("stack_docker_tools");
+});

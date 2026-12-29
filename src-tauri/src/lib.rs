@@ -291,6 +291,7 @@ pub fn run() {
             commands::stack::stack_migrate,
             commands::stack::stack_migration_dismiss,
             commands::stack::stack_activate,
+            commands::stack::stack_docker_tools,
             commands::ollama::ollama_installation,
             commands::ollama::ollama_switch,
             commands::stack::app_restart,

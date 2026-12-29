@@ -278,7 +278,8 @@ pub async fn check_homebrew() -> Result<HomebrewStatus, crate::error::ColimaErro
 /// `name` and `method` are both validated against fixed lists before anything is
 /// spawned; neither ever reaches a shell.
 pub fn install_dependency_blocking(name: &str, method: &str) -> Result<InstallResult, String> {
-    const VALID_NAMES: [&str; 6] = ["colima", "docker", "docker-buildx", "docker-compose", "lima", "ollama"];
+    const VALID_NAMES: [&str; 7] =
+        ["colima", "docker", "docker-buildx", "docker-compose", "docker-credential-helper", "lima", "ollama"];
     if !VALID_NAMES.contains(&name) {
         return Err(format!("Invalid dependency name: {}", name));
     }
