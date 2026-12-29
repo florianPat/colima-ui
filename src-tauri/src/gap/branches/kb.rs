@@ -91,7 +91,7 @@ pub(crate) const OPS: &[BranchOpSpec] = &[
     BranchOpSpec::mutation("aiClearHistory", SideEffectHint::SeIrreversible, "KbPayload!", "Clear messages in an AI chat conversation."),
     BranchOpSpec::mutation("aiHeadlessChat", SideEffectHint::SeNone, "KbPayload!", "Run ColimaUI headless multi-step AI agent loop."),
     BranchOpSpec::mutation("sandboxExecute", SideEffectHint::SeNone, "KbPayload!", "Classify and execute a safe diagnostic shell command."),
-    BranchOpSpec::mutation("sandboxExecuteApproved", SideEffectHint::SeNone, "KbPayload!", "Execute an explicitly user-approved shell command."),
+    BranchOpSpec::mutation("sandboxExecuteApproved", SideEffectHint::SeIrreversible, "KbPayload!", "Execute an explicitly user-approved shell command."),
     BranchOpSpec::mutation("labVerifyStep", SideEffectHint::SeNone, "KbPayload!", "Run closed-allowlist verification for one Interactive Lab step."),
     BranchOpSpec::mutation("labReset", SideEffectHint::SeNone, "KbPayload!", "Reset recorded completion progress for one Interactive Lab."),
     // Subscription

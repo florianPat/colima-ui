@@ -2541,6 +2541,28 @@ async fn container_modes_gap_ops_roundtrip_and_dry_run() {
 }
 
 #[tokio::test]
+async fn command_execution_by_agents_suspends_for_approval() {
+    let dir = TestDir::new("exec-approval");
+    let gw = init_test_gateway(&dir, &[("agent", "agent-tok")], false).await;
+    let app = build_router_with_gateway(gw).await;
+
+    for call in [
+        r#"runContainer(input: { image: \"\" })"#,
+        r#"containerExec(input: { containerId: \"\", command: \"\" })"#,
+        r#"sandboxExecuteApproved(input: { command: \"\" })"#,
+    ] {
+        let query = format!(
+            r#"mutation {{ gap {{ runPipeline(input: {{ steps: [{{ id: "run", gapql: "mutation {{ {call} {{ ok data }} }}" }}] }}) {{ state }} }} }}"#
+        );
+        let (_, res) = post_graphql_http(&app, "agent-tok", &json!({ "query": query })).await;
+        assert_eq!(
+            res["data"]["gap"]["runPipeline"]["state"], "INPUT_REQUIRED",
+            "{call} must wait for approval: {res}"
+        );
+    }
+}
+
+#[tokio::test]
 async fn approvals_list_reports_pending_count() {
     let dir = TestDir::new("approvals");
     let gw = init_test_gateway(&dir, &[("agent", "agent-tok")], false).await;

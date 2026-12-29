@@ -104,8 +104,8 @@ pub(crate) const OPS: &[BranchOpSpec] = &[
         .with_schema(r#"{"type":"object","properties":{"profile":{"type":"string"},"useAi":{"type":"boolean"},"apply":{"type":"boolean"},"enableLinkVm":{"type":"boolean"}}}"#)
         .with_example("Suggest hardware-aware VM profiles for modes", "mutation { suggestContainerModeProfiles(input: { profile: \"default\", useAi: true, apply: false }) { ok data } }"),
     BranchOpSpec::mutation("renameContainer", SideEffectHint::SeNone, "DockerPayload!", "Rename a Docker container."),
-    BranchOpSpec::mutation("runContainer", SideEffectHint::SeNone, "DockerPayload!", "Create and run a new container from an image."),
-    BranchOpSpec::mutation("containerExec", SideEffectHint::SeNone, "DockerPayload!", "Execute a non-interactive command inside a container."),
+    BranchOpSpec::mutation("runContainer", SideEffectHint::SeIrreversible, "DockerPayload!", "Create and run a new container from an image."),
+    BranchOpSpec::mutation("containerExec", SideEffectHint::SeIrreversible, "DockerPayload!", "Execute a non-interactive command inside a container."),
     BranchOpSpec::mutation("pullImage", SideEffectHint::SeNone, "DockerPayload!", "Pull a container image from a registry."),
     BranchOpSpec::mutation("removeImage", SideEffectHint::SeIrreversible, "DockerPayload!", "Permanently delete a Docker image."),
     BranchOpSpec::mutation("pruneImages", SideEffectHint::SeIrreversible, "DockerPayload!", "Prune dangling/unused Docker images."),
