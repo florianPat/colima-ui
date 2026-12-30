@@ -10,19 +10,26 @@ import SshAgentSettings from "./SshAgentSettings.svelte";
 beforeEach(() => vi.clearAllMocks());
 afterEach(cleanup);
 
-it("switches the agent on", async () => {
-  invoke.mockImplementation(async (_cmd: string, args?: { on: boolean }) => args?.on ?? false);
+it("switches the agent on, then to the host keys of the Mac, then off", async () => {
+  invoke.mockImplementation(async (_cmd: string, args?: { mode: string }) => args?.mode ?? "off");
   render(SshAgentSettings);
-  const box = await screen.findByRole("checkbox");
-  expect(box).not.toBeChecked();
-  await fireEvent.click(box);
-  await waitFor(() => expect(box).toBeEnabled());
-  expect(invoke).toHaveBeenLastCalledWith("stack_ssh_agent", { on: true });
-  expect(box).toBeChecked();
+  const agent = await screen.findByRole("checkbox", { name: /Share the SSH agent/ });
+  expect(agent).not.toBeChecked();
+  expect(screen.queryByRole("checkbox", { name: /known_hosts/ })).toBeNull();
+  await fireEvent.click(agent);
+  expect(invoke).toHaveBeenLastCalledWith("stack_ssh_agent", { mode: "on" });
+  const hosts = await screen.findByRole("checkbox", { name: /known_hosts/ });
+  await waitFor(() => expect(hosts).toBeEnabled());
+  expect(hosts).not.toBeChecked();
+  await fireEvent.click(hosts);
+  expect(invoke).toHaveBeenLastCalledWith("stack_ssh_agent", { mode: "mac-hosts" });
+  await waitFor(() => expect(agent).toBeEnabled());
+  await fireEvent.click(agent);
+  expect(invoke).toHaveBeenLastCalledWith("stack_ssh_agent", { mode: "off" });
 });
 
 it("goes back and says why when the VM does not run", async () => {
-  invoke.mockResolvedValueOnce(false).mockRejectedValueOnce("the VM does not run");
+  invoke.mockResolvedValueOnce("off").mockRejectedValueOnce("the VM does not run");
   render(SshAgentSettings);
   const box = await screen.findByRole("checkbox");
   await fireEvent.click(box);

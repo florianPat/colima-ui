@@ -510,20 +510,27 @@ impl Stack {
         self.script("bin/krun-docker-tools", if fix { &["--fix"] } else { &[] })
     }
 
-    /// Whether every container gets the SSH agent of the Mac; `on` changes it first.
-    fn ssh_agent(&self, on: Option<bool>) -> Result<bool, String> {
+    /// Whether every container gets the SSH agent of the Mac: `off`, `on`, or `mac-hosts`, which is `on` with the
+    /// known_hosts of the Mac. `mode` changes it first.
+    fn ssh_agent(&self, mode: Option<&str>) -> Result<String, String> {
         let script = "bin/krun-ssh-agent";
         if !self.prefix().join(script).exists() {
             return Err("The installed VM package is too old for this setting.".to_owned());
         }
-        if let Some(on) = on {
+        if let Some(mode) = mode {
+            let args: &[&str] = match mode {
+                "off" => &["off", "-p", PROFILE],
+                "on" => &["on", "-p", PROFILE],
+                "mac-hosts" => &["on", "--mac-hosts", "-p", PROFILE],
+                _ => return Err(format!("unknown mode {mode}")),
+            };
             self.refuse_while_busy()?;
-            let report = self.script(script, &[if on { "on" } else { "off" }, "-p", PROFILE])?;
+            let report = self.script(script, args)?;
             if !report.ok {
                 return Err(report.lines.join("\n"));
             }
         }
-        Ok(self.script(script, &["status", "-p", PROFILE])?.lines == ["on"])
+        Ok(self.script(script, &["status", "-p", PROFILE])?.lines.concat())
     }
 
     fn activate(&self) -> Result<(), String> {
@@ -689,8 +696,8 @@ pub async fn stack_docker_tools(fix: bool) -> Result<Report, String> {
 }
 
 #[tauri::command]
-pub async fn stack_ssh_agent(on: Option<bool>) -> Result<bool, String> {
-    blocking(move |stack| stack.ssh_agent(on)).await
+pub async fn stack_ssh_agent(mode: Option<String>) -> Result<String, String> {
+    blocking(move |stack| stack.ssh_agent(mode.as_deref())).await
 }
 
 #[tauri::command]
@@ -815,13 +822,16 @@ mod tests {
         let (home, stack) = fixture("krun-lab-1.0.1");
         assert!(stack.ssh_agent(None).is_err(), "this package has no such script");
         fs::create_dir_all(home.0.join(".krun-lab/bin")).unwrap();
-        let script = r#"f=$(dirname "$0")/on; case $1 in on) touch "$f" ;; off) echo "no VM" >&2; exit 1 ;; esac
-[ $1 = status ] && { [ -e "$f" ] && echo on || echo off; }; exit 0"#;
+        let script = r#"f=$(dirname "$0")/state
+case $1$2 in on--mac-hosts) echo mac-hosts >"$f" ;; on*) echo on >"$f" ;; off*) echo "no VM" >&2; exit 1 ;; esac
+[ $1 != status ] || cat "$f" 2>/dev/null || echo off"#;
         fs::write(home.0.join(".krun-lab/bin/krun-ssh-agent"), script).unwrap();
-        assert_eq!(stack.ssh_agent(None), Ok(false));
-        assert_eq!(stack.ssh_agent(Some(true)), Ok(true));
-        assert_eq!(stack.ssh_agent(Some(false)), Err("no VM".to_owned()));
-        assert_eq!(stack.ssh_agent(None), Ok(true));
+        assert_eq!(stack.ssh_agent(None).unwrap(), "off");
+        assert_eq!(stack.ssh_agent(Some("on")).unwrap(), "on");
+        assert_eq!(stack.ssh_agent(Some("mac-hosts")).unwrap(), "mac-hosts");
+        assert_eq!(stack.ssh_agent(Some("off")).unwrap_err(), "no VM");
+        assert!(stack.ssh_agent(Some("--help")).is_err());
+        assert_eq!(stack.ssh_agent(None).unwrap(), "mac-hosts");
     }
 
     #[test]
