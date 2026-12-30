@@ -461,6 +461,12 @@ pub(crate) fn is_valid_compose_config_path(path: &str) -> bool {
     meta.is_file() && meta.len() <= MAX_COMPOSE_BYTES
 }
 
+/// Containers keep the config file list from their creation, while tools like Lando
+/// regenerate those files, so a listed file that is gone is not a fault.
+pub(crate) fn is_missing_compose_file(path: &str) -> bool {
+    std::fs::metadata(path).is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
+}
+
 /// Format a JSON port entry (`string` or `docker compose config --format json` object).
 fn format_json_port(val: &serde_json::Value) -> Option<String> {
     if let Some(s) = val.as_str() {
@@ -868,7 +874,7 @@ where
         .iter()
         .map(String::as_str)
         .map(str::trim)
-        .filter(|s| !s.is_empty())
+        .filter(|s| !s.is_empty() && !is_missing_compose_file(s))
         .collect();
 
     let resolved = if !refs.is_empty() && refs.iter().all(|p| is_valid_compose_config_path(p)) {
@@ -1255,7 +1261,7 @@ mod tests {
     }
 
     #[test]
-    fn inspect_stack_yaml_fallback_merges_override_and_warns_on_missing_file() {
+    fn inspect_stack_yaml_fallback_merges_override_and_ignores_missing_file() {
         let dir = temp_compose_dir("yaml-override");
         let base = write_compose(
             &dir,
@@ -1269,14 +1275,36 @@ mod tests {
         );
         let missing = dir.join("missing.yml").to_string_lossy().to_string();
 
-        let stack = inspect_stack_with_resolver("cache-stack", &[base, over, missing], |_| None);
+        let files = [base.clone(), missing.clone(), over.clone()];
+        let stack = inspect_stack_with_resolver("cache-stack", &files, |paths| {
+            assert_eq!(paths, [base.as_str(), over.as_str()]);
+            None
+        });
         assert_eq!(stack.resolved_via, "yaml-fallback");
-        assert_eq!(stack.warnings.len(), 1);
+        assert!(stack.warnings.is_empty());
         assert_eq!(stack.services.len(), 1);
         assert_eq!(stack.services[0].image, "valkey/valkey:8");
         assert_eq!(stack.services[0].role, ServiceRole::Cache);
         assert_eq!(stack.services[0].tech_label, "Valkey");
         assert_eq!(stack.services[0].ports, vec!["6379:6379"]);
+
+        let gone = inspect_stack_with_resolver("cache-stack", &[missing], |_| {
+            panic!("resolver called without files")
+        });
+        assert!(gone.services.is_empty());
+        assert!(gone.warnings.is_empty());
+
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn inspect_stack_warns_on_malformed_file() {
+        let dir = temp_compose_dir("malformed");
+        let bad = write_compose(&dir, "bad.yml", "services: [oops");
+
+        let stack = inspect_stack_with_resolver("bad-stack", &[bad], |_| None);
+        assert!(stack.services.is_empty());
+        assert_eq!(stack.warnings.len(), 1);
 
         std::fs::remove_dir_all(&dir).ok();
     }

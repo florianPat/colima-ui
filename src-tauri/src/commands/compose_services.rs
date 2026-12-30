@@ -118,7 +118,9 @@ where
             .config_files
             .split(',')
             .map(str::trim)
-            .filter(|s| !s.is_empty())
+            .filter(|s| {
+                !s.is_empty() && !crate::commands::compose_intel::is_missing_compose_file(s)
+            })
             .collect();
         if paths.is_empty() {
             continue;
@@ -157,7 +159,18 @@ where
             match parse_file(path) {
                 Some(entries) => {
                     read_any = true;
-                    merged.extend(entries);
+                    for (name, spec) in entries {
+                        let previous = merged.remove(&name);
+                        let (image, depends_on) =
+                            previous.map_or((None, None), |p| (p.image, p.depends_on));
+                        merged.insert(
+                            name,
+                            ComposeServiceSpec {
+                                image: spec.image.or(image),
+                                depends_on: spec.depends_on.or(depends_on),
+                            },
+                        );
+                    }
                 }
                 None => warnings.push(format!(
                     "compose file unreadable for project '{}': {}",
@@ -269,14 +282,67 @@ mod tests {
         std::fs::remove_dir_all(&dir).ok();
     }
 
-    /// A missing file must cost that file only — never the rest of the graph.
     #[test]
-    fn unreadable_file_warns_without_failing() {
-        let (services, warnings) =
-            declared_services(&[project("gone", "/nonexistent/compose.yml")]);
-        assert!(services.is_empty());
+    fn malformed_file_warns_without_failing() {
+        let dir = std::env::temp_dir().join(format!(
+            "cui-compose-bad-{}-{}",
+            std::process::id(),
+            crate::path_util::random_hex_u64()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let good = write_temp(&dir, "good.yml", "services:\n  api:\n    image: node:20\n");
+        let bad = write_temp(&dir, "bad.yml", "services: [oops");
+
+        let (services, warnings) = declared_services_with_resolver(
+            &[project("broken", &format!("{},{}", good, bad))],
+            |_| None,
+        );
+        assert_eq!(services.len(), 1);
         assert_eq!(warnings.len(), 1);
-        assert!(warnings[0].contains("gone"));
+        assert!(warnings[0].contains("broken") && warnings[0].contains(&bad));
+
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn missing_files_are_dropped_without_warning() {
+        let dir = std::env::temp_dir().join(format!(
+            "cui-compose-missing-{}-{}",
+            std::process::id(),
+            crate::path_util::random_hex_u64()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let base = write_temp(&dir, "base.yml", "services:\n  api:\n    image: node:20\n    depends_on: [db]\n");
+        let over = write_temp(
+            &dir,
+            "over.yml",
+            "services:\n  api:\n    command: [node]\n  db:\n    image: postgres:16\n",
+        );
+        let gone = dir.join("proxy-0.yml").to_string_lossy().to_string();
+
+        let mut received: Vec<String> = Vec::new();
+        let (services, warnings) = declared_services_with_resolver(
+            &[project("lando", &format!("{},{},{}", base, gone, over))],
+            |paths| {
+                received = paths.iter().map(|p| p.to_string()).collect();
+                None
+            },
+        );
+        assert_eq!(received, vec![base, over]);
+        assert_eq!(services.len(), 2);
+        let api = services.iter().find(|s| s.name == "api").unwrap();
+        assert_eq!(api.image, "node:20");
+        assert_eq!(api.depends_on, vec!["db"]);
+        assert!(warnings.is_empty());
+
+        let (services, warnings) =
+            declared_services_with_resolver(&[project("lando", &gone)], |_| {
+                panic!("resolver called without files")
+            });
+        assert!(services.is_empty());
+        assert!(warnings.is_empty());
+
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
