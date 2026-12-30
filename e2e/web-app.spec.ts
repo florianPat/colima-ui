@@ -161,7 +161,7 @@ function wrapOp(op: string, data: unknown, includeReceipt = false) {
   };
 }
 
-async function installWebBackendRoutes(page: Page) {
+async function installWebBackendRoutes(page: Page, extraRows = 0) {
   await page.route(`${API_ORIGIN}/**`, async (route: Route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -452,6 +452,17 @@ async function installWebBackendRoutes(page: Page) {
           Size: "192MB",
           Command: "nginx -g 'daemon off;'",
         },
+        ...Array.from({ length: extraRows }, (_, i) => ({
+          Id: `extra${i}`,
+          Names: `/extra-${i}`,
+          Image: "nginx:latest",
+          State: "exited",
+          Status: "Exited (0) 5 minutes ago",
+          Ports: "",
+          CreatedAt: "2026-11-10T00:00:00Z",
+          Size: "192MB",
+          Command: "nginx",
+        })),
       ],
       images: [
         {
@@ -461,6 +472,13 @@ async function installWebBackendRoutes(page: Page) {
           Size: "192 MB",
           CreatedAt: "2026-11-10T00:00:00Z",
         },
+        ...Array.from({ length: extraRows }, (_, i) => ({
+          Id: `sha256:extra${i}`,
+          Repository: `extra-${i}`,
+          Tag: "latest",
+          Size: "192 MB",
+          CreatedAt: "2026-11-10T00:00:00Z",
+        })),
       ],
       volumes: [
         {
@@ -614,4 +632,34 @@ test.describe("ColimaUI Web Mode E2E", () => {
 
     expect(pageErrors).toEqual([]);
   });
+
+  for (const [width, height] of [[1280, 800], [1100, 800], [560, 800], [1100, 420]]) {
+    test(`scrolls long lists to the end of the last row at ${width}x${height}`, async ({ page }) => {
+      await installWebBackendRoutes(page, 40);
+      await page.goto(`/#token=${E2E_TOKEN}`);
+
+      for (const label of ["Containers", "Images"]) {
+        // The navigation is collapsed in a narrow window.
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.getByRole("button", { name: new RegExp(`^${label}$`, "i") }).click();
+        await page.setViewportSize({ width, height });
+        const rows = page.locator(".vtable-row:not(.vtable-expanded)");
+        await expect(rows).toHaveCount(41);
+        // The bar for the selection takes height away from the list.
+        await rows.first().getByRole("checkbox").check();
+        await rows.first().hover();
+        for (let i = 0; i < 8; i++) {
+          await page.mouse.wheel(0, 1000);
+          await page.waitForTimeout(60);
+        }
+        const end = await rows.last().evaluate((row) => {
+          const { left, width, bottom } = row.getBoundingClientRect();
+          return { bottom, seen: row.contains(document.elementFromPoint(left + width / 2, bottom - 3)) };
+        });
+        expect(end, `${label}: the last row is cut off`).toEqual({ bottom: expect.any(Number), seen: true });
+        await rows.last().getByRole("button").last().click({ trial: true, timeout: 3000 });
+        await page.screenshot({ path: `test-results/end-${label}-${width}x${height}.png` });
+      }
+    });
+  }
 });

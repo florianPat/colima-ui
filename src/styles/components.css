@@ -320,9 +320,28 @@
 .vtable-x {
   overflow: auto;
   max-inline-size: 100%;
-  max-block-size: calc(100dvh - 230px);
+  min-block-size: 0;
+  /* Lets the last row scroll clear of the floating AI button. */
+  padding-block-end: 60px;
   scrollbar-gutter: stable;
-  overscroll-behavior: contain;
+  overscroll-behavior-x: contain;
+}
+
+/* The table takes the height that is left below whatever stands above it. In a
+   very low window it keeps 240px and the page scrolls. */
+.content-body:has(> .vtable) {
+  display: flex;
+  flex-direction: column;
+}
+
+.content-body:has(> .vtable) > :not(.vtable) {
+  flex-shrink: 0;
+}
+
+.content-body > .vtable {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 240px;
 }
 
 .vtable-x:focus-visible {
