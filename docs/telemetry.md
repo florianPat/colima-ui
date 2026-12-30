@@ -70,9 +70,9 @@ they are building before it is public.
 
 ColimaUI reads a static JSON file of release notes, security advisories and
 maintenance notices from
-`https://raw.githubusercontent.com/vnknowledge2014/colima-ui/main/announcements.json`
-— once at start-up, then every six hours. It is off by default: the feed belongs
-to the upstream project. Switch it on under Settings → Notifications.
+`https://raw.githubusercontent.com/florianPat/colima-ui/main/announcements.json`
+— once at start-up, then every six hours. It is off by default.
+Switch it on under Settings → Notifications.
 
 Nothing is uploaded. It is a bare `GET` with no query parameters, no cookies, no
 custom headers, no user id and no machine id, made by the Rust backend rather

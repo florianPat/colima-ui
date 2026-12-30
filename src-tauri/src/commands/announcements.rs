@@ -35,7 +35,7 @@ use crate::error::ColimaError;
 /// Hard-coded and parameterless: there is no way for a caller to turn this command
 /// into a request for somewhere else.
 const FEED_URL: &str =
-    "https://raw.githubusercontent.com/vnknowledge2014/colima-ui/main/announcements.json";
+    "https://raw.githubusercontent.com/florianPat/colima-ui/main/announcements.json";
 
 /// The newest feed shape this build understands.
 const SUPPORTED_VERSION: u32 = 1;
