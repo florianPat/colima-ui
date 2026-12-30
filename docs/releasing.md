@@ -8,25 +8,27 @@ One release holds everything: the app for Apple Silicon with the VM package insi
 Every update is signed. Until the public key is configured, the app says that it cannot update itself, and
 `release.yml` stops at its first step.
 
-1. Generate the pair outside the repository and choose a password:
+```bash
+scripts/new-update-key.sh           # takes options for op, e.g. --account and --vault
+git commit -m "chore(updates): Add the public update key" src-tauri/tauri.conf.json
+```
 
-   ```bash
-   npx tauri signer generate -w ~/colima-ui-update.key
-   ```
+The script needs the 1Password CLI. It creates the key and its password, stores both in 1Password and as secrets of the
+fork, and writes the public key into `src-tauri/tauri.conf.json`. No copy stays on the disk.
 
-2. **Back up** `~/colima-ui-update.key` and the password in a password manager. If the key is lost, installed apps
-   can never be updated again: every user has to install a new download by hand. If it leaks, somebody else can sign
-   updates.
-3. Store both as secrets of the fork:
+If the key leaks, somebody else can sign updates.
 
-   ```bash
-   gh secret set TAURI_SIGNING_PRIVATE_KEY -R florianPat/colima-ui < ~/colima-ui-update.key
-   gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD -R florianPat/colima-ui
-   ```
+### Replace the key
 
-4. Put the content of `~/colima-ui-update.key.pub` into `plugins.updater.pubkey` in `src-tauri/tauri.conf.json` and
-   commit it. This key is public.
-5. Delete `~/colima-ui-update.key` once the backup is verified.
+An installed app accepts only updates signed with the key it was built with. A change therefore takes one release in
+between that is still signed with the **old** key and already contains the **new** public key. Apps that skip this
+release cannot update any more and have to be installed again by hand.
+
+- The copy in 1Password is lost: the GitHub secret cannot be read, but the workflow can still sign with it. Replace the
+  key soon.
+- Both are lost: every user has to install a new download by hand.
+
+`scripts/latest-json.mjs` refuses a signature that does not match the public key, so this release needs a change there.
 
 ## VM package
 
