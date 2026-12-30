@@ -959,6 +959,7 @@
     "up_to_date_version": "You are on the latest version (v{version}).",
     "app_title": "ColimaUI {from} → {to}",
     "app_effect": "ColimaUI restarts. Your containers keep running.",
+    "app_needs_admin": "macOS asks for an administrator's password, because ColimaUI is in a folder that your account cannot change. To update without it, quit ColimaUI, copy it to a folder named Applications in your home folder and open it from there.",
     "no_notes": "This release has no notes.",
     "skip": "Skip this version",
     "later": "Later",

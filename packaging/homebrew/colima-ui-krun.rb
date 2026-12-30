@@ -41,6 +41,9 @@ cask "colima-ui-krun" do
     The app is not notarized by Apple. If macOS blocks the first start, allow it in
     System Settings > Privacy & Security > Open Anyway.
 
+    Without administrator rights, install with --appdir=~/Applications. From there ColimaUI
+    also updates itself without a password.
+
     Uninstalling this cask removes only the app. The VM, its containers and volumes stay
     in ~/.krun-lab. To remove them as well, run:
       ~/.krun-lab/uninstall.sh

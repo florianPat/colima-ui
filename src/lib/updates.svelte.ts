@@ -16,6 +16,7 @@ export interface DetachedRun {
 /** Mirrors `UpdateStatus` in `src-tauri/src/commands/stack.rs`. */
 export interface UpdateStatus {
   updaterConfigured: boolean;
+  updateNeedsAdmin: boolean;
   installed: string | null;
   bundled: string | null;
   offered: boolean;

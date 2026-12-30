@@ -28,7 +28,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   for (const key of Object.keys(settings)) delete settings[key];
   Object.assign(updates, { status: null, available: null, checking: false, downloading: false, error: null, popup: null });
-  status = { updaterConfigured: true, installed: "krun-lab-20261229-3", bundled: "krun-lab-20261229-3", offered: false, setup: false, adopted: true, run: idle, migration: idle };
+  status = { updaterConfigured: true, updateNeedsAdmin: false, installed: "krun-lab-20261229-3", bundled: "krun-lab-20261229-3", offered: false, setup: false, adopted: true, run: idle, migration: idle };
   check.mockResolvedValue(null);
   invoke.mockImplementation(async (cmd: string) => {
     if (cmd === "update_status") return structuredClone(status);
@@ -89,6 +89,17 @@ describe("app update", () => {
     expect(updateHint()).toBeNull();
     await checkForUpdate(true);
     expect(updates.popup).toBe("app");
+  });
+
+  it("says beforehand when macOS will ask for an administrator", async () => {
+    check.mockResolvedValue(offer("99.0.0"));
+    render(UpdateModal);
+    await checkForUpdate(true);
+    await screen.findByRole("button", { name: "Update" });
+    expect(screen.queryByText(/administrator's password/)).toBeNull();
+    status = { ...status, updateNeedsAdmin: true };
+    await checkForUpdate(true);
+    expect(await screen.findByText(/administrator's password/)).toBeTruthy();
   });
 
   it("makes no request without a key or when switched off", async () => {

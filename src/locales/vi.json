@@ -959,6 +959,7 @@
     "up_to_date_version": "Bạn đang dùng phiên bản mới nhất (v{version}).",
     "app_title": "ColimaUI {from} → {to}",
     "app_effect": "ColimaUI sẽ khởi động lại. Các container vẫn tiếp tục chạy.",
+    "app_needs_admin": "macOS sẽ hỏi mật khẩu quản trị viên vì ColimaUI nằm trong thư mục mà tài khoản của bạn không thể thay đổi. Để cập nhật mà không cần mật khẩu, hãy thoát ColimaUI, sao chép ứng dụng vào một thư mục tên Applications trong thư mục cá nhân của bạn rồi mở từ đó.",
     "no_notes": "Bản phát hành này không có ghi chú.",
     "skip": "Bỏ qua phiên bản này",
     "later": "Để sau",

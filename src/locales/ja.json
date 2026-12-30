@@ -959,6 +959,7 @@
     "up_to_date_version": "最新バージョンです (v{version})。",
     "app_title": "ColimaUI {from} → {to}",
     "app_effect": "ColimaUI が再起動します。コンテナは動作し続けます。",
+    "app_needs_admin": "ColimaUI はお使いのアカウントでは変更できないフォルダにあるため、macOS が管理者のパスワードを求めます。パスワードなしで更新するには、ColimaUI を終了し、ホームフォルダに「Applications」という名前のフォルダを用意してそこにコピーし、そこから開いてください。",
     "no_notes": "このリリースにはリリースノートがありません。",
     "skip": "このバージョンをスキップ",
     "later": "後で",

@@ -82,6 +82,9 @@
       <div class="update-body">
         {#if view === "app"}
           <p>{t("updates.app_effect", { default: "ColimaUI restarts. Your containers keep running." })}</p>
+          {#if updates.status?.updateNeedsAdmin}
+            <p>{t("updates.app_needs_admin", { default: "macOS asks for an administrator's password, because ColimaUI is in a folder that your account cannot change. To update without it, quit ColimaUI, copy it to a folder named Applications in your home folder and open it from there." })}</p>
+          {/if}
           <div class="update-notes">
             {#each notes as section (section.version)}
               <section>

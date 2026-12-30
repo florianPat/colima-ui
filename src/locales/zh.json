@@ -959,6 +959,7 @@
     "up_to_date_version": "当前已是最新版本 (v{version})。",
     "app_title": "ColimaUI {from} → {to}",
     "app_effect": "ColimaUI 将重新启动，容器会继续运行。",
+    "app_needs_admin": "ColimaUI 位于您的账户无法更改的文件夹中，因此 macOS 会要求输入管理员密码。若要免密码更新，请退出 ColimaUI，将其复制到个人文件夹中名为“Applications”的文件夹，然后从那里打开。",
     "no_notes": "此版本没有发布说明。",
     "skip": "跳过此版本",
     "later": "稍后",

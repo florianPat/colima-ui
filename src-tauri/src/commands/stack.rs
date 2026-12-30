@@ -7,6 +7,7 @@
 
 use serde::Serialize;
 use std::fs::{self, File};
+use std::os::unix::ffi::OsStrExt;
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -51,6 +52,8 @@ pub struct Run {
 #[serde(rename_all = "camelCase")]
 pub struct UpdateStatus {
     updater_configured: bool,
+    /// macOS asks for an administrator's password to replace the app where it is.
+    update_needs_admin: bool,
     installed: Option<String>,
     bundled: Option<String>,
     offered: bool,
@@ -369,6 +372,7 @@ impl Stack {
         }
         UpdateStatus {
             updater_configured,
+            update_needs_admin: std::env::current_exe().is_ok_and(|exe| needs_admin(&exe)),
             offered: is_offered(installed.as_deref(), bundled_name.as_deref(), self.unfinished()),
             setup: installed.is_none() && bundled_name.is_some(),
             adopted: crate::path_util::krun_prefix().is_some(),
@@ -565,6 +569,17 @@ fn parse_containers(inspected: &str) -> Vec<AffectedContainer> {
 
 fn bundled(app: &tauri::AppHandle) -> Option<PathBuf> {
     newest_bundle(&app.path().resource_dir().ok()?.join("resources/stack"))
+}
+
+/// The updater moves the bundle out of its folder, which takes write access to both.
+fn needs_admin(exe: &Path) -> bool {
+    let writable = |path: &Path| {
+        std::ffi::CString::new(path.as_os_str().as_bytes())
+            .is_ok_and(|path| unsafe { libc::access(path.as_ptr(), libc::W_OK) } == 0)
+    };
+    exe.ancestors()
+        .find(|dir| dir.extension().is_some_and(|ext| ext == "app"))
+        .is_some_and(|app| !writable(app) || !app.parent().is_some_and(writable))
 }
 
 fn updater_configured(app: &tauri::AppHandle) -> bool {
@@ -933,5 +948,20 @@ mod tests {
     fn the_installer_does_not_see_the_stack_on_its_path() {
         let path = "/h/.krun-lab/libexec:/h/.krun-lab/lima/bin:/opt/homebrew/bin:/usr/bin";
         assert_eq!(path_outside_stack(path, Path::new("/h/.krun-lab")), "/opt/homebrew/bin:/usr/bin");
+    }
+
+    #[test]
+    fn replacing_the_app_needs_an_admin_only_in_a_protected_folder() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = TempHome(std::env::temp_dir().join(format!("cui-admin-{}", uuid::Uuid::now_v7())));
+        let exe = root.0.join("Applications/ColimaUI.app/Contents/MacOS/colima-ui");
+        fs::create_dir_all(&exe).unwrap();
+        let apps = root.0.join("Applications");
+        assert!(!needs_admin(&exe));
+        fs::set_permissions(&apps, fs::Permissions::from_mode(0o555)).unwrap();
+        let protected = needs_admin(&exe);
+        fs::set_permissions(&apps, fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(protected);
+        assert!(!needs_admin(Path::new("/usr/bin/true")), "a development build is no bundle");
     }
 }

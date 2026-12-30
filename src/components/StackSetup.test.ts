@@ -30,7 +30,7 @@ beforeEach(() => {
   for (const key of Object.keys(settings)) delete settings[key];
   updates.status = null;
   status = {
-    updaterConfigured: true, installed: null, bundled: "krun-lab-20261229-4", offered: false,
+    updaterConfigured: true, updateNeedsAdmin: false, installed: null, bundled: "krun-lab-20261229-4", offered: false,
     setup: true, adopted: false, run: idle, migration: idle,
   };
   info = { cpus: 10, memory: 16, disk: 100, maxCpus: 10, maxMemory: 32, freeGib: 50, dockerCli: true, sources: ["desktop"] };
