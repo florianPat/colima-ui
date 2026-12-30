@@ -431,6 +431,13 @@ pub fn resolve_invocation(
     })
 }
 
+/// Synchronous on purpose: a binary that polls `run_from_env` itself compiles the whole CLI again.
+pub fn main(bin_name: &str) -> ! {
+    init_process_env();
+    let rt = tokio::runtime::Runtime::new().expect("failed to initialize Tokio runtime");
+    std::process::exit(rt.block_on(run_from_env(bin_name)))
+}
+
 /// Unified async entrypoint called by both `src/bin/cui.rs` and `src/bin/cli.rs`.
 /// Returns process exit code (`0` on success, `1` on error).
 pub async fn run_from_env(bin_name: &str) -> i32 {
