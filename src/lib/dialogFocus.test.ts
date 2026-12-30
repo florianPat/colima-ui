@@ -2,21 +2,27 @@ import { afterEach, expect, it, vi } from "vitest";
 import { fireEvent } from "@testing-library/svelte";
 import { dialogFocus } from "./dialogFocus";
 
-afterEach(() => { document.body.innerHTML = ""; });
+afterEach(() => { document.body.replaceChildren(); });
 
-function dialog(html: string) {
+function button(id: string) {
+  const node = document.createElement("button");
+  node.id = id;
+  return node;
+}
+
+function dialog(...children: Node[]) {
   const node = document.createElement("div");
   node.tabIndex = -1;
-  node.innerHTML = html;
+  node.append(...children);
   document.body.append(node);
   return node;
 }
 
 it("keeps Tab inside and gives the focus back", async () => {
-  document.body.innerHTML = "<button id=opener></button>";
-  const opener = document.getElementById("opener")!;
+  const opener = button("opener");
+  document.body.append(opener);
   opener.focus();
-  const node = dialog("<button id=a></button><button id=b></button>");
+  const node = dialog(button("a"), button("b"));
   const close = dialogFocus(() => {})(node);
   expect(node).toHaveFocus();
 
@@ -32,8 +38,8 @@ it("keeps Tab inside and gives the focus back", async () => {
 it("lets Escape close only the topmost dialog", async () => {
   const lower = vi.fn();
   const upper = vi.fn();
-  const closeLower = dialogFocus(lower)(dialog(""));
-  const closeUpper = dialogFocus(upper)(dialog(""));
+  const closeLower = dialogFocus(lower)(dialog());
+  const closeUpper = dialogFocus(upper)(dialog());
 
   await fireEvent.keyDown(window, { key: "Escape" });
   expect(upper).toHaveBeenCalledOnce();

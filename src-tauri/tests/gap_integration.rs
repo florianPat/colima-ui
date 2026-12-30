@@ -837,8 +837,8 @@ async fn start_instance_deserializes_integer_start_config_through_protobuf_wire(
 }
 
 #[tokio::test]
-async fn metagraph_reports_all_8_branches_and_321_operations() {
-    let dir = TestDir::new("metagraph-321");
+async fn metagraph_reports_all_8_branches_and_324_operations() {
+    let dir = TestDir::new("metagraph-324");
     let gw = init_test_gateway(&dir, &[("agent", "agent-tok")], false).await;
 
     let res = gw
@@ -872,14 +872,14 @@ async fn metagraph_reports_all_8_branches_and_321_operations() {
         .map(|b| b["operationCount"].as_u64().expect("operationCount"))
         .sum();
     assert_eq!(
-        total_ops, 321,
-        "sum of branch operationCounts must equal 321 (status={:?})",
+        total_ops, 324,
+        "sum of branch operationCounts must equal 324 (status={:?})",
         gw.status_summary()
     );
     let summary = gw.status_summary();
     assert_eq!(summary.operation_count as u64, total_ops);
-    assert_eq!(summary.read_only_count, 164, "read_only_count={summary:?}");
-    assert_eq!(summary.mutating_count, 157, "mutating_count={summary:?}");
+    assert_eq!(summary.read_only_count, 165, "read_only_count={summary:?}");
+    assert_eq!(summary.mutating_count, 159, "mutating_count={summary:?}");
 }
 
 #[tokio::test]
@@ -1224,7 +1224,7 @@ async fn snapshot_cache_warm_hit_and_tamper_fail_closed() {
         "tampered SnapshotCache must fail-closed and trigger cold rebuild"
     );
     assert_eq!(summary3.branch_count, 8);
-    assert_eq!(summary3.operation_count, 321);
+    assert_eq!(summary3.operation_count, 324);
 }
 
 #[tokio::test]
@@ -2047,7 +2047,7 @@ async fn declarative_extensions_and_interactive_labs_over_graphql() {
         run_res["data"]["operationCount"]
             .as_u64()
             .or_else(|| run_res["data"]["operationCount"].as_f64().map(|f| f as u64)),
-        Some(321)
+        Some(324)
     );
     assert!(
         run_res["receiptId"].as_str().is_some_and(|s| !s.is_empty()),
@@ -2495,7 +2495,7 @@ async fn container_modes_gap_ops_roundtrip_and_dry_run() {
     let gw = init_test_gateway(&dir, &[("agent", "agent-tok")], false).await;
 
     let status = gw.status_summary();
-    assert_eq!(status.operation_count, 321, "expected 321 supergraph ops, got {}", status.operation_count);
+    assert_eq!(status.operation_count, 324, "expected 324 supergraph ops, got {}", status.operation_count);
 
     let res = gw
         .execute_local(GapExecuteRequest {
