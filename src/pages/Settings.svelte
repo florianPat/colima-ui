@@ -18,6 +18,8 @@
   import System1DecisionSection from "../components/settings/System1DecisionSection.svelte";
   import UpdateSettings from "../components/settings/UpdateSettings.svelte";
   import ResourceSaverSettings from "../components/settings/ResourceSaverSettings.svelte";
+  import { onKrunStack } from "../lib/defaultProfile";
+  import SshAgentSettings from "../components/settings/SshAgentSettings.svelte";
   import TraySettings from "../components/settings/TraySettings.svelte";
   import NotificationSettings from "../components/settings/NotificationSettings.svelte";
   import EngineMigrationModal from "../components/migration/EngineMigrationModal.svelte";
@@ -44,6 +46,7 @@
     "container-modes": "runtime",
     "colima-config": "runtime",
     "resource-saver": "runtime",
+    "ssh-agent": "runtime",
     dependencies: "runtime",
     "cli-installer": "runtime",
     "migration-domains": "runtime",
@@ -221,6 +224,9 @@
       categoryLabel: categoryLabelMap.runtime,
       keywords: ["resource saver", "auto pause", "idle", "tiết kiệm", "省リソース"],
     },
+    ...(onKrunStack()
+      ? [{ id: "ssh-agent", title: "SSH Agent", categoryLabel: categoryLabelMap.runtime, keywords: ["ssh", "agent", "key", "1password", "git"] }]
+      : []),
     {
       id: "dependencies",
       title: t("settings.deps_title", { default: "System Dependencies" }),
@@ -478,6 +484,10 @@
 
           <div id="settings-resource-saver" tabindex="-1" class={{ "settings-highlight": highlightedSection === "resource-saver" }}>
             <ResourceSaverSettings />
+          </div>
+
+          <div id="settings-ssh-agent" tabindex="-1" class={{ "settings-highlight": highlightedSection === "ssh-agent" }}>
+            <SshAgentSettings />
           </div>
 
           <div id="settings-dependencies" tabindex="-1" class={{ "settings-highlight": highlightedSection === "dependencies" }}>

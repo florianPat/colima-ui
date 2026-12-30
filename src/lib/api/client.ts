@@ -134,6 +134,7 @@ export const THIN_SHELL_COMMANDS = [
   "stack_migration_dismiss",
   "stack_activate",
   "stack_docker_tools",
+  "stack_ssh_agent",
   "stack_active",
   "stack_switch",
   "stack_uninstall_plan",

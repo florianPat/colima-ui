@@ -292,6 +292,7 @@ pub fn run() {
             commands::stack::stack_migration_dismiss,
             commands::stack::stack_activate,
             commands::stack::stack_docker_tools,
+            commands::stack::stack_ssh_agent,
             commands::stack::stack_active,
             commands::stack::stack_switch,
             commands::stack::stack_uninstall_plan,

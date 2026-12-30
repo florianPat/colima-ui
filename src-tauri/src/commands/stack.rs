@@ -510,6 +510,22 @@ impl Stack {
         self.script("bin/krun-docker-tools", if fix { &["--fix"] } else { &[] })
     }
 
+    /// Whether every container gets the SSH agent of the Mac; `on` changes it first.
+    fn ssh_agent(&self, on: Option<bool>) -> Result<bool, String> {
+        let script = "bin/krun-ssh-agent";
+        if !self.prefix().join(script).exists() {
+            return Err("The installed VM package is too old for this setting.".to_owned());
+        }
+        if let Some(on) = on {
+            self.refuse_while_busy()?;
+            let report = self.script(script, &[if on { "on" } else { "off" }, "-p", PROFILE])?;
+            if !report.ok {
+                return Err(report.lines.join("\n"));
+            }
+        }
+        Ok(self.script(script, &["status", "-p", PROFILE])?.lines == ["on"])
+    }
+
     fn activate(&self) -> Result<(), String> {
         let out = self
             .command("docker")
@@ -673,6 +689,11 @@ pub async fn stack_docker_tools(fix: bool) -> Result<Report, String> {
 }
 
 #[tauri::command]
+pub async fn stack_ssh_agent(on: Option<bool>) -> Result<bool, String> {
+    blocking(move |stack| stack.ssh_agent(on)).await
+}
+
+#[tauri::command]
 pub async fn stack_active() -> Result<bool, String> {
     blocking(|stack| Ok(stack.is_active())).await
 }
@@ -786,6 +807,21 @@ mod tests {
         assert!(!is_offered(new, old, true), "an unfinished run never leads to a downgrade");
         assert!(!is_offered(None, new, false), "nothing installed belongs to the first-run setup");
         assert!(!is_offered(None, new, true));
+    }
+
+    #[test]
+    fn the_ssh_agent_is_switched_by_the_installed_script() {
+        let _serial = SERIAL.lock().unwrap_or_else(PoisonError::into_inner);
+        let (home, stack) = fixture("krun-lab-1.0.1");
+        assert!(stack.ssh_agent(None).is_err(), "this package has no such script");
+        fs::create_dir_all(home.0.join(".krun-lab/bin")).unwrap();
+        let script = r#"f=$(dirname "$0")/on; case $1 in on) touch "$f" ;; off) echo "no VM" >&2; exit 1 ;; esac
+[ $1 = status ] && { [ -e "$f" ] && echo on || echo off; }; exit 0"#;
+        fs::write(home.0.join(".krun-lab/bin/krun-ssh-agent"), script).unwrap();
+        assert_eq!(stack.ssh_agent(None), Ok(false));
+        assert_eq!(stack.ssh_agent(Some(true)), Ok(true));
+        assert_eq!(stack.ssh_agent(Some(false)), Err("no VM".to_owned()));
+        assert_eq!(stack.ssh_agent(None), Ok(true));
     }
 
     #[test]
