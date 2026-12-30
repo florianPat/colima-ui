@@ -26,7 +26,9 @@
 ## 📥 Download
 
 Apple Silicon and macOS 27.3 or newer: `ColimaUI_*_aarch64.dmg` from
-[**GitHub Releases**](https://github.com/florianPat/colima-ui/releases/latest).
+[**GitHub Releases**](https://github.com/florianPat/colima-ui/releases/latest), or with Homebrew:
+
+    brew install --cask florianpat/tap/packlama
 
 The app is not notarized by Apple. If macOS blocks the first start, allow it in **System Settings → Privacy & Security →
 Open Anyway**. Without administrator rights, put it into a folder named `Applications` in your home folder; from there it

@@ -1,8 +1,7 @@
-# Draft for the cask in our own tap. Version and sha256 come from the published release (the checksum is in the
-# summary of the release workflow).
+# Copy of the cask in florianPat/homebrew-tap.
 cask "packlama" do
-  version "0.6.0"
-  sha256 "60442b6c847ae4426d4d2074ea7264ad725e9a69424fa2db0bf4f1fd83b5492f"
+  version "0.6.1"
+  sha256 "9ff63f4531cbdf2f34115393b34c0d27ccb6443e9671906bf47d5e6ed00b545e"
 
   url "https://github.com/florianPat/colima-ui/releases/download/v#{version}/ColimaUI_#{version}_aarch64.dmg"
   name "Packlama"

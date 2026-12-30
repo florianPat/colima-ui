@@ -60,8 +60,8 @@ gh workflow run release.yml -R florianPat/colima-ui --ref main
 - A file `docs/releases/X.Y.Z.md` replaces this body. Its version has to be the one that semantic-release chooses.
 - Never push upstream's tags (`git push --tags`): semantic-release would continue from them.
 - A failed run can be started again; it removes its tag and replaces its own draft.
-- Homebrew: copy the version and the checksum from the workflow summary into the cask. The draft is
-  `packaging/homebrew/packlama.rb`.
+- Homebrew: copy the version and the checksum of the `.dmg` into `Casks/packlama.rb` of `florianPat/homebrew-tap`. A copy
+  is in `packaging/homebrew/packlama.rb`.
 
 `scripts/release-local.sh` does the whole release on this Mac instead, much faster than GitHub's runners. It builds `main` as
 pushed and asks 1Password for the update key at the end. Do not start it while the workflow runs.
