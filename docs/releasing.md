@@ -57,6 +57,7 @@ gh workflow run release.yml -R florianPat/colima-ui --ref main
 - The subjects of the `feat`, `fix` and `perf` commits become the release body, and users read them in the update popup.
   `latest.json` carries the last 20 bodies, so somebody who skipped versions sees all of them. Later edits on GitHub
   appear with the next release.
+- A file `docs/releases/X.Y.Z.md` replaces this body. Its version has to be the one that semantic-release chooses.
 - Never push upstream's tags (`git push --tags`): semantic-release would continue from them.
 - A failed run can be started again; it removes its tag and replaces its own draft.
 - Homebrew: copy the version and the checksum from the workflow summary into the cask. The draft is

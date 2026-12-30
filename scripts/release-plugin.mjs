@@ -3,7 +3,7 @@
  * that one puts the notes, and with them foreign commit messages, into a shell command.
  */
 import { execFileSync } from "node:child_process";
-import { appendFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 
 /** The popup and the release page show the version themselves. */
 export const withoutHeading = (notes) => notes.replace(/^#+ .*\n+/, "").trim();
@@ -14,7 +14,9 @@ export function verifyRelease(_config, { nextRelease, env }) {
 
 export function publish(_config, { nextRelease, cwd, env }) {
   const run = (file, ...args) => execFileSync(file, args, { cwd, env, stdio: "inherit" });
-  writeFileSync(`${cwd}/notes.md`, `${withoutHeading(nextRelease.notes)}\n`);
+  const written = `${cwd}/docs/releases/${nextRelease.version}.md`;
+  const notes = existsSync(written) ? readFileSync(written, "utf8") : withoutHeading(nextRelease.notes);
+  writeFileSync(`${cwd}/notes.md`, `${notes.trim()}\n`);
   try {
     run("scripts/publish-release.sh", nextRelease.version);
   } catch (error) {
