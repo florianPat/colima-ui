@@ -77,7 +77,8 @@
     "allocated_memory": "Allocated memory",
     "allocated_disk": "Allocated disk",
     "loading": "Loading...",
-    "clean_up": "Clean up…"
+    "clean_up": "Clean up…",
+    "vm_on_mac": "VM on this Mac"
   },
   "settings": {
     "title": "Settings",

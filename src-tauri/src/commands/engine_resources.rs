@@ -8,7 +8,9 @@
 //! These numbers come from the engine itself instead:
 //!   - `docker info`      -> cores and memory the engine can use
 //!   - `docker stats`     -> what running containers currently consume
-//!   - `docker system df` -> what images/containers/volumes/build cache occupy on disk
+//!   - `df` in the VM     -> how full the Docker data disk is
+//!   - `docker system df` -> the same for engines without a Colima VM; takes 20 s and
+//!     more on a well-filled engine, so it only runs when `df` gave nothing
 
 use serde::Serialize;
 
@@ -31,6 +33,12 @@ pub struct EngineResources {
     pub disk_reclaimable_bytes: u64,
     #[serde(default)]
     pub disk_available: bool,
+    /// Size of the Docker data disk, known only for a Colima VM.
+    pub disk_total_bytes: Option<u64>,
+    /// What the VM process takes on the Mac, as Activity Monitor's Memory column shows it.
+    pub vm_memory_bytes: Option<u64>,
+    /// Blocks the VM's sparse disk files really occupy on the Mac.
+    pub vm_disk_bytes: Option<u64>,
     pub containers_running: u32,
 }
 
@@ -122,7 +130,70 @@ struct StatsSnapshot {
 struct DiskSnapshot {
     disk_used_bytes: u64,
     disk_reclaimable_bytes: u64,
+    disk_total_bytes: Option<u64>,
     disk_available: bool,
+}
+
+/// The Colima profile whose VM runs the active engine.
+fn engine_profile() -> Option<String> {
+    let (host, profile) = crate::path_util::detect_docker_host()?;
+    // With DOCKER_HOST set, the profile is only a default and may name another VM.
+    let sock = crate::instance_reader::colima_home().join(&profile).join("docker.sock");
+    (host == format!("unix://{}", sock.display())).then_some(profile)
+}
+
+fn parse_df(raw: &str) -> Option<(u64, u64)> {
+    let mut numbers = raw.lines().last()?.split_whitespace().map(str::parse);
+    Some((numbers.next()?.ok()?, numbers.next()?.ok()?))
+}
+
+async fn collect_vm_disk(profile: &str) -> Option<DiskSnapshot> {
+    let mut cmd = crate::commands::colima::colima_cmd();
+    cmd.stdin(std::process::Stdio::null());
+    let args = ["ssh", "-p", profile, "--", "df", "-B1", "--output=used,size", "/var/lib/docker"];
+    let (used, total) = parse_df(&run_cmd_with_timeout(cmd, &args, SUBCOMMAND_TIMEOUT).await?)?;
+    Some(DiskSnapshot {
+        disk_used_bytes: used,
+        disk_total_bytes: Some(total),
+        disk_available: true,
+        ..Default::default()
+    })
+}
+
+#[cfg(target_os = "macos")]
+fn allocated_bytes(dir: &std::path::Path) -> u64 {
+    use std::os::unix::fs::MetadataExt;
+    std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| entry.metadata().ok())
+        .filter(std::fs::Metadata::is_file)
+        .map(|meta| meta.blocks() * 512)
+        .sum()
+}
+
+#[cfg(target_os = "macos")]
+fn memory_footprint(pid_file: &std::path::Path) -> Option<u64> {
+    let pid = std::fs::read_to_string(pid_file).ok()?.trim().parse().ok()?;
+    // SAFETY: the struct is plain integers and matches the flavor passed with it.
+    unsafe {
+        let mut info: libc::rusage_info_v4 = std::mem::zeroed();
+        let result =
+            libc::proc_pid_rusage(pid, libc::RUSAGE_INFO_V4, std::ptr::from_mut(&mut info).cast());
+        (result == 0).then_some(info.ri_phys_footprint)
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn collect_vm_on_mac(profile: &str, res: &mut EngineResources) {
+    let instance = crate::instance_reader::lima_instance_name(profile);
+    let lima_home = crate::path_util::lima_home();
+    let dir = lima_home.join(&instance);
+    let disk = allocated_bytes(&dir) + allocated_bytes(&lima_home.join("_disks").join(&instance));
+    res.vm_disk_bytes = (disk > 0).then_some(disk);
+    // Only krunkit: a vz guest's memory belongs to a system process no pid file names.
+    res.vm_memory_bytes = memory_footprint(&dir.join("krunkit.pid"));
 }
 
 /// `docker info` — cores, memory ceiling, engine identity.
@@ -182,8 +253,13 @@ async fn collect_stats() -> StatsSnapshot {
     stats
 }
 
-/// `docker system df` — disk occupied by images, containers, volumes, build cache.
-async fn collect_disk() -> DiskSnapshot {
+/// Disk occupied by images, containers, volumes, build cache.
+async fn collect_disk(profile: Option<&str>) -> DiskSnapshot {
+    if let Some(profile) = profile {
+        if let Some(disk) = collect_vm_disk(profile).await {
+            return disk;
+        }
+    }
     let mut disk = DiskSnapshot::default();
     let Some(raw) = run_with_timeout(&["system", "df", "--format", "json"], SUBCOMMAND_TIMEOUT).await else {
         return disk;
@@ -211,7 +287,12 @@ async fn detect_engine_resources() -> EngineResources {
         return res;
     }
     res.available = true;
-    let (stats, disk) = tokio::join!(collect_stats(), collect_disk());
+    let profile = engine_profile();
+    let (stats, disk) = tokio::join!(collect_stats(), collect_disk(profile.as_deref()));
+    #[cfg(target_os = "macos")]
+    if let Some(profile) = &profile {
+        collect_vm_on_mac(profile, &mut res);
+    }
     res.containers_running = stats.containers_running;
     res.cpu_percent = stats.cpu_percent;
     res.memory_used_bytes = stats.memory_used_bytes;
@@ -220,6 +301,7 @@ async fn detect_engine_resources() -> EngineResources {
     }
     res.disk_used_bytes = disk.disk_used_bytes;
     res.disk_reclaimable_bytes = disk.disk_reclaimable_bytes;
+    res.disk_total_bytes = disk.disk_total_bytes;
     res.disk_available = disk.disk_available;
     res
 }
@@ -270,6 +352,52 @@ mod tests {
         assert_eq!(parse_percent("12.34%"), 12.34);
         assert_eq!(parse_percent("0.00%"), 0.0);
         assert_eq!(parse_percent("--"), 0.0);
+    }
+
+    #[test]
+    fn parses_df_and_rejects_anything_else() {
+        let raw = "       Used    1B-blocks\n49514967040 105357119488\n";
+        assert_eq!(parse_df(raw), Some((49_514_967_040, 105_357_119_488)));
+        assert_eq!(parse_df("       Used    1B-blocks\n"), None);
+        assert_eq!(parse_df(""), None);
+    }
+
+    #[cfg(target_os = "macos")]
+    fn temp_dir() -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("cui-engine-res-{}", rand::random::<u64>()));
+        std::fs::create_dir(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    #[cfg(target_os = "macos")]
+    fn counts_allocated_blocks_of_a_sparse_disk() {
+        let dir = temp_dir();
+        let disk = std::fs::File::create(dir.join("datadisk")).unwrap();
+        disk.set_len(1 << 30).unwrap();
+        std::os::unix::fs::FileExt::write_all_at(&disk, &[1; 65536], 0).unwrap();
+        disk.sync_all().unwrap();
+
+        let allocated = allocated_bytes(&dir);
+
+        assert!((65536..1 << 30).contains(&allocated), "{allocated}");
+        assert_eq!(allocated_bytes(&dir.join("missing")), 0);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    #[cfg(target_os = "macos")]
+    fn reads_the_footprint_only_of_a_process_the_pid_file_names() {
+        let dir = temp_dir();
+        let pid_file = dir.join("krunkit.pid");
+        assert_eq!(memory_footprint(&pid_file), None);
+
+        std::fs::write(&pid_file, format!("{}\n", std::process::id())).unwrap();
+        assert!(memory_footprint(&pid_file).unwrap() > 0);
+
+        std::fs::write(&pid_file, i32::MAX.to_string()).unwrap();
+        assert_eq!(memory_footprint(&pid_file), None);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

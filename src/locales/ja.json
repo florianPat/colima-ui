@@ -77,7 +77,8 @@
     "allocated_memory": "割り当てメモリ",
     "allocated_disk": "割り当てディスク",
     "loading": "Loading...",
-    "clean_up": "クリーンアップ…"
+    "clean_up": "クリーンアップ…",
+    "vm_on_mac": "この Mac 上の VM"
   },
   "settings": {
     "title": "設定",

@@ -48,6 +48,9 @@ export interface EngineResources {
   diskUsedBytes: number;
   diskReclaimableBytes: number;
   diskAvailable?: boolean;
+  diskTotalBytes?: number | null;
+  vmMemoryBytes?: number | null;
+  vmDiskBytes?: number | null;
   containersRunning: number;
 }
 

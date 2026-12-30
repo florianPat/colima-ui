@@ -286,9 +286,12 @@
             <span class="metric-value">{formatSize(resources.live ? resources.memoryUsed : resources.memoryTotal)}</span>
             <span class="metric-sub">
               {resources.live
-                ? `${t('dashboard.of', { default: 'of' })} ${formatSize(resources.memoryTotal)} (${percentOf(resources.memoryUsed, resources.memoryTotal)}%)`
+                ? `${t('dashboard.containers', { default: 'Containers' })} · ${t('dashboard.of', { default: 'of' })} ${formatSize(resources.memoryTotal)} (${percentOf(resources.memoryUsed, resources.memoryTotal)}%)`
                 : t('dashboard.allocated_memory', { default: 'Allocated memory' })}
             </span>
+            {#if engine?.vmMemoryBytes}
+              <span class="metric-sub">{t('dashboard.vm_on_mac', { default: 'VM on this Mac' })}: {formatSize(engine.vmMemoryBytes)}</span>
+            {/if}
           </div>
         </div>
 
@@ -299,10 +302,15 @@
           <div class="metric-body">
             <span class="metric-value">{formatSize(resources.diskUsed)}</span>
             <span class="metric-sub">
-              {resources.live && resources.diskLive
+              {engine?.diskTotalBytes
+                ? `${t('dashboard.of', { default: 'of' })} ${formatSize(engine.diskTotalBytes)} (${percentOf(resources.diskUsed, engine.diskTotalBytes)}%)`
+                : resources.live && resources.diskLive
                 ? `${formatSize(resources.diskReclaimable)} ${t('dashboard.reclaimable', { default: 'reclaimable' })}`
                 : t('dashboard.allocated_disk', { default: 'Allocated disk' })}
             </span>
+            {#if engine?.vmDiskBytes}
+              <span class="metric-sub">{t('dashboard.vm_on_mac', { default: 'VM on this Mac' })}: {formatSize(engine.vmDiskBytes)}</span>
+            {/if}
             {#if resources.live && resources.diskLive}
               <button class="btn btn-ghost" style="align-self: flex-start; margin-top: 8px; font-size: var(--text-xs);" onclick={() => { cleaningUp = true; }}>
                 {t('dashboard.clean_up', { default: 'Clean up…' })}

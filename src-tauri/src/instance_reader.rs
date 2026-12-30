@@ -160,7 +160,7 @@ pub fn resolve_colima_home_with_xdg(
 
 /// Map a profile name to its lima instance directory name.
 /// "default" -> "colima", anything else -> "colima-{name}"
-fn lima_instance_name(profile: &str) -> String {
+pub(crate) fn lima_instance_name(profile: &str) -> String {
     if profile == "default" {
         "colima".to_string()
     } else {

@@ -77,7 +77,8 @@
     "allocated_memory": "RAM được cấp",
     "allocated_disk": "Dung lượng được cấp",
     "loading": "Loading...",
-    "clean_up": "Dọn dẹp…"
+    "clean_up": "Dọn dẹp…",
+    "vm_on_mac": "VM trên máy Mac này"
   },
   "settings": {
     "title": "Cài đặt",

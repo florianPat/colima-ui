@@ -112,4 +112,32 @@ describe("Dashboard.svelte", () => {
     await fireEvent.click(runningCard);
     expect(onNavigate).toHaveBeenCalledWith("instances");
   });
+
+  it("tells what containers use apart from what the VM takes on the Mac", async () => {
+    const GIB = 1024 ** 3;
+    const answer = mockGapOp.getMockImplementation()!;
+    const engine = {
+      available: true,
+      engineName: "colima-krun",
+      cpuCores: 11,
+      cpuPercent: 1,
+      memoryTotalBytes: 8 * GIB,
+      memoryUsedBytes: 16 * 1024 ** 2,
+      diskUsedBytes: 46 * GIB,
+      diskReclaimableBytes: 0,
+      diskAvailable: true,
+      diskTotalBytes: 92 * GIB,
+      vmMemoryBytes: 4 * GIB,
+      vmDiskBytes: 59 * GIB,
+    };
+    mockGapOp.mockImplementation(async (kind: string, op: string) =>
+      op === "engineResources" ? engine : answer(kind, op));
+    render(Dashboard, { props: { systemInfo: null, loading: false, onNavigate: vi.fn() } });
+
+    expect(await screen.findByText("Containers · of 8.0 GiB (0%)")).toBeInTheDocument();
+    expect(screen.getByText("VM on this Mac: 4.0 GiB")).toBeInTheDocument();
+    expect(screen.getByText("of 92.0 GiB (50%)")).toBeInTheDocument();
+    expect(screen.getByText("VM on this Mac: 59.0 GiB")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Clean up…" })).toBeInTheDocument();
+  });
 });

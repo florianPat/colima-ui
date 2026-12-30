@@ -77,7 +77,8 @@
     "allocated_memory": "已分配内存",
     "allocated_disk": "已分配磁盘",
     "loading": "Loading...",
-    "clean_up": "清理…"
+    "clean_up": "清理…",
+    "vm_on_mac": "此 Mac 上的 VM"
   },
   "settings": {
     "title": "设置",
