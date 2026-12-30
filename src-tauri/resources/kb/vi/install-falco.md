@@ -4,7 +4,7 @@ Falco là engine bảo mật thời gian chạy của CNCF. Nó theo dõi system
 eBPF và báo động khi có thứ khớp với rule của nó — một shell mở trong container,
 một tệp nhạy cảm bị đọc, một kết nối ra ngoài bất thường.
 
-ColimaUI không tự phát hiện gì cả. Nó đọc lại những gì Falco báo và hiển thị
+Packlama không tự phát hiện gì cả. Nó đọc lại những gì Falco báo và hiển thị
 cạnh tên compose service bạn quen dùng. Phạm vi phát hiện đúng bằng rule Falco
 của bạn, không hơn.
 
@@ -13,7 +13,7 @@ của bạn, không hơn.
 **1. `brew install falco` cài nhầm phần mềm.**
 Có một công cụ khác cũng tên `falco` — trình phân tích và lint VCL cho Fastly.
 Đó chính là thứ formula `falco` của Homebrew đưa cho bạn. Nó không liên quan gì
-tới bảo mật thời gian chạy. ColimaUI nhận ra trường hợp này và nói thẳng, thay
+tới bảo mật thời gian chạy. Packlama nhận ra trường hợp này và nói thẳng, thay
 vì giả vờ rằng Falco đã có.
 
 **2. Falco không chạy trên macOS.**
@@ -64,13 +64,13 @@ engine chạy với tập rule rỗng dù tệp `/etc/falco/falco_rules.yaml` v�
 sudo falco -r /etc/falco/falco_rules.yaml
 ```
 
-ColimaUI hiển thị trạng thái này như một cảnh báo riêng chứ không phải "sẵn
+Packlama hiển thị trạng thái này như một cảnh báo riêng chứ không phải "sẵn
 sàng" — nên nếu tab Runtime báo Falco đang chạy mà không có rule, đó chính là ý
 này.
 
-## Cho ColimaUI đọc được sự kiện
+## Cho Packlama đọc được sự kiện
 
-Falco xuất xưởng với ghi tệp **tắt sẵn**, nên mặc định ColimaUI không có gì để
+Falco xuất xưởng với ghi tệp **tắt sẵn**, nên mặc định Packlama không có gì để
 đọc. Bật ghi JSON ra tệp:
 
 ```sh
@@ -86,7 +86,7 @@ sudo mkdir -p /var/log/falco
 sudo systemctl restart falco-modern-bpf.service
 ```
 
-Rồi mở **Security → Runtime** trong ColimaUI và bấm *Bắt đầu đọc*.
+Rồi mở **Security → Runtime** trong Packlama và bấm *Bắt đầu đọc*.
 
 ## Kiểm tra từ đầu đến cuối
 

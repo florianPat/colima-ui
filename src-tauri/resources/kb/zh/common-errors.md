@@ -1,6 +1,6 @@
 # 常见错误
 
-ColimaUI 最常显示的那些消息的速查表。
+Packlama 最常显示的那些消息的速查表。
 
 ## Permission denied
 
@@ -96,7 +96,7 @@ executable file not found in $PATH*。
 brew install docker-credential-helper
 ```
 
-它会把 `docker-credential-osxkeychain` 安装到 `/opt/homebrew/bin`；ColimaUI
+它会把 `docker-credential-osxkeychain` 安装到 `/opt/homebrew/bin`；Packlama
 传给子进程的 PATH 已包含该目录，因此应用无需额外配置即可识别。凭据仍保存在
 macOS 钥匙串中。
 

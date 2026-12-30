@@ -7,7 +7,7 @@ ra.
 
 ## Nguyên nhân
 
-ColimaUI không đóng gói sẵn trình quét lỗ hổng. Nó điều khiển Trivy, và Trivy
+Packlama không đóng gói sẵn trình quét lỗ hổng. Nó điều khiển Trivy, và Trivy
 phải được cài trên máy bạn. Lý do không đóng gói là kích thước: riêng cơ sở dữ
 liệu lỗ hổng của Trivy đã khoảng 1.2 GB và đổi mỗi ngày — đóng gói theo nghĩa là
 đóng gói một bản đã cũ.
@@ -29,7 +29,7 @@ Kiểm tra:
 trivy --version
 ```
 
-Sau đó quay lại ColimaUI và tải lại trang Security.
+Sau đó quay lại Packlama và tải lại trang Security.
 
 ## Lần quét đầu tiên sẽ tải cơ sở dữ liệu
 

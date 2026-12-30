@@ -1,6 +1,6 @@
 # よくあるエラー
 
-ColimaUI が最も頻繁に表示するメッセージの早見表です。
+Packlama が最も頻繁に表示するメッセージの早見表です。
 
 ## Permission denied
 
@@ -103,7 +103,7 @@ CLI は認証情報が必要かどうかを判断する前にヘルパーを呼�
 brew install docker-credential-helper
 ```
 
-`docker-credential-osxkeychain` が `/opt/homebrew/bin` に入ります。ColimaUI
+`docker-credential-osxkeychain` が `/opt/homebrew/bin` に入ります。Packlama
 は子プロセスに渡す PATH にこのディレクトリを既に含めているため、追加設定なしで
 認識されます。認証情報は macOS キーチェーンに保持されたままです。
 

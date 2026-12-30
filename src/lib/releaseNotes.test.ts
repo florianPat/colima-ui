@@ -44,7 +44,7 @@ describe("release notes from CI to the popup", () => {
     expect(keyId(file(1))).toBe("0101010101010101");
     expect(() => manifest(file(2))).toThrow(/does not belong/);
     expect(manifest(file(1)).platforms["darwin-aarch64"].url).toBe(
-      "https://github.com/o/r/releases/download/v0.10.0/ColimaUI_0.10.0_aarch64.app.tar.gz",
+      "https://github.com/o/r/releases/download/v0.10.0/Packlama_0.10.0_aarch64.app.tar.gz",
     );
   });
 });

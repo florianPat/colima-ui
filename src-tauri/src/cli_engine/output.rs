@@ -73,24 +73,24 @@ impl I18n {
             ("vi", "usage") => "Sử dụng: cui <lệnh | câu hỏi...>",
             ("vi", "example") => "Ví dụ: cui Hãy liệt kê danh sách các container đang chạy",
             ("vi", "err_token") => "Lỗi: Không thể đọc API token từ ~/.colima-ui/api_token.",
-            ("vi", "err_running") => "Vui lòng đảm bảo Colima UI đang chạy ở chế độ nền.",
+            ("vi", "err_running") => "Vui lòng đảm bảo Packlama đang chạy ở chế độ nền.",
             ("vi", "thinking") => "Đang suy nghĩ... ",
             ("vi", "err_parse") => "Thành công, nhưng không thể phân tích kết quả:",
             ("vi", "err_api") => "Lỗi API",
             ("vi", "err_conn") => "Lỗi kết nối",
             ("vi", "err_port") => {
-                "Không tìm thấy backend của Colima UI trên cổng 11420-11429. App có đang chạy không?"
+                "Không tìm thấy backend của Packlama trên cổng 11420-11429. App có đang chạy không?"
             }
 
             ("zh", "usage") => "用法: cui <子命令 | 提示词...>",
             ("zh", "example") => "示例: cui 请列出正在运行的容器",
             ("zh", "err_token") => "错误: 无法读取 ~/.colima-ui/api_token。",
-            ("zh", "err_running") => "请确保 Colima UI 正在后台运行。",
+            ("zh", "err_running") => "请确保 Packlama 正在后台运行。",
             ("zh", "thinking") => "思考中... ",
             ("zh", "err_parse") => "成功，但无法解析结果:",
             ("zh", "err_api") => "API 错误",
             ("zh", "err_conn") => "连接错误",
-            ("zh", "err_port") => "在端口 11420-11429 上找不到 Colima UI 后端。应用正在运行吗?",
+            ("zh", "err_port") => "在端口 11420-11429 上找不到 Packlama 后端。应用正在运行吗?",
 
             ("ja", "usage") => "使い方: cui <サブコマンド | プロンプト...>",
             ("ja", "example") => "例: cui 実行中のコンテナ一覧を表示して",
@@ -98,26 +98,26 @@ impl I18n {
                 "エラー: ~/.colima-ui/api_token から API トークンを読み取れませんでした。"
             }
             ("ja", "err_running") => {
-                "Colima UI がバックグラウンドで実行されていることを確認してください。"
+                "Packlama がバックグラウンドで実行されていることを確認してください。"
             }
             ("ja", "thinking") => "思考中... ",
             ("ja", "err_parse") => "成功しましたが、結果を解析できませんでした:",
             ("ja", "err_api") => "API エラー",
             ("ja", "err_conn") => "接続エラー",
             ("ja", "err_port") => {
-                "ポート 11420-11429 で応答する Colima UI バックエンドが見つかりません。アプリは起動していますか?"
+                "ポート 11420-11429 で応答する Packlama バックエンドが見つかりません。アプリは起動していますか?"
             }
 
             (_, "usage") => "Usage: cui <command | prompt...>",
             (_, "example") => "Example: cui Please list running containers  (or `cui --help`)",
             (_, "err_token") => "Error: Could not read API token from ~/.colima-ui/api_token.",
-            (_, "err_running") => "Please ensure Colima UI is running in the background.",
+            (_, "err_running") => "Please ensure Packlama is running in the background.",
             (_, "thinking") => "Thinking... ",
             (_, "err_parse") => "Success, but could not parse result:",
             (_, "err_api") => "API Error",
             (_, "err_conn") => "Connection Error",
             (_, "err_port") => {
-                "No Colima UI backend answered on ports 11420-11429. Is the app running?"
+                "No Packlama backend answered on ports 11420-11429. Is the app running?"
             }
 
             (_, _) => key,

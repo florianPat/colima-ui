@@ -24,7 +24,7 @@ export const systemRegistry: Record<string, EventHandler> = {
   },
   "environment-resolutions": {
     category: "SAFE",
-    description: "Inspect ColimaUI environment resolution (COLIMA_HOME, DOCKER_HOST, LIMA_HOME, shell vs GUI PATH)",
+    description: "Inspect Packlama environment resolution (COLIMA_HOME, DOCKER_HOST, LIMA_HOME, shell vs GUI PATH)",
     handler: async () => JSON.stringify(await environmentApi.getResolutions(), null, 2)
   },
   "system-prune": {

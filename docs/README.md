@@ -1,6 +1,6 @@
 # Technical Documentation
 
-Detailed technical documentation for the ColimaUI project.
+Detailed technical documentation for the Packlama project.
 
 ## Contents
 

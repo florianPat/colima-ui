@@ -112,7 +112,7 @@ fn section_app() -> Section {
         "app",
         "Application",
         format!(
-            "ColimaUI {}\nOS: {}\nArch: {}\nWSL: {}",
+            "Packlama {}\nOS: {}\nArch: {}\nWSL: {}",
             app_version(),
             platform.os,
             platform.arch,
@@ -377,7 +377,7 @@ pub fn render_markdown(bundle: &DiagnosticBundle, include: &[String]) -> String 
 
 fn render_markdown_raw(bundle: &DiagnosticBundle, include: &[String]) -> String {
     let mut out = String::new();
-    out.push_str(&format!("## ColimaUI diagnostics ({})\n\n", bundle.app_version));
+    out.push_str(&format!("## Packlama diagnostics ({})\n\n", bundle.app_version));
     if !bundle.signature.is_empty() {
         out.push_str(&format!("**Signature:** `{}`\n\n", bundle.signature));
     }

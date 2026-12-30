@@ -1,6 +1,6 @@
 {
   "getting_started": {
-    "title": "Welcome to Colima UI",
+    "title": "Welcome to Packlama",
     "language_select": "Select Language",
     "next": "Next",
     "subtitle": "Your cross-platform graphical interface for managing Colima instances, Docker containers, Kubernetes clusters, and Linux VMs.",
@@ -81,7 +81,7 @@
   "settings": {
     "title": "Settings",
     "language": "Language",
-    "subtitle": "Configure ColimaUI, AI behavior, and resources",
+    "subtitle": "Configure Packlama, AI behavior, and resources",
     "appearance": "Appearance",
     "language_desc": "Change the application language",
     "migration_domains_title": "Migration & Local Domains",
@@ -115,7 +115,7 @@
     "ai_panel_title": "AI Assistant",
     "privacy_title": "Privacy & Telemetry",
     "updates_title": "Updates",
-    "about_title": "About ColimaUI",
+    "about_title": "About Packlama",
     "extensions": {
       "title": "Declarative Extensions",
       "desc": "Schema-validated YAML/JSON packs executed strictly through GraphProtocol with zero arbitrary script or WASM execution.",
@@ -156,7 +156,7 @@
       "installing": "Installing…",
       "relink_btn": "Relink cui CLI",
       "install_btn": "Install cui CLI",
-      "translocated_warn": "macOS App Translocation detected. Drag ColimaUI.app to /Applications and relaunch before linking `cui`.",
+      "translocated_warn": "macOS App Translocation detected. Drag Packlama.app to /Applications and relaunch before linking `cui`.",
       "active_path": "Active binary",
       "copy_cmd": "Copy",
       "installed_toast": "Installed `cui` CLI symlink at {path}",
@@ -322,7 +322,7 @@
     "empty_text": "Click \"Run\" to start a container from an image.",
     "open_terminal": "Open terminal",
     "open_interactive_terminal": "Open Interactive Terminal (PTY)",
-    "terminal_desktop_only": "Interactive PTY terminal requires the ColimaUI Desktop app.",
+    "terminal_desktop_only": "Interactive PTY terminal requires the Packlama Desktop app.",
     "why_stopped": {
       "analyzing": "Analyzing why container stopped...",
       "label": "Why Stopped",
@@ -670,7 +670,7 @@
       "dashboard_health_title": "Runtime health check",
       "dashboard_health_prompt": "Inspect cluster and runtime health",
       "environment_resolutions_title": "Inspect path resolutions",
-      "environment_resolutions_prompt": "Inspect ColimaUI environment resolution (COLIMA_HOME, DOCKER_HOST, LIMA_HOME, and PATH)",
+      "environment_resolutions_prompt": "Inspect Packlama environment resolution (COLIMA_HOME, DOCKER_HOST, LIMA_HOME, and PATH)",
       "environment_duality_title": "Compare shell vs app env",
       "environment_duality_prompt": "Explain differences between shell environment variables and this GUI app's runtime environment"
     },
@@ -762,9 +762,9 @@
       "system_overview": "System overview",
       "system_overview_prompt": "Summarize system status, active instances, and containers",
       "inspect_env_resolutions": "Inspect resolutions",
-      "inspect_env_resolutions_prompt": "Inspect ColimaUI environment resolution for COLIMA_HOME, DOCKER_HOST, and LIMA_HOME",
+      "inspect_env_resolutions_prompt": "Inspect Packlama environment resolution for COLIMA_HOME, DOCKER_HOST, and LIMA_HOME",
       "compare_shell_env": "Compare shell env",
-      "compare_shell_env_prompt": "Compare shell environment variables against ColimaUI runtime environment"
+      "compare_shell_env_prompt": "Compare shell environment variables against Packlama runtime environment"
     },
     "mode_toggle_label": "AI execution mode",
     "mode_ask": "Ask",
@@ -826,7 +826,7 @@
     "instructions": "Open a new SSH session to a running instance.",
     "docker_containers": "Docker Containers",
     "desktop_only_title": "Desktop App Required",
-    "desktop_only_desc": "Interactive PTY terminal sessions run over native Tauri IPC and require the ColimaUI Desktop app."
+    "desktop_only_desc": "Interactive PTY terminal sessions run over native Tauri IPC and require the Packlama Desktop app."
   },
   "compose": {
     "diagnose": {
@@ -890,7 +890,7 @@
     "gate": {
       "badge": "PRO",
       "badge_teams": "TEAMS",
-      "default_desc": "This is a ColimaUI Pro feature.",
+      "default_desc": "This is a Packlama Pro feature.",
       "free_note": "Everything you use today stays free, including commercial use. Pro is optional.",
       "dismiss": "Not now",
       "learn_more": "Learn more",
@@ -900,7 +900,7 @@
   },
   "telemetry": {
     "consent": {
-      "title": "Help improve ColimaUI?",
+      "title": "Help improve Packlama?",
       "body": "Share anonymous usage events so we know which features to improve. Never your container names, paths, environment variables, chat contents, or keys.",
       "default_off": "It's off unless you turn it on, and you can change this anytime in Settings.",
       "decline": "No thanks",
@@ -957,9 +957,9 @@
     "network_hint": "Could not reach GitHub. Check your internet connection or proxy settings (HTTPS_PROXY / SSL_CERT_FILE), or download releases manually on GitHub.",
     "open_releases": "Open GitHub Releases",
     "up_to_date_version": "You are on the latest version (v{version}).",
-    "app_title": "ColimaUI {from} → {to}",
-    "app_effect": "ColimaUI restarts. Your containers keep running.",
-    "app_needs_admin": "macOS asks for an administrator's password, because ColimaUI is in a folder that your account cannot change. To update without it, quit ColimaUI, copy it to a folder named Applications in your home folder and open it from there.",
+    "app_title": "Packlama {from} → {to}",
+    "app_effect": "Packlama restarts. Your containers keep running.",
+    "app_needs_admin": "macOS asks for an administrator's password, because Packlama is in a folder that your account cannot change. To update without it, quit Packlama, copy it to a folder named Applications in your home folder and open it from there.",
     "no_notes": "This release has no notes.",
     "skip": "Skip this version",
     "later": "Later",
@@ -983,7 +983,7 @@
     "containers_unknown": "The running containers could not be read. Only those with the restart policy always or unless-stopped come back by themselves.",
     "containers_stay": "Stay stopped, start them yourself ({count})",
     "containers_return": "Come back by themselves ({count})",
-    "running_hint": "You can close this window or quit ColimaUI. The update continues.",
+    "running_hint": "You can close this window or quit Packlama. The update continues.",
     "done_hint": "The VM runs with version {version}. Start the containers that have no restart policy yourself.",
     "step_checks": "Check requirements",
     "step_copy": "Copy files",
@@ -998,8 +998,8 @@
     "fail_6": "The files are installed, but the final check found a problem.",
     "fail_other": "The installation stopped unexpectedly (exit code {code}).",
     "auto": "Check for updates automatically",
-    "auto_hint": "At start and once a day. GitHub sees your IP address when ColimaUI checks.",
-    "no_key": "This build has no update key, so ColimaUI cannot update itself. New versions are on GitHub."
+    "auto_hint": "At start and once a day. GitHub sees your IP address when Packlama checks.",
+    "no_key": "This build has no update key, so Packlama cannot update itself. New versions are on GitHub."
   },
   "topology": {
     "title": "Topology",
@@ -1247,13 +1247,13 @@
     "transfer_done": "Transfer finished",
     "transfer_failed": "Transfer failed",
     "settings_title": "Notifications",
-    "settings_description": "Transfers keep running in the background. ColimaUI can tell your operating system when one finishes, so you find out without switching back.",
+    "settings_description": "Transfers keep running in the background. Packlama can tell your operating system when one finishes, so you find out without switching back.",
     "os_enabled": "Notify me when a transfer finishes",
-    "os_hint": "Only while the ColimaUI window is in the background, and only that a transfer ended — never its file paths or error output.",
+    "os_hint": "Only while the Packlama window is in the background, and only that a transfer ended — never its file paths or error output.",
     "os_desktop_only": "System notifications need the desktop app. In the browser, the bell in the sidebar shows the same thing.",
     "announcement_link": "Learn more",
     "announcements_enabled": "Show release notes and security advisories",
-    "announcements_hint": "ColimaUI checks a file on GitHub every few hours. Nothing about you is sent — but the request itself shows GitHub your IP address and the time. Switching this off stops the request entirely."
+    "announcements_hint": "Packlama checks a file on GitHub every few hours. Nothing about you is sent — but the request itself shows GitHub your IP address and the time. Switching this off stops the request entirely."
   },
   "volumes": {
     "prune_title": "Remove unused anonymous volumes?",
@@ -1295,7 +1295,7 @@
     "level_l3": "strict",
     "reload": "Reload images",
     "scanner_missing": "Trivy is not installed",
-    "scanner_missing_text": "ColimaUI drives Trivy rather than bundling it — its vulnerability database alone is about 1.2 GB and changes daily.",
+    "scanner_missing_text": "Packlama drives Trivy rather than bundling it — its vulnerability database alone is about 1.2 GB and changes daily.",
     "no_images": "No local images to scan",
     "no_images_text": "Pull or build an image, then come back.",
     "images_load_failed": "Could not load local images",
@@ -1413,7 +1413,7 @@
     "detonation_heading": "Run an image and watch it",
     "detonation_lead": "Scanning says what is inside an image. This says what it does when it runs — in a separate instance that is destroyed afterwards.",
     "falco_heading": "What is happening right now",
-    "falco_lead": "Runtime events detected by Falco, matched to the compose services you know them by. Falco does the detecting; ColimaUI reads what it reports.",
+    "falco_lead": "Runtime events detected by Falco, matched to the compose services you know them by. Falco does the detecting; Packlama reads what it reports.",
     "status_scanning": "scanning…",
     "status_failed": "scan failed",
     "status_unscanned": "not scanned",
@@ -1512,7 +1512,7 @@
     "desc": "See what Falco detects on your containers, named by compose service rather than container id, with high-priority events raised as alerts.",
     "example": "Example",
     "missing_title": "Falco is not installed",
-    "missing_body": "ColimaUI shows runtime events; Falco produces them. It runs inside the Linux VM, not on macOS. The knowledge base has an install guide for Colima.",
+    "missing_body": "Packlama shows runtime events; Falco produces them. It runs inside the Linux VM, not on macOS. The knowledge base has an install guide for Colima.",
     "not_falco_title": "That is a different 'falco'",
     "not_falco_body": "A program named falco was found, but it is not the CNCF runtime security tool — most likely the Fastly VCL linter of the same name. Installing via Homebrew gets the wrong one.",
     "installed_title": "Falco is installed but not running",
@@ -1520,7 +1520,7 @@
     "norules_title": "Falco is running with no rules loaded",
     "norules_body": "It is running and looks healthy, but it has no rules, so it is detecting nothing. An empty list below does not mean nothing happened.",
     "output_title": "Falco is running, but not writing events to a file",
-    "output_body": "Falco is watching your system — ColimaUI just cannot read its output. Enable JSON file output in falco.yaml to see events here.",
+    "output_body": "Falco is watching your system — Packlama just cannot read its output. Enable JSON file output in falco.yaml to see events here.",
     "ready_title": "Reading events from Falco",
     "ready_body": "Coverage is whatever your Falco rules cover — {count} loaded.",
     "start": "Start reading",
@@ -1543,7 +1543,7 @@
   },
   "docker": {
     "unsupported_runtime": "{runtime} runtime is not supported ({profiles})",
-    "unsupported_runtime_hint": "ColimaUI requires the Docker runtime. Stop the profile and run: colima start --runtime docker"
+    "unsupported_runtime_hint": "Packlama requires the Docker runtime. Stop the profile and run: colima start --runtime docker"
   },
   "fake": {
     "greeting": "Hello {name}!",
@@ -1815,7 +1815,7 @@
     "router_label": "System-1 Router v2",
     "router_desc": "Select local calibrated or remote /v1/systemone & Gemini Decisions v2 router",
     "router_save_btn": "Save",
-    "router_saved_toast": "System-1 Router v2 saved ({provider}) — restart ColimaUI to apply",
+    "router_saved_toast": "System-1 Router v2 saved ({provider}) — restart Packlama to apply",
     "refresh": "Refresh",
     "loading_status": "Loading GraphProtocol gateway status…",
     "status_unavailable": "GAP gateway status unavailable.",
@@ -1853,7 +1853,7 @@
     "model_c_label": "Model C — Local Unix Socket",
     "model_b_label": "Model B — Serverless Stdio",
     "copy_toml": "Copy",
-    "restart_required_toast": "{setting} saved — restart ColimaUI to apply",
+    "restart_required_toast": "{setting} saved — restart Packlama to apply",
     "endpoints_label": "Quick Copy Endpoints",
     "copy_endpoint": "Copy {path}",
     "copied_toast": "Copied {label} to clipboard",
@@ -1956,7 +1956,7 @@
     },
     "clients": {
       "title": "Agent & Protocol Client Configurations",
-      "subtitle": "Connect MCP, GraphQL, AG-UI v1.0, A2A v1.0, or CLI workflows to ColimaUI's local GAP gateway.",
+      "subtitle": "Connect MCP, GraphQL, AG-UI v1.0, A2A v1.0, or CLI workflows to Packlama's local GAP gateway.",
       "copy_btn": "Copy",
       "stdio_mcp_title": "Stdio MCP (`cui mcp`)",
       "stdio_mcp_desc": "5 static meta-tools (<= 1,200 tokens) for Claude Desktop, Cursor, and MCP hosts.",
@@ -2270,10 +2270,10 @@
     "phase_data": "Data",
     "phase_done": "Done",
     "check_title": "Set up Docker on this Mac",
-    "check_intro": "ColimaUI installs its VM package into your home folder. It needs no administrator password and leaves other Docker installations unchanged.",
+    "check_intro": "Packlama installs its VM package into your home folder. It needs no administrator password and leaves other Docker installations unchanged.",
     "found": "Found: {engines}. You can copy existing data in the next step.",
     "free": "{free} GB free, at least 15 GB are needed.",
-    "no_docker": "The docker command is missing. ColimaUI can install it with Homebrew.",
+    "no_docker": "The docker command is missing. Packlama can install it with Homebrew.",
     "install_docker": "Install docker",
     "vm_size": "VM: {cpus} CPUs, {memory} GB memory, up to {disk} GB disk",
     "cpus": "CPUs",
@@ -2282,10 +2282,10 @@
     "autostart": "Start the VM at login",
     "installed_title": "The VM is running",
     "install_title": "Installing the VM package",
-    "restart_hint": "ColimaUI restarts once to connect to the new VM.",
-    "running_hint": "This takes a few minutes. It continues even if you quit ColimaUI.",
+    "restart_hint": "Packlama restarts once to connect to the new VM.",
+    "running_hint": "This takes a few minutes. It continues even if you quit Packlama.",
     "data_title": "Copy existing Docker data",
-    "copying_hint": "The copy continues even if you quit ColimaUI.",
+    "copying_hint": "The copy continues even if you quit Packlama.",
     "copy_interrupted": "The copy was interrupted. Check again and copy the rest.",
     "copy_partly": "Not everything was copied. The log names what is missing. You can check again and copy the rest.",
     "copy_done": "The data was copied.",
@@ -2303,7 +2303,7 @@
     "activate_hint": "Should the docker command in the terminal use the new VM? You can switch back at any time with docker context use.",
     "done_hint": "The docker command in the terminal uses the new VM.",
     "start": "Set up",
-    "restart": "Restart ColimaUI",
+    "restart": "Restart Packlama",
     "skip": "Skip",
     "check_again": "Check again",
     "show_plan": "Show what would be copied",
@@ -2361,7 +2361,7 @@
     "keep": "Keep the VM",
     "copy_back": "Copy data to another Docker",
     "tools": "Also remove the Homebrew packages listed above. Turn this off if you use docker with another engine that does not bring its own.",
-    "app_hint": "ColimaUI itself stays. To remove it, quit it afterwards and move it to the Trash.",
+    "app_hint": "Packlama itself stays. To remove it, quit it afterwards and move it to the Trash.",
     "no_target": "No other Docker was found. Install Docker Desktop or another engine and start it first.",
     "copy_hint": "Copies volumes and images. The other Docker must be running. Stop the containers of this VM first, their volumes are skipped otherwise.",
     "copy_to": "Copy to",

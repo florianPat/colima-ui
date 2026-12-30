@@ -2,12 +2,12 @@
 
 ## Triệu chứng
 
-ColimaUI báo `colima: command not found`, hoặc trang Setup hiển thị Colima ở
+Packlama báo `colima: command not found`, hoặc trang Setup hiển thị Colima ở
 trạng thái **Missing**. Trang Instances không tải được gì.
 
 ## Nguyên nhân
 
-Colima là một công cụ dòng lệnh riêng. ColimaUI chỉ là giao diện cho nó — ứng
+Colima là một công cụ dòng lệnh riêng. Packlama chỉ là giao diện cho nó — ứng
 dụng không đóng gói sẵn VM runtime, nên Colima phải nằm trong `PATH` thì mọi
 thứ mới chạy. Ngoài ra, khi mở app từ Finder hoặc Dock, app nhận một `PATH`
 ngắn hơn PATH của shell, nên một bản Colima cài ở thư mục không chuẩn có thể vô
@@ -38,7 +38,7 @@ colima version
 colima status
 ```
 
-Nếu `colima version` chạy được trong terminal mà ColimaUI vẫn báo Missing,
+Nếu `colima version` chạy được trong terminal mà Packlama vẫn báo Missing,
 nghĩa là Colima nằm ngoài các thư mục app tìm kiếm. Tạo symlink vào
 `/usr/local/bin` rồi khởi động lại app:
 

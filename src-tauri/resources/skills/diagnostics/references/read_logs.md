@@ -16,7 +16,7 @@ Check the low-level hypervisor (VZ/QEMU) logs under `_lima/colima` (for `default
 - `[RUN: tail -n 50 /Users/<user>/.config/colima/_lima/colima/ha.stdout.log]`
 
 ## 3. macOS App Logs
-**Problem**: The ColimaUI interface is bugging out or failing to emit events.
+**Problem**: The Packlama interface is bugging out or failing to emit events.
 **Procedure**:
 Tauri app logs and redacted crash reports on macOS can be exported via Settings, `~/.colima-ui/crashes`, or inspected in the Web Inspector Console:
 - Tell the user to right-click the UI, select "Inspect Element", and look at the Console tab.

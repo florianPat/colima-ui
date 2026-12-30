@@ -156,7 +156,7 @@
       globalToast(
         "success",
         t("gap.restart_required_toast", {
-          default: "{setting} saved — restart ColimaUI to apply",
+          default: "{setting} saved — restart Packlama to apply",
           setting: t("gap.toggle_http_server", {
             default: "HTTP Loopback Server",
           }),
@@ -179,7 +179,7 @@
       globalToast(
         "success",
         t("gap.restart_required_toast", {
-          default: "{setting} saved — restart ColimaUI to apply",
+          default: "{setting} saved — restart Packlama to apply",
           setting: t("gap.toggle_response_cache", {
             default: "ResponseCache (15s)",
           }),
@@ -202,7 +202,7 @@
       globalToast(
         "success",
         t("gap.restart_required_toast", {
-          default: "{setting} saved — restart ColimaUI to apply",
+          default: "{setting} saved — restart Packlama to apply",
           setting: t("gap.toggle_peer_inbound", {
             default: "Subgraph Federation",
           }),
@@ -228,7 +228,7 @@
         "success",
         res.restartRequired
           ? t("gap.router_saved_toast", {
-              default: "System-1 Router v2 saved ({provider}) — restart ColimaUI to apply",
+              default: "System-1 Router v2 saved ({provider}) — restart Packlama to apply",
               provider: res.router.provider,
             })
           : t("s1.applied_live_toast", {

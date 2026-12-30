@@ -4,7 +4,7 @@ The following skills are available to you. Each skill documents App Event Bus op
 
 ## Available Skills
 
-1. **ColimaUI App Event Catalog (`skills/colima_ui/SKILL.md`)**
+1. **Packlama App Event Catalog (`skills/colima_ui/SKILL.md`)**
    - **READ THIS FIRST.** Complete symmetric catalog of **130 events** (`62 SAFE` + `68 NORMAL/DANGEROUS`, shared 1-for-1 across In-App AI Chat and Headless/A2A `cui`) across all domains (Instances & `colima.yaml` config get/apply, Containers, Images, Volumes, Networks, Compose Diagnose & Autofix, Topology, Activity/Alerts/Self-Heal, Container Security Trivy/SBOM/Falco/Detonation, K8s, Kind, Lima, Models & Settings, System, Navigation & Gateway) plus all **17** navigable UI pages and `ai-chat` drawer toggle.
    - Includes payload schemas, category (SAFE/NORMAL/DANGEROUS), Consultant Mode `[ASK_CHOICE]` / `[SUGGEST]` patterns, and usage examples for every event.
 

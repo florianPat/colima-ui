@@ -202,7 +202,7 @@ struct StoredUserExtension {
     manifest: ExtensionManifest,
 }
 
-/// Curated declarative packs bundled into ColimaUI.
+/// Curated declarative packs bundled into Packlama.
 pub fn builtin_extensions() -> Vec<ExtensionManifest> {
     vec![
         ExtensionManifest {
@@ -210,7 +210,7 @@ pub fn builtin_extensions() -> Vec<ExtensionManifest> {
             name: "Container Health Pack".to_owned(),
             version: "1.0.0".to_owned(),
             description: "Quick read-only container/image inventory plus confirmed unused-image prune.".to_owned(),
-            author: "ColimaUI".to_owned(),
+            author: "Packlama".to_owned(),
             category: "observability".to_owned(),
             actions: vec![
                 ExtensionAction {
@@ -253,7 +253,7 @@ pub fn builtin_extensions() -> Vec<ExtensionManifest> {
             name: "Kubernetes Ops Pack".to_owned(),
             version: "1.0.0".to_owned(),
             description: "Declarative cluster visibility across pods, namespaces, and OpenShift routes.".to_owned(),
-            author: "ColimaUI".to_owned(),
+            author: "Packlama".to_owned(),
             category: "kubernetes".to_owned(),
             actions: vec![
                 ExtensionAction {
@@ -296,7 +296,7 @@ pub fn builtin_extensions() -> Vec<ExtensionManifest> {
             name: "GraphProtocol Audit Pack".to_owned(),
             version: "1.0.0".to_owned(),
             description: "Inspect GAP v2.0.1 supergraph health, PQC receipts, transports, CUA, and four-eyes approvals.".to_owned(),
-            author: "ColimaUI".to_owned(),
+            author: "Packlama".to_owned(),
             category: "security".to_owned(),
             actions: vec![
                 ExtensionAction {
@@ -649,7 +649,7 @@ pub fn extension_install_in_dir(base_dir: &Path, raw: &str) -> Result<ExtensionS
 
     if builtin_extensions().iter().any(|b| b.id == manifest.id) {
         return Err(format!(
-            "Extension ID '{}' conflicts with a built-in ColimaUI pack.",
+            "Extension ID '{}' conflicts with a built-in Packlama pack.",
             manifest.id
         ));
     }

@@ -1,10 +1,10 @@
-# Danh sách Năng lực (Capabilities) của ColimaUI (`v0.3.3`)
+# Danh sách Năng lực (Capabilities) của Packlama (`v0.3.3`)
 
-Đây là cuốn "từ điển" liệt kê chính xác mọi hành động trên kiến trúc **Hai Bề Mặt (Dual-Surface)** của **ColimaUI `v0.3.3`**:
+Đây là cuốn "từ điển" liệt kê chính xác mọi hành động trên kiến trúc **Hai Bề Mặt (Dual-Surface)** của **Packlama `v0.3.3`**:
 - **Bên trong ứng dụng (Inside App)**: `AiChatPanel` + `agentCore.ts` + **130** sự kiện App Event Bus đối xứng (`62 SAFE` chỉ đọc + `68 NORMAL/DANGEROUS` thay đổi trạng thái) + Internal Skills (`system_prompt.md`, `router.md`, `src-tauri/resources/skills/*`) + Knowledge Bank RAG + FTS5 Memories + Live UI Bridge (`ui-navigate` & `agent-external-chat-turn`).
 - **Bên ngoài ứng dụng (Outside App)**: CLI-First `cui` (`v0.3.3`, bí danh `colimaui`) với **22 lệnh con** (`< 5ms --json` qua HTTP `:11420..11429` hoặc tự động fallback native Rust khi Desktop đóng), **22 công cụ MCP** (`cui mcp`), và giao thức **Native A2A** (`GET /.well-known/agent.json`, `POST /a2a` cô lập mặc định vào `colima-a2a-default-session`, chia sẻ đối xứng đủ **130** sự kiện App Event Bus).
 
-Khi phân tích yêu cầu của User, hãy tham chiếu danh sách **130 sự kiện App Event Bus** dưới đây để biết ColimaUI có khả năng thực hiện hay không. **TUYỆT ĐỐI KHÔNG** bịa ra các hành động nằm ngoài danh sách dưới đây.
+Khi phân tích yêu cầu của User, hãy tham chiếu danh sách **130 sự kiện App Event Bus** dưới đây để biết Packlama có khả năng thực hiện hay không. **TUYỆT ĐỐI KHÔNG** bịa ra các hành động nằm ngoài danh sách dưới đây.
 
 ## Colima / Máy ảo (Instances & Config — 10 sự kiện)
 - `list-instances` (`SAFE`): Lấy danh sách các máy ảo Colima hiện có.

@@ -4,7 +4,7 @@ Falco は CNCF のランタイムセキュリティエンジンです。eBPF で
 し、ルールに一致する挙動——コンテナ内でのシェル起動、機密ファイルの読み取り、
 想定外の外向き接続など——を検知するとアラートを出します。
 
-ColimaUI 自体は何も検知しません。Falco が報告した内容を読み取り、あなたが普段
+Packlama 自体は何も検知しません。Falco が報告した内容を読み取り、あなたが普段
 使っている compose サービス名の隣に表示するだけです。検知範囲は、あなたの Falco
 ルールが対象とする範囲がすべてです。
 
@@ -13,7 +13,7 @@ ColimaUI 自体は何も検知しません。Falco が報告した内容を読�
 **1. `brew install falco` では別のソフトが入ります。**
 `falco` という名前の無関係なツール——Fastly 向けの VCL パーサー兼リンター——が存在
 し、Homebrew の `falco` フォーミュラで入るのはそちらです。ランタイムセキュリティ
-とは何の関係もありません。ColimaUI はこの状態を検出し、Falco があるふりをせずに
+とは何の関係もありません。Packlama はこの状態を検出し、Falco があるふりをせずに
 そう表示します。
 
 **2. Falco は macOS では動きません。**
@@ -65,12 +65,12 @@ sudo falco -L -o json_output=true | python3 -c \
 sudo falco -r /etc/falco/falco_rules.yaml
 ```
 
-ColimaUI はこの状態を「準備完了」ではなく独立した警告として表示します。Runtime
+Packlama はこの状態を「準備完了」ではなく独立した警告として表示します。Runtime
 タブに「ルールなしで動作中」と出たら、この意味です。
 
-## ColimaUI がイベントを読めるようにする
+## Packlama がイベントを読めるようにする
 
-Falco はファイル出力が**無効な状態**で出荷されるため、既定では ColimaUI が読む
+Falco はファイル出力が**無効な状態**で出荷されるため、既定では Packlama が読む
 ものがありません。JSON でのファイル出力を有効にします。
 
 ```sh
@@ -86,7 +86,7 @@ sudo mkdir -p /var/log/falco
 sudo systemctl restart falco-modern-bpf.service
 ```
 
-その後 ColimaUI の **セキュリティ → Runtime** を開き、*読み取り開始* を押します。
+その後 Packlama の **セキュリティ → Runtime** を開き、*読み取り開始* を押します。
 
 ## 端から端まで動作確認する
 

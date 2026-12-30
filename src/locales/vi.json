@@ -1,6 +1,6 @@
 {
   "getting_started": {
-    "title": "Chào mừng đến với Colima UI",
+    "title": "Chào mừng đến với Packlama",
     "language_select": "Chọn Ngôn Ngữ",
     "next": "Tiếp tục",
     "subtitle": "Your cross-platform graphical interface for managing Colima instances, Docker containers, Kubernetes clusters, and Linux VMs.",
@@ -81,7 +81,7 @@
   "settings": {
     "title": "Cài đặt",
     "language": "Ngôn ngữ",
-    "subtitle": "Configure ColimaUI, AI behavior, and resources",
+    "subtitle": "Configure Packlama, AI behavior, and resources",
     "appearance": "Appearance",
     "language_desc": "Change the application language",
     "migration_domains_title": "Di chuyển Engine & Tên miền cục bộ",
@@ -115,7 +115,7 @@
     "ai_panel_title": "Trợ lý AI",
     "privacy_title": "Quyền riêng tư & Dữ liệu",
     "updates_title": "Cập nhật",
-    "about_title": "Giới thiệu ColimaUI",
+    "about_title": "Giới thiệu Packlama",
     "extensions": {
       "title": "Tiện ích Khai báo An toàn",
       "desc": "Các gói YAML/JSON kiểm tra schema chặt chẽ, thực thi qua GraphProtocol — không chạy script hay WASM tuỳ ý.",
@@ -156,7 +156,7 @@
       "installing": "Đang cài đặt…",
       "relink_btn": "Liên kết lại cui CLI",
       "install_btn": "Cài đặt cui CLI",
-      "translocated_warn": "Phát hiện macOS App Translocation. Hãy kéo ColimaUI.app vào /Applications rồi mở lại trước khi liên kết `cui`.",
+      "translocated_warn": "Phát hiện macOS App Translocation. Hãy kéo Packlama.app vào /Applications rồi mở lại trước khi liên kết `cui`.",
       "active_path": "File đang dùng",
       "copy_cmd": "Sao chép",
       "installed_toast": "Đã tạo liên kết `cui` CLI tại {path}",
@@ -322,7 +322,7 @@
     "empty_text": "Nhấn \"Run\" để khởi chạy một container từ image.",
     "open_terminal": "Mở terminal",
     "open_interactive_terminal": "Mở Terminal tương tác (PTY)",
-    "terminal_desktop_only": "Terminal tương tác (PTY) yêu cầu ứng dụng ColimaUI Desktop.",
+    "terminal_desktop_only": "Terminal tương tác (PTY) yêu cầu ứng dụng Packlama Desktop.",
     "why_stopped": {
       "analyzing": "Đang phân tích nguyên nhân container dừng...",
       "label": "Lý do dừng",
@@ -670,7 +670,7 @@
       "dashboard_health_title": "Kiểm tra sức khỏe runtime",
       "dashboard_health_prompt": "Kiểm tra sức khỏe của cụm và môi trường thực thi",
       "environment_resolutions_title": "Kiểm tra phân giải đường dẫn",
-      "environment_resolutions_prompt": "Kiểm tra phân giải môi trường ColimaUI (COLIMA_HOME, DOCKER_HOST, LIMA_HOME và PATH)",
+      "environment_resolutions_prompt": "Kiểm tra phân giải môi trường Packlama (COLIMA_HOME, DOCKER_HOST, LIMA_HOME và PATH)",
       "environment_duality_title": "So sánh biến môi trường shell và ứng dụng",
       "environment_duality_prompt": "Giải thích sự khác biệt giữa biến môi trường shell và môi trường chạy của ứng dụng GUI này"
     },
@@ -762,9 +762,9 @@
       "system_overview": "Tổng quan hệ thống",
       "system_overview_prompt": "Tóm tắt trạng thái hệ thống, các phiên bản hoạt động và container",
       "inspect_env_resolutions": "Kiểm tra bản ghi phân giải",
-      "inspect_env_resolutions_prompt": "Kiểm tra phân giải môi trường ColimaUI cho COLIMA_HOME, DOCKER_HOST và LIMA_HOME",
+      "inspect_env_resolutions_prompt": "Kiểm tra phân giải môi trường Packlama cho COLIMA_HOME, DOCKER_HOST và LIMA_HOME",
       "compare_shell_env": "So sánh môi trường shell",
-      "compare_shell_env_prompt": "So sánh biến môi trường shell với môi trường chạy của ColimaUI"
+      "compare_shell_env_prompt": "So sánh biến môi trường shell với môi trường chạy của Packlama"
     },
     "mode_toggle_label": "Chế độ thực thi AI",
     "mode_ask": "Hỏi",
@@ -826,7 +826,7 @@
     "instructions": "Open a new SSH session to a running instance.",
     "docker_containers": "Container Docker",
     "desktop_only_title": "Yêu cầu ứng dụng Desktop",
-    "desktop_only_desc": "Phiên terminal tương tác (PTY) chạy qua Tauri IPC gốc và yêu cầu ứng dụng ColimaUI Desktop."
+    "desktop_only_desc": "Phiên terminal tương tác (PTY) chạy qua Tauri IPC gốc và yêu cầu ứng dụng Packlama Desktop."
   },
   "compose": {
     "diagnose": {
@@ -890,7 +890,7 @@
     "gate": {
       "badge": "PRO",
       "badge_teams": "TEAMS",
-      "default_desc": "Đây là tính năng ColimaUI Pro.",
+      "default_desc": "Đây là tính năng Packlama Pro.",
       "free_note": "Mọi thứ bạn dùng hôm nay vẫn miễn phí, kể cả dùng cho công việc. Pro là tuỳ chọn.",
       "dismiss": "Để sau",
       "learn_more": "Tìm hiểu thêm",
@@ -900,7 +900,7 @@
   },
   "telemetry": {
     "consent": {
-      "title": "Giúp cải thiện ColimaUI?",
+      "title": "Giúp cải thiện Packlama?",
       "body": "Chia sẻ sự kiện sử dụng ẩn danh để chúng tôi biết nên cải thiện tính năng nào. Không bao giờ gồm tên container, đường dẫn, biến môi trường, nội dung chat, hay khoá.",
       "default_off": "Mặc định tắt trừ khi bạn bật, và có thể đổi bất cứ lúc nào trong Cài đặt.",
       "decline": "Không, cảm ơn",
@@ -957,9 +957,9 @@
     "network_hint": "Không thể kết nối tới GitHub. Hãy kiểm tra mạng hoặc cấu hình proxy (HTTPS_PROXY / SSL_CERT_FILE), hoặc tải bản phát hành thủ công trên GitHub.",
     "open_releases": "Mở GitHub Releases",
     "up_to_date_version": "Bạn đang dùng phiên bản mới nhất (v{version}).",
-    "app_title": "ColimaUI {from} → {to}",
-    "app_effect": "ColimaUI sẽ khởi động lại. Các container vẫn tiếp tục chạy.",
-    "app_needs_admin": "macOS sẽ hỏi mật khẩu quản trị viên vì ColimaUI nằm trong thư mục mà tài khoản của bạn không thể thay đổi. Để cập nhật mà không cần mật khẩu, hãy thoát ColimaUI, sao chép ứng dụng vào một thư mục tên Applications trong thư mục cá nhân của bạn rồi mở từ đó.",
+    "app_title": "Packlama {from} → {to}",
+    "app_effect": "Packlama sẽ khởi động lại. Các container vẫn tiếp tục chạy.",
+    "app_needs_admin": "macOS sẽ hỏi mật khẩu quản trị viên vì Packlama nằm trong thư mục mà tài khoản của bạn không thể thay đổi. Để cập nhật mà không cần mật khẩu, hãy thoát Packlama, sao chép ứng dụng vào một thư mục tên Applications trong thư mục cá nhân của bạn rồi mở từ đó.",
     "no_notes": "Bản phát hành này không có ghi chú.",
     "skip": "Bỏ qua phiên bản này",
     "later": "Để sau",
@@ -983,7 +983,7 @@
     "containers_unknown": "Không đọc được các container đang chạy. Chỉ những container có chính sách khởi động lại always hoặc unless-stopped tự chạy lại.",
     "containers_stay": "Vẫn dừng, bạn cần tự khởi động ({count})",
     "containers_return": "Tự chạy lại ({count})",
-    "running_hint": "Bạn có thể đóng cửa sổ này hoặc thoát ColimaUI. Quá trình cập nhật vẫn tiếp tục.",
+    "running_hint": "Bạn có thể đóng cửa sổ này hoặc thoát Packlama. Quá trình cập nhật vẫn tiếp tục.",
     "done_hint": "VM đang chạy phiên bản {version}. Hãy tự khởi động các container không có chính sách khởi động lại.",
     "step_checks": "Kiểm tra yêu cầu",
     "step_copy": "Sao chép tệp",
@@ -998,8 +998,8 @@
     "fail_6": "Các tệp đã được cài, nhưng bước kiểm tra cuối phát hiện sự cố.",
     "fail_other": "Quá trình cài đặt dừng bất ngờ (mã thoát {code}).",
     "auto": "Tự động kiểm tra cập nhật",
-    "auto_hint": "Khi khởi động và mỗi ngày một lần. GitHub thấy địa chỉ IP của bạn khi ColimaUI kiểm tra.",
-    "no_key": "Bản dựng này không có khóa cập nhật nên ColimaUI không thể tự cập nhật. Các phiên bản mới có trên GitHub."
+    "auto_hint": "Khi khởi động và mỗi ngày một lần. GitHub thấy địa chỉ IP của bạn khi Packlama kiểm tra.",
+    "no_key": "Bản dựng này không có khóa cập nhật nên Packlama không thể tự cập nhật. Các phiên bản mới có trên GitHub."
   },
   "topology": {
     "title": "Sơ đồ",
@@ -1247,13 +1247,13 @@
     "transfer_done": "Đã truyền xong",
     "transfer_failed": "Truyền thất bại",
     "settings_title": "Thông báo",
-    "settings_description": "Các lượt truyền vẫn chạy nền. ColimaUI có thể báo cho hệ điều hành khi một lượt kết thúc, để bạn biết mà không cần quay lại ứng dụng.",
+    "settings_description": "Các lượt truyền vẫn chạy nền. Packlama có thể báo cho hệ điều hành khi một lượt kết thúc, để bạn biết mà không cần quay lại ứng dụng.",
     "os_enabled": "Báo cho tôi khi một lượt truyền kết thúc",
-    "os_hint": "Chỉ khi cửa sổ ColimaUI đang ở nền, và chỉ báo rằng lượt truyền đã kết thúc — không bao giờ kèm đường dẫn tệp hay nội dung lỗi.",
+    "os_hint": "Chỉ khi cửa sổ Packlama đang ở nền, và chỉ báo rằng lượt truyền đã kết thúc — không bao giờ kèm đường dẫn tệp hay nội dung lỗi.",
     "os_desktop_only": "Thông báo hệ thống cần bản ứng dụng máy tính. Trên trình duyệt, chuông ở thanh bên hiển thị cùng nội dung.",
     "announcement_link": "Tìm hiểu thêm",
     "announcements_enabled": "Hiện ghi chú phát hành và cảnh báo bảo mật",
-    "announcements_hint": "ColimaUI đọc một tệp trên GitHub vài giờ một lần. Không có dữ liệu nào về bạn được gửi đi — nhưng bản thân yêu cầu đó cho GitHub biết địa chỉ IP và thời điểm. Tắt đi là không còn yêu cầu nào cả."
+    "announcements_hint": "Packlama đọc một tệp trên GitHub vài giờ một lần. Không có dữ liệu nào về bạn được gửi đi — nhưng bản thân yêu cầu đó cho GitHub biết địa chỉ IP và thời điểm. Tắt đi là không còn yêu cầu nào cả."
   },
   "volumes": {
     "prune_title": "Xoá volume ẩn danh không dùng?",
@@ -1295,7 +1295,7 @@
     "level_l3": "chặt",
     "reload": "Tải lại danh sách image",
     "scanner_missing": "Chưa cài Trivy",
-    "scanner_missing_text": "ColimaUI gọi Trivy chứ không đóng gói sẵn — riêng cơ sở dữ liệu lỗ hổng đã khoảng 1.2 GB và đổi mỗi ngày.",
+    "scanner_missing_text": "Packlama gọi Trivy chứ không đóng gói sẵn — riêng cơ sở dữ liệu lỗ hổng đã khoảng 1.2 GB và đổi mỗi ngày.",
     "no_images": "Không có image cục bộ nào để quét",
     "no_images_text": "Pull hoặc build một image rồi quay lại.",
     "images_load_failed": "Không thể tải danh sách image cục bộ",
@@ -1413,7 +1413,7 @@
     "detonation_heading": "Chạy thử một image và quan sát",
     "detonation_lead": "Quét cho biết bên trong image có gì. Phần này cho biết nó làm gì khi chạy — trong một instance riêng, bị huỷ ngay sau đó.",
     "falco_heading": "Đang có chuyện gì lúc này",
-    "falco_lead": "Sự kiện thời gian chạy do Falco phát hiện, khớp với tên compose service bạn quen dùng. Falco phát hiện; ColimaUI đọc lại những gì nó báo.",
+    "falco_lead": "Sự kiện thời gian chạy do Falco phát hiện, khớp với tên compose service bạn quen dùng. Falco phát hiện; Packlama đọc lại những gì nó báo.",
     "status_scanning": "scanning…",
     "status_failed": "scan failed",
     "status_unscanned": "not scanned",
@@ -1512,7 +1512,7 @@
     "desc": "Xem Falco phát hiện gì trên container của bạn, gọi theo tên compose service thay vì id container, sự kiện mức cao được đẩy thành cảnh báo.",
     "example": "Ví dụ",
     "missing_title": "Chưa cài Falco",
-    "missing_body": "ColimaUI hiển thị sự kiện thời gian chạy; Falco mới là thứ sinh ra chúng. Falco chạy trong VM Linux, không chạy trên macOS. Knowledge Bank có bài hướng dẫn cài cho Colima.",
+    "missing_body": "Packlama hiển thị sự kiện thời gian chạy; Falco mới là thứ sinh ra chúng. Falco chạy trong VM Linux, không chạy trên macOS. Knowledge Bank có bài hướng dẫn cài cho Colima.",
     "not_falco_title": "Đây là một 'falco' khác",
     "not_falco_body": "Có một chương trình tên falco, nhưng không phải công cụ bảo mật của CNCF — nhiều khả năng là trình lint VCL của Fastly trùng tên. Cài qua Homebrew sẽ ra đúng cái sai này.",
     "installed_title": "Falco đã cài nhưng chưa chạy",
@@ -1520,7 +1520,7 @@
     "norules_title": "Falco đang chạy nhưng không nạp rule nào",
     "norules_body": "Nó đang chạy và trông vẫn khoẻ, nhưng không có rule nào nên không phát hiện gì cả. Danh sách trống bên dưới KHÔNG có nghĩa là không có chuyện gì xảy ra.",
     "output_title": "Falco đang chạy nhưng không ghi sự kiện ra tệp",
-    "output_body": "Falco vẫn đang giám sát máy bạn — chỉ là ColimaUI không đọc được output. Bật ghi tệp JSON trong falco.yaml để thấy sự kiện ở đây.",
+    "output_body": "Falco vẫn đang giám sát máy bạn — chỉ là Packlama không đọc được output. Bật ghi tệp JSON trong falco.yaml để thấy sự kiện ở đây.",
     "ready_title": "Đang đọc sự kiện từ Falco",
     "ready_body": "Phạm vi phát hiện đúng bằng rule Falco của bạn — đang nạp {count} rule.",
     "start": "Bắt đầu đọc",
@@ -1543,7 +1543,7 @@
   },
   "docker": {
     "unsupported_runtime": "Runtime {runtime} không được hỗ trợ ({profiles})",
-    "unsupported_runtime_hint": "ColimaUI yêu cầu runtime Docker. Dừng profile và chạy: `colima start --runtime docker`"
+    "unsupported_runtime_hint": "Packlama yêu cầu runtime Docker. Dừng profile và chạy: `colima start --runtime docker`"
   },
   "fake": {
     "greeting": "Hello {name}!",
@@ -1815,7 +1815,7 @@
     "router_label": "System-1 Router v2",
     "router_desc": "Chọn bộ định tuyến cục bộ hoặc /v1/systemone & Gemini Decisions v2",
     "router_save_btn": "Lưu",
-    "router_saved_toast": "Đã lưu System-1 Router v2 ({provider}) — khởi động lại ColimaUI để áp dụng",
+    "router_saved_toast": "Đã lưu System-1 Router v2 ({provider}) — khởi động lại Packlama để áp dụng",
     "refresh": "Làm mới",
     "loading_status": "Đang tải trạng thái cổng GraphProtocol…",
     "status_unavailable": "Không thể lấy trạng thái cổng GAP.",
@@ -1853,7 +1853,7 @@
     "model_c_label": "Mô hình C — Local Unix Socket",
     "model_b_label": "Mô hình B — Serverless Stdio",
     "copy_toml": "Sao chép",
-    "restart_required_toast": "Đã lưu {setting} — khởi động lại ColimaUI để áp dụng",
+    "restart_required_toast": "Đã lưu {setting} — khởi động lại Packlama để áp dụng",
     "endpoints_label": "Sao chép nhanh Endpoint",
     "copy_endpoint": "Sao chép {path}",
     "copied_toast": "Đã sao chép {label} vào bảng tạm",
@@ -1956,7 +1956,7 @@
     },
     "clients": {
       "title": "Cấu hình Agent & Giao thức Client",
-      "subtitle": "Kết nối MCP, GraphQL, AG-UI v1.0, A2A v1.0 hoặc CLI tới cổng GAP cục bộ của ColimaUI.",
+      "subtitle": "Kết nối MCP, GraphQL, AG-UI v1.0, A2A v1.0 hoặc CLI tới cổng GAP cục bộ của Packlama.",
       "copy_btn": "Sao chép",
       "stdio_mcp_title": "Stdio MCP (`cui mcp`)",
       "stdio_mcp_desc": "5 meta-tool tĩnh (<= 1.200 token) cho Claude Desktop, Cursor và các host MCP.",
@@ -2270,10 +2270,10 @@
     "phase_data": "Dữ liệu",
     "phase_done": "Hoàn tất",
     "check_title": "Thiết lập Docker trên máy Mac này",
-    "check_intro": "ColimaUI cài gói VM vào thư mục cá nhân của bạn. Không cần mật khẩu quản trị và các bản Docker khác không bị thay đổi.",
+    "check_intro": "Packlama cài gói VM vào thư mục cá nhân của bạn. Không cần mật khẩu quản trị và các bản Docker khác không bị thay đổi.",
     "found": "Đã tìm thấy: {engines}. Bạn có thể sao chép dữ liệu ở bước tiếp theo.",
     "free": "Còn trống {free} GB, cần ít nhất 15 GB.",
-    "no_docker": "Thiếu lệnh docker. ColimaUI có thể cài bằng Homebrew.",
+    "no_docker": "Thiếu lệnh docker. Packlama có thể cài bằng Homebrew.",
     "install_docker": "Cài docker",
     "vm_size": "VM: {cpus} CPU, {memory} GB bộ nhớ, tối đa {disk} GB đĩa",
     "cpus": "CPU",
@@ -2282,10 +2282,10 @@
     "autostart": "Khởi động VM khi đăng nhập",
     "installed_title": "VM đang chạy",
     "install_title": "Đang cài gói VM",
-    "restart_hint": "ColimaUI khởi động lại một lần để kết nối với VM mới.",
-    "running_hint": "Việc này mất vài phút và vẫn tiếp tục khi bạn thoát ColimaUI.",
+    "restart_hint": "Packlama khởi động lại một lần để kết nối với VM mới.",
+    "running_hint": "Việc này mất vài phút và vẫn tiếp tục khi bạn thoát Packlama.",
     "data_title": "Sao chép dữ liệu Docker hiện có",
-    "copying_hint": "Việc sao chép vẫn tiếp tục khi bạn thoát ColimaUI.",
+    "copying_hint": "Việc sao chép vẫn tiếp tục khi bạn thoát Packlama.",
     "copy_interrupted": "Việc sao chép bị gián đoạn. Hãy kiểm tra lại và sao chép phần còn lại.",
     "copy_partly": "Chưa sao chép được tất cả. Nhật ký cho biết phần còn thiếu. Bạn có thể kiểm tra lại và sao chép phần còn lại.",
     "copy_done": "Đã sao chép dữ liệu.",
@@ -2303,7 +2303,7 @@
     "activate_hint": "Lệnh docker trong terminal có nên dùng VM mới không? Bạn có thể đổi lại bất cứ lúc nào bằng docker context use.",
     "done_hint": "Lệnh docker trong terminal dùng VM mới.",
     "start": "Thiết lập",
-    "restart": "Khởi động lại ColimaUI",
+    "restart": "Khởi động lại Packlama",
     "skip": "Bỏ qua",
     "check_again": "Kiểm tra lại",
     "show_plan": "Xem những gì sẽ được sao chép",
@@ -2361,7 +2361,7 @@
     "keep": "Giữ VM",
     "copy_back": "Sao chép dữ liệu sang Docker khác",
     "tools": "Đồng thời gỡ các gói Homebrew liệt kê ở trên. Hãy tắt nếu bạn dùng docker với một engine khác không kèm lệnh docker riêng.",
-    "app_hint": "Bản thân ColimaUI vẫn còn. Để gỡ, hãy thoát ứng dụng sau đó và chuyển vào Thùng rác.",
+    "app_hint": "Bản thân Packlama vẫn còn. Để gỡ, hãy thoát ứng dụng sau đó và chuyển vào Thùng rác.",
     "no_target": "Không tìm thấy Docker nào khác. Hãy cài Docker Desktop hoặc engine khác và khởi động trước.",
     "copy_hint": "Sao chép volume và image. Docker kia phải đang chạy. Hãy dừng các container của VM này trước, nếu không volume của chúng sẽ bị bỏ qua.",
     "copy_to": "Sao chép đến",

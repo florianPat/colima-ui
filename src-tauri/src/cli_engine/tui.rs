@@ -582,7 +582,7 @@ pub fn render_tui(frame: &mut Frame, state: &TuiState) {
 
     let titles: Vec<Line> = TuiTab::ALL.iter().map(|t| Line::from(t.title())).collect();
     let header_title = format!(
-        " ColimaUI TUI (GAP v2.0.1) — Updated {} ",
+        " Packlama TUI (GAP v2.0.1) — Updated {} ",
         if state.snapshot.fetched_at.is_empty() {
             "init"
         } else {
@@ -621,7 +621,7 @@ pub fn render_tui(frame: &mut Frame, state: &TuiState) {
             frame,
             64,
             13,
-            " ColimaUI TUI Keybindings ",
+            " Packlama TUI Keybindings ",
             &[
                 "1..6 / Tab / Shift+Tab / Left / Right : Switch view tab",
                 "j / k / Up / Down / g / G             : Move row selection",
@@ -1197,7 +1197,7 @@ mod tests {
             for tab in TuiTab::ALL {
                 let st = TuiState::new(tab, sample_snapshot());
                 let out = render_snapshot_to_string(&st, w, h).expect("render frame");
-                assert!(out.contains("ColimaUI TUI (GAP v2.0.1)"));
+                assert!(out.contains("Packlama TUI (GAP v2.0.1)"));
                 if tab == TuiTab::Gap {
                     assert!(out.contains("310"));
                     assert!(out.contains("ML-DSA-65"));

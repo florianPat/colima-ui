@@ -155,7 +155,7 @@
     {#if phase === "check"}
       <img src="/colima_icon.png" alt="" class="wizard-logo" />
       <h2 id="setup-title">{t("setup.check_title", { default: "Set up Docker on this Mac" })}</h2>
-      <p>{t("setup.check_intro", { default: "ColimaUI installs its VM package into your home folder. It needs no administrator password and leaves other Docker installations unchanged." })}</p>
+      <p>{t("setup.check_intro", { default: "Packlama installs its VM package into your home folder. It needs no administrator password and leaves other Docker installations unchanged." })}</p>
       {#if info}
         {#if info.sources.length}
           <p>{t("setup.found", { default: "Found: {engines}. You can copy existing data in the next step.", engines: info.sources.map(engineName).join(", ") })}</p>
@@ -165,7 +165,7 @@
         {/if}
         {#if !info.dockerCli}
           <div class="notice" role="alert">
-            <p>{t("setup.no_docker", { default: "The docker command is missing. ColimaUI can install it with Homebrew." })}</p>
+            <p>{t("setup.no_docker", { default: "The docker command is missing. Packlama can install it with Homebrew." })}</p>
             <button type="button" class="btn btn-primary" disabled={busy} onclick={installDocker}>
               {t("setup.install_docker", { default: "Install docker" })}
             </button>
@@ -201,15 +201,15 @@
             : t("setup.install_title", { default: "Installing the VM package" })}
       </h2>
       {#if installed}
-        <p>{t("setup.restart_hint", { default: "ColimaUI restarts once to connect to the new VM." })}</p>
+        <p>{t("setup.restart_hint", { default: "Packlama restarts once to connect to the new VM." })}</p>
       {:else if run?.state === "running"}
-        <p>{t("setup.running_hint", { default: "This takes a few minutes. It continues even if you quit ColimaUI." })}</p>
+        <p>{t("setup.running_hint", { default: "This takes a few minutes. It continues even if you quit Packlama." })}</p>
       {/if}
       <StackRun {run} labelledby="setup-title" />
     {:else if phase === "data"}
       <h2 id="setup-title">{t("setup.data_title", { default: "Copy existing Docker data" })}</h2>
       {#if migration?.state === "running"}
-        <p>{t("setup.copying_hint", { default: "The copy continues even if you quit ColimaUI." })}</p>
+        <p>{t("setup.copying_hint", { default: "The copy continues even if you quit Packlama." })}</p>
         <progress value={plan && !wholeDisk ? copied : undefined} max={Math.max(1, volumeCount + imageCount)} aria-labelledby="setup-title"></progress>
         <p class="mono">{migrationLines[migrationLines.length - 1]}</p>
       {:else if migration && migration.state !== "idle"}
@@ -284,7 +284,7 @@
           {t("setup.start", { default: "Set up" })}
         </button>
       {:else if phase === "install" && installed}
-        <button type="button" class="btn btn-primary" disabled={busy} onclick={restart}>{t("setup.restart", { default: "Restart ColimaUI" })}</button>
+        <button type="button" class="btn btn-primary" disabled={busy} onclick={restart}>{t("setup.restart", { default: "Restart Packlama" })}</button>
       {:else if phase === "install" && run?.state !== "running"}
         <button type="button" class="btn btn-ghost" disabled={busy} onclick={close}>{t("updates.later", { default: "Later" })}</button>
         <button type="button" class="btn btn-primary" disabled={busy} onclick={install}>{t("updates.retry", { default: "Try again" })}</button>

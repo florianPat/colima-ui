@@ -78,7 +78,7 @@ pub const KNOWN_TOP_SUBCOMMANDS: &[&str] = &[
 #[command(
     name = "cui",
     version,
-    about = "ColimaUI v0.4.0 — CLI-First DevOps, Security, Knowledge, TUI & Headless AI Engine",
+    about = "Packlama — CLI-First DevOps, Security, Knowledge, TUI & Headless AI Engine",
     propagate_version = true
 )]
 pub struct Cli {
@@ -256,19 +256,19 @@ pub enum Commands {
         action: SessionsCommand,
     },
 
-    /// Drive the running ColimaUI Desktop window (navigation & toasts)
+    /// Drive the running Packlama Desktop window (navigation & toasts)
     Ui {
         #[command(subcommand)]
         action: UiCommand,
     },
 
-    /// Stream live SSE events from the running ColimaUI Desktop server
+    /// Stream live SSE events from the running Packlama Desktop server
     Events(EventsArgs),
 
     /// Run comprehensive health, API, credential, AI, and binary diagnostics
     Doctor,
 
-    /// Converse with ColimaUI's Headless DevOps AI Agent
+    /// Converse with Packlama's Headless DevOps AI Agent
     Chat(ChatArgs),
 
     /// Start the native Model Context Protocol (MCP) server over stdio
@@ -278,7 +278,7 @@ pub enum Commands {
         gap: bool,
     },
 
-    /// Serve ColimaUI's unified NGC subgraph over stdin/stdout (NDJSON-RPC 2.0, FED-021 serverless peer)
+    /// Serve Packlama's unified NGC subgraph over stdin/stdout (NDJSON-RPC 2.0, FED-021 serverless peer)
     #[command(name = "ngc-stdio")]
     NgcStdio,
 
@@ -1429,7 +1429,7 @@ pub enum SessionsCommand {
 
 #[derive(Debug, Subcommand)]
 pub enum UiCommand {
-    /// Navigate the running ColimaUI Desktop window to a target page/section
+    /// Navigate the running Packlama Desktop window to a target page/section
     Navigate {
         page: String,
         #[arg(long)]
@@ -1468,7 +1468,7 @@ pub struct EventsArgs {
 
 #[derive(Debug, Args, Clone, PartialEq, Eq)]
 pub struct ChatArgs {
-    /// Natural-language prompt for ColimaUI's DevOps AI agent
+    /// Natural-language prompt for Packlama's DevOps AI agent
     #[arg(required = true, trailing_var_arg = true, allow_hyphen_values = true)]
     pub message: Vec<String>,
 
@@ -1480,7 +1480,7 @@ pub struct ChatArgs {
     #[arg(short = 'y', long = "yes")]
     pub yes: bool,
 
-    /// Mirror this chat turn into the open ColimaUI Desktop AI panel
+    /// Mirror this chat turn into the open Packlama Desktop AI panel
     #[arg(long = "mirror-ui")]
     pub mirror_ui: bool,
 
@@ -1530,7 +1530,7 @@ pub enum GapCommand {
     /// Print bounded GAP MetaGraph branch catalog (`generation`, `branchSetHash`, token budget)
     Metagraph,
 
-    /// Search operations and types across the 8 ColimaUI GAP domain branches
+    /// Search operations and types across the 8 Packlama GAP domain branches
     Search {
         query: String,
         #[arg(long, default_value_t = 10)]
@@ -1603,7 +1603,7 @@ pub enum GapCommand {
     /// Hot-mount an external local `unix://` or `stdio://` NGC peer subgraph branch (`FED-020`/`FED-021`)
     #[command(name = "attach-peer")]
     AttachPeer {
-        /// Branch ID mounted into ColimaUI's supergraph (e.g. `notes`)
+        /// Branch ID mounted into Packlama's supergraph (e.g. `notes`)
         branch_id: String,
         /// Local transport: `unix` or `stdio`
         #[arg(long)]

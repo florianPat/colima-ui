@@ -267,7 +267,7 @@
       <p class="empty-state-text">
         {t("security.scanner_missing_text", {
           default:
-            "ColimaUI drives Trivy rather than bundling it — its vulnerability database alone is about 1.2 GB and changes daily.",
+            "Packlama drives Trivy rather than bundling it — its vulnerability database alone is about 1.2 GB and changes daily.",
         })}
       </p>
       {#if cap?.install_hint}
@@ -344,7 +344,7 @@
         <p class="card-lead">
           {t("security.falco_lead", {
             default:
-              "Runtime events detected by Falco, matched to the compose services you know them by. Falco does the detecting; ColimaUI reads what it reports.",
+              "Runtime events detected by Falco, matched to the compose services you know them by. Falco does the detecting; Packlama reads what it reports.",
           })}
         </p>
         <EventStream />

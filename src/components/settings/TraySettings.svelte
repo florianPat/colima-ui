@@ -57,7 +57,7 @@
       <span>Show menu bar icon</span>
     </label>
     <p class="checkbox-hint">
-      Takes effect the next time ColimaUI starts.
+      Takes effect the next time Packlama starts.
     </p>
     {#if onKrunStack()}
       <label class="checkbox-label">

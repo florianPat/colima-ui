@@ -287,7 +287,7 @@ fn build_headless_system_prompt(app_context: &str, allow_actions: bool) -> Strin
          - Run sandboxed diagnostic CLI command: `[RUN: <cmd>]`\n\
          - Run state-changing CLI command (gated by `allow_actions`): `[RUN_APPROVE: <cmd>]`\n\
          - Offload batch classification/scoring/yes-no triage to System-1 (0 output tokens): `[DECIDE: {{\"state\": {{...}}, \"questions\": [{{\"key\": \"...\", \"kind\": \"choice|score|noul\", \"instructions\": \"...\", \"criteria\": {{...}}}}]}}]`\n\
-         - Navigate ColimaUI UI page: `[NAVIGATE: <page>]` or `[QUERY: navigate | {{\"page\": \"<page>\", \"section\": \"...\", \"toast\": \"...\"}}]`\n\
+         - Navigate Packlama UI page: `[NAVIGATE: <page>]` or `[QUERY: navigate | {{\"page\": \"<page>\", \"section\": \"...\", \"toast\": \"...\"}}]`\n\
          - Persist learned fix / reasoning / preference: `[LEARN: <pattern> | <fix>]`, `[LEARN_REASONING: <insight>]`, `[REMEMBER_PREFERENCE: <pref>]`\n\n\
          ### Execution Rules\n\
          1. Emit valid tool tags when you need live state, reference docs, or requested mutations.\n\
@@ -612,7 +612,7 @@ pub fn classify_event(event: &str) -> EventSafety {
         | "k8s-pods"
         | "lima-list"
         | "model-list"
-        // Expanded SAFE queries (ColimaUI v0.3.0 full parity)
+        // Expanded SAFE queries (Packlama v0.3.0 full parity)
         | "container-top"
         | "volume-inspect"
         | "network-inspect"

@@ -1,7 +1,7 @@
 //! Constrained Local Root CA (`*.colima.localhost` only) for zero-config HTTPS.
 //!
 //! Security model:
-//! - Generates a local P-256 ECDSA Root CA (`CN=ColimaUI Local Domains CA`)
+//! - Generates a local P-256 ECDSA Root CA (`CN=Packlama Local Domains CA`)
 //!   with a **critical** RFC 5280 `NameConstraints` extension (`OID 2.5.29.30`):
 //!   - `permittedSubtrees`: `dNSName ".colima.localhost"` and `"colima.localhost"`
 //!   - `excludedSubtrees`: `iPAddress 0.0.0.0/0` and `::/0`
@@ -34,7 +34,7 @@ use crate::commands::activity::{self, ActivityEntry, ActivityKind};
 use crate::path_util;
 
 /// Common Name of the local development Root CA.
-pub const CA_COMMON_NAME: &str = "ColimaUI Local Domains CA";
+pub const CA_COMMON_NAME: &str = "Packlama Local Domains CA";
 /// Permitted DNS suffix enforced by critical X.509 `NameConstraints`.
 pub const PERMITTED_SUFFIX: &str = ".colima.localhost";
 /// Apex domain also permitted alongside subdomains.

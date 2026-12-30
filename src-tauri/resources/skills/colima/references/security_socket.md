@@ -7,7 +7,7 @@
 2. Inspect the active resolved socket path via `[QUERY: environment-resolutions]` (or `[NAVIGATE: environment]`). Depending on Colima version and `$COLIMA_HOME`, Colima places the socket at `~/.config/colima/<profile>/docker.sock` (Colima `0.10.x` XDG default) or legacy `~/.colima/<profile>/docker.sock`.
 3. Inform the user they can configure external CLI tools to use the resolved socket by exporting `DOCKER_HOST` (or switching Docker context with `docker context use colima`):
    `export DOCKER_HOST="unix://${HOME}/.config/colima/default/docker.sock"` *(or `unix://${HOME}/.colima/default/docker.sock` on legacy layouts)*
-4. Alternatively, use ColimaUI directly, which resolves and connects to the active Colima socket automatically.
+4. Alternatively, use Packlama directly, which resolves and connects to the active Colima socket automatically.
 
 ## 2. Symlink Conflicts
 **Problem**: External tools expecting `/var/run/docker.sock` connect to the wrong runtime or fail due to a stale symlink.

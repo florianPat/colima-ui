@@ -3,14 +3,14 @@
 Falco 是 CNCF 的运行时安全引擎。它用 eBPF 监控系统调用，当某个行为匹配它的规则时
 发出告警——比如容器内打开了 shell、敏感文件被读取、出现了意料之外的外连。
 
-ColimaUI 本身不做任何检测。它读取 Falco 报告的内容，并显示在你熟悉的 compose 服务
+Packlama 本身不做任何检测。它读取 Falco 报告的内容，并显示在你熟悉的 compose 服务
 名旁边。你的检测覆盖范围，完全等于你的 Falco 规则所覆盖的范围。
 
 ## 开始前的两个坑
 
 **1. `brew install falco` 装的是另一个软件。**
 有一个同名的无关工具 `falco`——Fastly 的 VCL 解析器和检查器，而 Homebrew 的 `falco`
-formula 给你的正是它。它与运行时安全毫无关系。ColimaUI 会识别出这种情况并明确说明，
+formula 给你的正是它。它与运行时安全毫无关系。Packlama 会识别出这种情况并明确说明，
 而不是假装 Falco 已经就位。
 
 **2. Falco 不能在 macOS 上运行。**
@@ -59,12 +59,12 @@ sudo falco -L -o json_output=true | python3 -c \
 sudo falco -r /etc/falco/falco_rules.yaml
 ```
 
-ColimaUI 会把这种状态显示为独立的警告，而不是「就绪」。所以如果 Runtime 标签页提示
+Packlama 会把这种状态显示为独立的警告，而不是「就绪」。所以如果 Runtime 标签页提示
 Falco 正在运行但没有规则，指的就是这件事。
 
-## 让 ColimaUI 能读到事件
+## 让 Packlama 能读到事件
 
-Falco 出厂时文件输出是**关闭的**，因此默认情况下 ColimaUI 无内容可读。启用 JSON
+Falco 出厂时文件输出是**关闭的**，因此默认情况下 Packlama 无内容可读。启用 JSON
 文件输出：
 
 ```sh
@@ -80,7 +80,7 @@ sudo mkdir -p /var/log/falco
 sudo systemctl restart falco-modern-bpf.service
 ```
 
-然后在 ColimaUI 中打开 **安全 → Runtime**，点击 *开始读取*。
+然后在 Packlama 中打开 **安全 → Runtime**，点击 *开始读取*。
 
 ## 端到端确认
 

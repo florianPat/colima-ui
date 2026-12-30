@@ -46,13 +46,13 @@ describe("Settings.svelte", () => {
         return {
           status: "missing",
           installedPath: null,
-          bundledPath: "/Applications/ColimaUI.app/Contents/Resources/resources/bin/cui",
+          bundledPath: "/Applications/Packlama.app/Contents/Resources/resources/bin/cui",
           targetPath: "/usr/local/bin/cui",
           translocated: false,
           canInstall: true,
           version: "0.4.0",
           manualCommand:
-            "sudo mkdir -p '/usr/local/bin' && sudo ln -sf '/Applications/ColimaUI.app/Contents/Resources/resources/bin/cui' '/usr/local/bin/cui'",
+            "sudo mkdir -p '/usr/local/bin' && sudo ln -sf '/Applications/Packlama.app/Contents/Resources/resources/bin/cui' '/usr/local/bin/cui'",
           hint: null,
         };
       }
@@ -212,7 +212,7 @@ describe("Settings.svelte", () => {
       },
     });
 
-    expect(screen.getAllByText("About ColimaUI").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("About Packlama").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole("navigation", { name: /settings sections/i })).toBeInTheDocument();
     const tabs = screen.getAllByRole("tab");
     expect(tabs.map((t) => t.textContent?.trim())).toEqual([

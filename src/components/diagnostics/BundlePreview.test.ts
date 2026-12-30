@@ -14,7 +14,7 @@ import { render, cleanup, screen, waitFor, fireEvent } from "@testing-library/sv
 
 const bundle = {
   sections: [
-    { id: "app", title: "Application", content: "ColimaUI 1.0.0", includedByDefault: true },
+    { id: "app", title: "Application", content: "Packlama 1.0.0", includedByDefault: true },
     { id: "logs", title: "Logs — abc", content: "SECRET-LOG-LINE", includedByDefault: false },
   ],
   signature: "some failure",
@@ -83,7 +83,7 @@ describe("BundlePreview", () => {
 
     await fireEvent.click(screen.getByRole("button", { name: /copy report/i }));
     await waitFor(() => expect(clipboard).toHaveLength(1));
-    expect(clipboard[0]).toContain("ColimaUI 1.0.0");
+    expect(clipboard[0]).toContain("Packlama 1.0.0");
     expect(clipboard[0]).not.toContain("SECRET-LOG-LINE");
   });
 
@@ -108,7 +108,7 @@ describe("BundlePreview", () => {
     await fireEvent.click(screen.getByRole("button", { name: /copy report/i }));
 
     await waitFor(() => expect(clipboard).toHaveLength(1));
-    expect(clipboard[0]).not.toContain("ColimaUI 1.0.0");
+    expect(clipboard[0]).not.toContain("Packlama 1.0.0");
   });
 
   it("shows a section's full content when expanded, not a sample", async () => {
@@ -148,7 +148,7 @@ describe("BundlePreview", () => {
     expect(url.searchParams.get("title")).toContain("some failure");
     // The body asks the user to paste; embedding the report would exceed what
     // GitHub accepts in a query string.
-    expect(url.searchParams.get("body")).not.toContain("ColimaUI 1.0.0");
+    expect(url.searchParams.get("body")).not.toContain("Packlama 1.0.0");
     expect(url.toString().length).toBeLessThan(8000);
   });
 

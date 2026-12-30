@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 repo=florianPat/colima-ui
 conf=src-tauri/tauri.conf.json
-title="ColimaUI update key"
+title="Packlama update key"
 command -v op >/dev/null || { echo "error: the 1Password CLI is missing: brew install --cask 1password-cli" >&2; exit 1; }
 grep -q '"pubkey": ""' "$conf" || { echo "error: $conf has a public key already, see \"Replace the key\" in docs/releasing.md" >&2; exit 1; }
 gh secret list -R "$repo" >/dev/null

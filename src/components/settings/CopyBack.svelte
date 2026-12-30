@@ -66,7 +66,7 @@
 
 <div class="copy-back">
   {#if own && run?.state === "running"}
-    <p role="status">{t("setup.copying_hint", { default: "The copy continues even if you quit ColimaUI." })}</p>
+    <p role="status">{t("setup.copying_hint", { default: "The copy continues even if you quit Packlama." })}</p>
     <pre class="log-viewer">{lines[lines.length - 1]}</pre>
   {:else if own && run?.state !== "idle"}
     <p role={failed ? "alert" : "status"}>

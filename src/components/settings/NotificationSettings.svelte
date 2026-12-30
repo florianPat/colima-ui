@@ -6,7 +6,7 @@
    * The in-app centre is not optional — it is where a background transfer is
    * cancelled from, so switching it off would strand transfers. This toggle only
    * covers the operating system's notification centre, which is the part that
-   * shows up while ColimaUI is not on screen.
+   * shows up while Packlama is not on screen.
    */
   import { isRunningInTauri } from "../../lib/env";
   import { getAppSetting, setAppSetting } from "../../lib/settingsStore.svelte";
@@ -47,7 +47,7 @@
   icon="Bell"
   description={t("notifications.settings_description", {
     default:
-      "Transfers keep running in the background. ColimaUI can tell your operating system when one finishes, so you find out without switching back.",
+      "Transfers keep running in the background. Packlama can tell your operating system when one finishes, so you find out without switching back.",
   })}
 >
   {#if inApp}
@@ -62,7 +62,7 @@
     <p class="checkbox-hint">
       {t("notifications.os_hint", {
         default:
-          "Only while the ColimaUI window is in the background, and only that a transfer ended — never its file paths or error output.",
+          "Only while the Packlama window is in the background, and only that a transfer ended — never its file paths or error output.",
       })}
     </p>
   {:else}
@@ -95,7 +95,7 @@
   <p class="checkbox-hint">
     {t("notifications.announcements_hint", {
       default:
-        "ColimaUI checks a file on GitHub every few hours. Nothing about you is sent — but the request itself shows GitHub your IP address and the time. Switching this off stops the request entirely.",
+        "Packlama checks a file on GitHub every few hours. Nothing about you is sent — but the request itself shows GitHub your IP address and the time. Switching this off stops the request entirely.",
     })}
   </p>
 </SettingsSection>

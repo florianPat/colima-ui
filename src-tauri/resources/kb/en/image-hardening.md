@@ -4,7 +4,7 @@
 
 Two separate questions. **Known vulnerabilities** come from Trivy: packages
 inside the image that have a published advisory. **Configuration** comes from
-rules ColimaUI applies to the image itself — how it runs, where it came from,
+rules Packlama applies to the image itself — how it runs, where it came from,
 how old it is. An image can be perfectly patched and still be badly configured,
 which is why the score has four parts rather than one.
 
@@ -85,7 +85,7 @@ fewer.
 
 ## Where the rules come from
 
-ColimaUI's rules are written by this project. They reference section numbers from
+Packlama's rules are written by this project. They reference section numbers from
 published standards (for example CIS Docker Benchmark §4.1) so you can find the
 original discussion, but the wording, the scoring and the advice are ours.
-ColimaUI is not certified by, affiliated with, or endorsed by CIS or OWASP.
+Packlama is not certified by, affiliated with, or endorsed by CIS or OWASP.

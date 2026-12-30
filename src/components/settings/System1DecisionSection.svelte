@@ -39,7 +39,7 @@
       question: {
         key: "chat_intent",
         kind: "CHOICE",
-        instructions: "Classify a short ColimaUI user chat prompt into an operation or general_llm.",
+        instructions: "Classify a short Packlama user chat prompt into an operation or general_llm.",
         criteria: [
           { key: "list_containers", description: "List or show running or stopped Docker containers" },
           { key: "list_instances", description: "List or show Colima VM instances" },

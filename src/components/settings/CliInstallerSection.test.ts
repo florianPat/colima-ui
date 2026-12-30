@@ -37,7 +37,7 @@ describe("CliInstallerSection", () => {
     mockGetStatus.mockResolvedValue({
       status: "missing",
       installedPath: null,
-      bundledPath: "/Applications/ColimaUI.app/Contents/Resources/resources/bin/cui",
+      bundledPath: "/Applications/Packlama.app/Contents/Resources/resources/bin/cui",
       targetPath: "/usr/local/bin/cui",
       translocated: false,
       canInstall: true,
@@ -48,7 +48,7 @@ describe("CliInstallerSection", () => {
     mockInstall.mockResolvedValue({
       status: "app",
       installedPath: "/usr/local/bin/cui",
-      bundledPath: "/Applications/ColimaUI.app/Contents/Resources/resources/bin/cui",
+      bundledPath: "/Applications/Packlama.app/Contents/Resources/resources/bin/cui",
       targetPath: "/usr/local/bin/cui",
       translocated: false,
       canInstall: true,

@@ -171,14 +171,14 @@ mod tests {
                 "id": "2026-08-release",
                 "publishedAt": "2026-08-12T00:00:00Z",
                 "severity": "info",
-                "title": { "en": "ColimaUI 0.2.0", "vi": "ColimaUI 0.2.0" },
+                "title": { "en": "Packlama 0.2.0", "vi": "Packlama 0.2.0" },
                 "linkUrl": "https://github.com/vnknowledge2014/colima-ui/releases"
             }]
         }"#;
 
         let feed = parse_feed(json).expect("a well-formed feed must parse");
         assert_eq!(feed.announcements.len(), 1);
-        assert_eq!(feed.announcements[0].title["en"], "ColimaUI 0.2.0");
+        assert_eq!(feed.announcements[0].title["en"], "Packlama 0.2.0");
         // Optional fields absent from the document, not absent from the type.
         assert!(feed.announcements[0].audience.is_none());
         assert!(feed.announcements[0].body.is_none());

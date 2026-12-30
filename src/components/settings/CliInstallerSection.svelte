@@ -124,7 +124,7 @@
         <span>
           {t("settings.cli.translocated_warn", {
             default:
-              "macOS App Translocation detected. Drag ColimaUI.app to /Applications and relaunch before linking `cui`.",
+              "macOS App Translocation detected. Drag Packlama.app to /Applications and relaunch before linking `cui`.",
           })}
         </span>
       </div>

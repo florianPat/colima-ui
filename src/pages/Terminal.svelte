@@ -288,7 +288,7 @@
       <div class="empty-state-text" style="max-width: 440px;">
         {t('terminal.desktop_only_desc', {
           default:
-            'Interactive PTY terminal sessions run over native Tauri IPC and require the ColimaUI Desktop app.',
+            'Interactive PTY terminal sessions run over native Tauri IPC and require the Packlama Desktop app.',
         })}
       </div>
     </div>

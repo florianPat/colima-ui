@@ -1,6 +1,6 @@
 //! Bundled `cui` CLI installer and macOS AppTranslocation guard (`Podbag P0`).
 //!
-//! Resolves the `cui` binary bundled inside `ColimaUI.app/Contents/Resources/...` (or `~/.cargo/bin/cui`),
+//! Resolves the `cui` binary bundled inside `Packlama.app/Contents/Resources/...` (or `~/.cargo/bin/cui`),
 //! inspects whether `/usr/local/bin/cui` (or `$HOME/.local/bin/cui` on Linux) is already linked,
 //! blocks installation when macOS App Translocation (`/AppTranslocation/`) is active, and installs
 //! the symlink safely without shell interpolation.
@@ -125,7 +125,7 @@ pub fn build_macos_osascript_symlink_script(
 
 fn build_manual_command(bundled: Option<&Path>, target: &Path) -> String {
     let src = bundled.map_or_else(
-        || "/Applications/ColimaUI.app/Contents/Resources/resources/bin/cui".to_owned(),
+        || "/Applications/Packlama.app/Contents/Resources/resources/bin/cui".to_owned(),
         |p| p.to_string_lossy().into_owned(),
     );
     let parent = target
@@ -172,7 +172,7 @@ pub fn evaluate_install_status(
 
     let hint = if translocated {
         Some(
-            "ColimaUI is running under macOS App Translocation. Move ColimaUI.app into /Applications and reopen it before installing `cui`.".to_owned(),
+            "Packlama is running under macOS App Translocation. Move Packlama.app into /Applications and reopen it before installing `cui`.".to_owned(),
         )
     } else if bundled_path.is_none() {
         Some("Bundled `cui` binary not found alongside app executable; build or download the `cui` binary release.".to_owned())
@@ -300,7 +300,7 @@ pub fn cli_install() -> Result<CliInstallStatus, String> {
     let exe = std::env::current_exe().ok();
     if exe.as_deref().is_some_and(is_app_translocated) {
         return Err(
-            "Refusing to install `cui`: ColimaUI is running from macOS AppTranslocation. Move ColimaUI.app into /Applications first."
+            "Refusing to install `cui`: Packlama is running from macOS AppTranslocation. Move Packlama.app into /Applications first."
                 .to_owned(),
         );
     }
@@ -311,7 +311,7 @@ pub fn cli_install() -> Result<CliInstallStatus, String> {
         .map(PathBuf::from);
     let candidates = bundled_cui_candidates(exe.as_deref(), home.as_deref());
     let bundled = find_first_existing_candidate(&candidates).ok_or_else(|| {
-        "No bundled `cui` binary found beside ColimaUI.app or in ~/.cargo/bin/cui".to_owned()
+        "No bundled `cui` binary found beside Packlama.app or in ~/.cargo/bin/cui".to_owned()
     })?;
     let target = default_target_path();
 
@@ -326,10 +326,10 @@ mod tests {
     #[test]
     fn detects_macos_app_translocation() {
         assert!(is_app_translocated(Path::new(
-            "/private/var/folders/xx/yy/T/AppTranslocation/1234-ABCD/d/ColimaUI.app/Contents/MacOS/colima-ui"
+            "/private/var/folders/xx/yy/T/AppTranslocation/1234-ABCD/d/Packlama.app/Contents/MacOS/colima-ui"
         )));
         assert!(!is_app_translocated(Path::new(
-            "/Applications/ColimaUI.app/Contents/MacOS/colima-ui"
+            "/Applications/Packlama.app/Contents/MacOS/colima-ui"
         )));
     }
 
@@ -373,7 +373,7 @@ mod tests {
 
         // 1. Missing
         let s_missing = evaluate_install_status(
-            Some(Path::new("/Applications/ColimaUI.app/Contents/MacOS/colima-ui")),
+            Some(Path::new("/Applications/Packlama.app/Contents/MacOS/colima-ui")),
             Some(&bundled),
             &target,
             None,

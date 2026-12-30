@@ -406,7 +406,7 @@ describe('Tier 1: Feature Coverage (PROJECT.md 20 Features in Isolation)', () =>
 
     it('11.3: enforces Anthropic requirement that conversation window starts with role user', () => {
       const history: SimulatedConversationMessage[] = [
-        { role: 'assistant', content: 'Welcome to Colima UI!' },
+        { role: 'assistant', content: 'Welcome to Packlama!' },
         { role: 'user', content: 'Check my containers' },
         { role: 'assistant', content: 'You have 2 containers running' },
       ];
@@ -784,7 +784,7 @@ describe('Tier 1: Feature Coverage (PROJECT.md 20 Features in Isolation)', () =>
     });
 
     it('20.5: tauri.conf.json configures application packaging correctly', () => {
-      expect(tauriConf.productName).toBe('ColimaUI');
+      expect(tauriConf.productName).toBe('Packlama');
       expect(tauriConf.bundle).toBeDefined();
     });
   });

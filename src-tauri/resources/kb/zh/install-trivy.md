@@ -6,7 +6,7 @@ Security 页面提示缺少扫描器，或者点击扫描镜像后没有任何�
 
 ## 原因
 
-ColimaUI 不内置漏洞扫描器，而是调用 Trivy，因此 Trivy 需要安装在你的主机上。
+Packlama 不内置漏洞扫描器，而是调用 Trivy，因此 Trivy 需要安装在你的主机上。
 不内置的原因是体积：仅 Trivy 的漏洞数据库就约 1.2 GB，而且每天更新——内置等于
 分发一份过期的副本。
 
@@ -27,7 +27,7 @@ Linux：请按你所用发行版的说明操作，见
 trivy --version
 ```
 
-然后回到 ColimaUI，刷新 Security 页面。
+然后回到 Packlama，刷新 Security 页面。
 
 ## 第一次扫描会先下载数据库
 

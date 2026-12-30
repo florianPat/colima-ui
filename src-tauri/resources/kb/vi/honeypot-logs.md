@@ -24,7 +24,7 @@ rất rẻ để làm giả.
   thông tin đăng nhập tái sử dụng từ các vụ lộ dữ liệu thật. Che đi trước khi
   chia sẻ.
 
-## Theo dõi trong ColimaUI
+## Theo dõi trong Packlama
 
 Các honeypot trong những bài này là project Compose bình thường, nên công cụ bạn
 đã có đều dùng được:

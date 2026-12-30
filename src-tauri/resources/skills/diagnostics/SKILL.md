@@ -1,6 +1,6 @@
 ---
 name: diagnostics
-description: System diagnostics and troubleshooting for ColimaUI. Collect logs, check prerequisites, and debug issues.
+description: System diagnostics and troubleshooting for Packlama. Collect logs, check prerequisites, and debug issues.
 ---
 
 # Diagnostics Skill

@@ -15,7 +15,7 @@ use crate::path_util;
 /// a secret has been moved into the OS keychain (or private `0600` store).
 pub const KEYCHAIN_SENTINEL: &str = "__keychain__";
 
-/// Keychain service identifier for ColimaUI desktop secrets.
+/// Keychain service identifier for Packlama desktop secrets.
 pub const SERVICE_NAME: &str = "com.colimaui.desktop.secrets";
 
 const SUPPORTED_SECRET_PROVIDERS: &[&str] = &[
@@ -289,7 +289,7 @@ fn linux_store_secret(account: &str, value: &str) -> Result<(), String> {
 
     let fallback_path = prod_fallback_file_path();
     let bin = path_util::resolve_binary("secret-tool");
-    let label = format!("ColimaUI AI Key ({account})");
+    let label = format!("Packlama AI Key ({account})");
     let mut cmd = Command::new(bin);
     // Secret value is piped strictly via stdin — NEVER passed in argv.
     cmd.args([

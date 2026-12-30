@@ -1,6 +1,6 @@
 # Developer Setup & Build Runbook
 
-Canonical checklist for setting up a ColimaUI development environment, running CI-equivalent quality gates, packaging desktop bundles, and compiling the standalone CLI binaries.
+Canonical checklist for setting up a Packlama development environment, running CI-equivalent quality gates, packaging desktop bundles, and compiling the standalone CLI binaries.
 
 ---
 
@@ -96,11 +96,11 @@ cargo test --manifest-path src-tauri/Cargo.toml --lib
 npx tauri build --bundles app
 ```
 
-Output bundle: `src-tauri/target/release/bundle/macos/ColimaUI.app`.
+Output bundle: `src-tauri/target/release/bundle/macos/Packlama.app`.
 
 > **macOS Gatekeeper note:** Locally compiled `.app` bundles run directly on the build machine. When installing an unsigned `.dmg` downloaded from a browser onto macOS, clear the quarantine attribute after copying to `/Applications`:
 > ```bash
-> xattr -cr /Applications/ColimaUI.app
+> xattr -cr /Applications/Packlama.app
 > ```
 
 ### Release Builds
@@ -115,7 +115,7 @@ GitHub Releases publish prebuilt standalone CLI archives alongside desktop insta
 
 You can install or compile both Rust CLI targets locally from `src-tauri/src/bin/`:
 
-1. **`cui` (`v0.3.3`)** — Unified CLI-First control plane (**22 subcommands**: 20 deterministic `< 5ms` direct subcommands + `chat` + `mcp`), 130-event symmetric A2A session client (`62 SAFE` + `68` mutating actions shared 1-for-1 between `src/lib/aiEventBus.ts` and `src-tauri/src/commands/agent_loop.rs`), and 22-tool MCP stdio server. Proxies over `127.0.0.1:11420..11429` (`~/.colima-ui/api_port` + `0600` `~/.colima-ui/api_token`) when ColimaUI Desktop is open, and automatically falls back to standalone native Rust execution when Desktop is closed. Passing `--json` in any position emits `{"ok": true, "data": ...}` or `{"ok": false, "error": "..."}`:
+1. **`cui` (`v0.3.3`)** — Unified CLI-First control plane (**22 subcommands**: 20 deterministic `< 5ms` direct subcommands + `chat` + `mcp`), 130-event symmetric A2A session client (`62 SAFE` + `68` mutating actions shared 1-for-1 between `src/lib/aiEventBus.ts` and `src-tauri/src/commands/agent_loop.rs`), and 22-tool MCP stdio server. Proxies over `127.0.0.1:11420..11429` (`~/.colima-ui/api_port` + `0600` `~/.colima-ui/api_token`) when Packlama Desktop is open, and automatically falls back to standalone native Rust execution when Desktop is closed. Passing `--json` in any position emits `{"ok": true, "data": ...}` or `{"ok": false, "error": "..."}`:
    ```bash
    # Install into ~/.cargo/bin/cui (or build in src-tauri/target/release/cui)
    cargo install --path ~/Documents/colima-ui/src-tauri --bin cui
@@ -149,7 +149,7 @@ You can install or compile both Rust CLI targets locally from `src-tauri/src/bin
 
 #### Connecting External AI Hosts via MCP (`cui mcp` / `colimaui mcp`) & Native A2A
 
-Both `cui mcp` and `colimaui mcp` expose **22 typed JSON-RPC 2.0 MCP tools** over `stdin`/`stdout` (`colima_list_instances`, `colima_instance_action`, `docker_list_containers`, `docker_container_action`, `docker_container_logs`, `docker_list_images`, `docker_pull_image`, `docker_list_volumes`, `docker_list_networks`, `compose_list_projects`, `k8s_list_pods`, `k8s_cluster_status`, `environment_resolutions`, `system_diagnostics`, `colima_ai_ask`, `security_scan_image`, `compose_diagnose_autofix`, `lima_manage`, `colima_config`, `kb_memories`, `chat_sessions`, `ui_navigate`), working seamlessly whether ColimaUI Desktop is open or closed:
+Both `cui mcp` and `colimaui mcp` expose **22 typed JSON-RPC 2.0 MCP tools** over `stdin`/`stdout` (`colima_list_instances`, `colima_instance_action`, `docker_list_containers`, `docker_container_action`, `docker_container_logs`, `docker_list_images`, `docker_pull_image`, `docker_list_volumes`, `docker_list_networks`, `compose_list_projects`, `k8s_list_pods`, `k8s_cluster_status`, `environment_resolutions`, `system_diagnostics`, `colima_ai_ask`, `security_scan_image`, `compose_diagnose_autofix`, `lima_manage`, `colima_config`, `kb_memories`, `chat_sessions`, `ui_navigate`), working seamlessly whether Packlama Desktop is open or closed:
 
 - **Claude Desktop** (`~/Library/Application Support/Claude/claude_desktop_config.json`), **Cursor** (`~/.cursor/mcp.json`), **Antigravity** (`~/.gemini/antigravity/mcp_config.json`), **Windsurf** (`~/.codeium/windsurf/mcp_config.json`):
   ```json

@@ -1,6 +1,6 @@
 # HTTP API Reference
 
-ColimaUI runs a localhost Axum HTTP, SSE, UI Bridge & Native A2A server on `127.0.0.1:11420` (automatically falling back across `11420–11429` if port `11420` is occupied) for the `cui` CLI (`v0.3.3`, `< 5ms` deterministic subcommands & isolated `cui chat`), `cui mcp` (22-tool MCP proxy), A2A peer agents, and development-mode browser debugging.
+Packlama runs a localhost Axum HTTP, SSE, UI Bridge & Native A2A server on `127.0.0.1:11420` (automatically falling back across `11420–11429` if port `11420` is occupied) for the `cui` CLI (`v0.3.3`, `< 5ms` deterministic subcommands & isolated `cui chat`), `cui mcp` (22-tool MCP proxy), A2A peer agents, and development-mode browser debugging.
 
 > **No static web frontend on `:11420`:** Release builds do not mount static assets on the API server. Opening `http://127.0.0.1:11420` directly in a browser returns `401 Unauthorized`.
 
@@ -49,7 +49,7 @@ All routes below require `Authorization: Bearer <token>` from `~/.colima-ui/api_
 |--------|----------|-------------|
 | `GET` | `/api/ui/state` | Live UI state snapshot (`page`, `section`, theme, Desktop bridge connection status, and instance/container/K8s summary) |
 | `POST` | `/api/ui/navigate` | Navigate the active Desktop/Browser UI across all 17 pages plus `ai-chat` drawer (`{page, section?, toast?}`); emits `ui-navigate` over Tauri events & SSE |
-| `GET` | `/.well-known/agent.json` | ColimaUI `v0.3.3` A2A Agent Card (version, capabilities, skills, `/a2a` endpoint, Bearer auth metadata) |
+| `GET` | `/.well-known/agent.json` | Packlama `v0.3.3` A2A Agent Card (version, capabilities, skills, `/a2a` endpoint, Bearer auth metadata) |
 | `POST` | `/a2a` | Native A2A JSON-RPC 2.0 endpoint supporting `message/send`, `tasks/send`, `tasks/get`, and `tasks/cancel` |
 
 ### A2A Session Isolation (`colima-a2a-default-session`) & Live Mirroring

@@ -12,7 +12,7 @@
    *
    * # What this component may not claim
    *
-   * Coverage belongs to the user's Falco rules, not to ColimaUI. Nothing here
+   * Coverage belongs to the user's Falco rules, not to Packlama. Nothing here
    * says "you are protected", "no threats found", or anything else that implies
    * this app is doing the detecting.
    */
@@ -228,7 +228,7 @@
       <p>
         {t("falco.missing_body", {
           default:
-            "ColimaUI shows runtime events; Falco produces them. It runs inside the Linux VM, not on macOS. The knowledge base has an install guide for Colima.",
+            "Packlama shows runtime events; Falco produces them. It runs inside the Linux VM, not on macOS. The knowledge base has an install guide for Colima.",
         })}
       </p>
     {:else if falco.status === "not_falco"}
@@ -259,7 +259,7 @@
       <p>
         {t("falco.output_body", {
           default:
-            "Falco is watching your system — ColimaUI just cannot read its output. Enable JSON file output in falco.yaml to see events here.",
+            "Falco is watching your system — Packlama just cannot read its output. Enable JSON file output in falco.yaml to see events here.",
         })}
       </p>
     {:else}

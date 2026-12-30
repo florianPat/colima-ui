@@ -2,7 +2,7 @@
 //!
 //! Produces deterministic calibrated `CHOICE`, `SCORE`, and `NOUL` (including optional
 //! 2-key `{true, false}` criteria) classifications with strictly `output_tokens: 0`
-//! (no prose generation). Powers ColimaUI `why-stopped`, `self-heal` risk gating, and
+//! (no prose generation). Powers Packlama `why-stopped`, `self-heal` risk gating, and
 //! GraphQL-vs-AI routing decisions.
 
 use std::path::{Path, PathBuf};
@@ -235,7 +235,7 @@ fn score_text_overlap(state_lower: &str, instr_lower: &str, criterion: &Decision
         }
     }
 
-    // Domain heuristics for common ColimaUI triage states (EN + VI folded).
+    // Domain heuristics for common Packlama triage states (EN + VI folded).
     if (c_key.contains("oom") || c_desc.contains("oom") || c_desc.contains("memory"))
         && (state_folded.contains("137") || state_folded.contains("oom") || state_folded.contains("out of memory"))
     {
@@ -531,7 +531,7 @@ impl std::fmt::Debug for ActiveDecisionSlot {
 
 /// Zero-restart hot-swappable `DecisionEvaluationService` backed by native `gap-s1`
 /// (`LayaCandle`, `LayaServe`, `Jev`, `JevLts`, `GeminiDecision1`, `GeminiDecisions`,
-/// `ReceptronLaya`, `HttpSidecar`) or ColimaUI's local calibrated fallback (`output_tokens == 0`).
+/// `ReceptronLaya`, `HttpSidecar`) or Packlama's local calibrated fallback (`output_tokens == 0`).
 #[derive(Debug, Clone)]
 pub struct HotSwappableDecisionService {
     slot: Arc<RwLock<ActiveDecisionSlot>>,

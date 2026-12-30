@@ -1,6 +1,6 @@
 //! Read Falco's output and make it legible next to the containers it is about.
 //!
-//! # ColimaUI is a front end for Falco, not a competitor to it
+//! # Packlama is a front end for Falco, not a competitor to it
 //!
 //! Nothing here detects anything. Falco (CNCF, Apache-2.0) does the detecting,
 //! with eBPF, a team far larger than ours, and rules maintained against real
@@ -63,7 +63,7 @@ pub enum FalcoStatus {
     /// enum exists rather than a boolean.
     RunningWithoutRules,
     /// Running with rules, but not writing JSON events anywhere this app can
-    /// read. Falco is protecting the user; ColimaUI just cannot show it.
+    /// read. Falco is protecting the user; Packlama just cannot show it.
     OutputNotConfigured,
     /// Running, has rules, and events are readable.
     Ready,

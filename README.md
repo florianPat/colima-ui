@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="src-tauri/icons/128x128@2x.png" width="128" height="128" alt="ColimaUI" />
+  <img src="src-tauri/icons/128x128@2x.png" width="128" height="128" alt="Packlama" />
 </p>
 
-<h1 align="center">ColimaUI</h1>
+<h1 align="center">Packlama</h1>
 
 <p align="center">
-  A fork of <a href="https://github.com/vnknowledge2014/colima-ui">vnknowledge2014/colima-ui</a> that also runs the krun stack.
+  A fork of <a href="https://github.com/vnknowledge2014/colima-ui">ColimaUI</a> that brings its own fast Docker VM, the krun stack.
 </p>
 
 <p align="center">
@@ -13,8 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/vnknowledge2014/colima-ui/releases/latest"><img src="https://img.shields.io/github/v/release/vnknowledge2014/colima-ui?style=flat-square&color=blue" alt="Latest Release" /></a>
-  <a href="https://github.com/vnknowledge2014/colima-ui/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/vnknowledge2014/colima-ui/ci.yml?branch=main&style=flat-square&label=CI" alt="CI" /></a>
+  <a href="https://github.com/florianPat/colima-ui/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/florianPat/colima-ui/ci.yml?branch=main&style=flat-square&label=CI" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Tauri-v2-orange?style=flat-square" alt="Tauri v2" />
   <img src="https://img.shields.io/badge/Svelte-5-ff3e00?style=flat-square" alt="Svelte 5" />
   <img src="https://img.shields.io/badge/Rust-2021-dea584?style=flat-square" alt="Rust" />
@@ -26,37 +25,12 @@
 
 ## 📥 Download
 
-Grab the latest release from [**GitHub Releases**](https://github.com/vnknowledge2014/colima-ui/releases/latest):
+Apple Silicon and macOS 27.3 or newer: `Packlama_*_aarch64.dmg` from
+[**GitHub Releases**](https://github.com/florianPat/colima-ui/releases/latest). The first release is in preparation.
 
-| Platform | File | Architecture |
-|----------|------|--------------|
-| **macOS** (Apple Silicon) | `ColimaUI_*_aarch64.dmg` | M1 / M2 / M3 / M4 |
-| **macOS** (Intel) | `ColimaUI_*_x64.dmg` | x86_64 |
-| **Linux** (Debian/Ubuntu) | `ColimaUI_*_amd64.deb` | x86_64 |
-| **Linux** (Universal) | `ColimaUI_*_amd64.AppImage` | x86_64 |
-| **Standalone Unified CLI, A2A & MCP (`cui`)** | `cui-{aarch64-apple-darwin,x86_64-apple-darwin,x86_64-unknown-linux-gnu}.tar.gz` | macOS ARM64 / Intel, Linux x86_64 |
-| **Backward-Compatible CLI Alias (`colimaui`)** | `colimaui-{aarch64-apple-darwin,x86_64-apple-darwin,x86_64-unknown-linux-gnu}.tar.gz` | macOS ARM64 / Intel, Linux x86_64 |
-
-### 🍺 macOS (Apple Silicon) — Community-Signed Homebrew Cask
-
-Official GitHub Release DMGs are currently unsigned. For a signed and Apple-notarized Apple Silicon build (including the bundled `cui` CLI), you can use the community-maintained tap by [@georgeharker](https://github.com/georgeharker/homebrew-colima-ui):
-
-```bash
-brew install --cask georgeharker/colima-ui/colima-ui
-```
-
-- Builds unmodified upstream release tags pinned by commit SHA using a split no-secrets build + isolated sign/notarize workflow, with GitHub build-provenance attestations verifiable via `gh attestation verify ColimaUI_<version>_aarch64.dmg -R georgeharker/homebrew-colima-ui`.
-- Apple Silicon (`arm64`) only; updates are managed by Homebrew (`brew upgrade --cask colima-ui`). Intel Macs and Linux users should use the direct downloads above.
-
-> **macOS Gatekeeper & Provenance:** Pre-built direct DMGs are currently unsigned.
-> Every direct release artifact (DMG, DEB, AppImage, and `cui`/`colimaui` archive)
-> carries a free GitHub build-provenance attestation verifiable via
-> `gh attestation verify <file> -R vnknowledge2014/colima-ui`. If macOS shows
-> *"ColimaUI.app is damaged and can't be opened"*, open **System Settings →
-> Privacy & Security** and click **Open Anyway**, or run
-> `xattr -cr /Applications/ColimaUI.app` after dragging the app to Applications.
-> This removes the download quarantine flag and is only needed for downloaded
-> builds, not locally compiled apps.
+The app is not notarized by Apple. If macOS blocks the first start, allow it in **System Settings → Privacy & Security →
+Open Anyway**. Without administrator rights, put it into a folder named `Applications` in your home folder; from there it
+also updates itself without a password.
 
 > **Local API & Dev Browser Mode:** Port `11420` (fallback `11420–11429`) hosts
 > the **Bearer-authenticated REST & SSE API** used by the `cui` CLI and local AI
@@ -94,7 +68,7 @@ brew install --cask georgeharker/colima-ui/colima-ui
 
 ### 🤖 Dual-Surface CLI-First (`cui` `v0.3.3`), Native A2A & 22-Tool MCP Server
 
-ColimaUI `v0.3.3` pairs its in-app **Command Center AI** (`AiChatPanel` + `agentCore.ts` + Internal Skills) with an external **CLI-First control plane (`cui`, with `colimaui` preserved as a backward-compatible alias)**, sharing **130 symmetric App Event Bus actions** (`62 SAFE` + `68` mutating) 1-for-1 between `src/lib/aiEventBus.ts` and `src-tauri/src/commands/agent_loop.rs`. Every direct `cui` subcommand executes in `< 5ms` over localhost HTTP (`127.0.0.1:11420..11429`) when ColimaUI Desktop is open, and **automatically falls back to standalone native Rust execution** when Desktop is closed. Passing `--json` in any position emits `{"ok": true, "data": ...}` or `{"ok": false, "error": "..."}`:
+Packlama `v0.3.3` pairs its in-app **Command Center AI** (`AiChatPanel` + `agentCore.ts` + Internal Skills) with an external **CLI-First control plane (`cui`, with `colimaui` preserved as a backward-compatible alias)**, sharing **130 symmetric App Event Bus actions** (`62 SAFE` + `68` mutating) 1-for-1 between `src/lib/aiEventBus.ts` and `src-tauri/src/commands/agent_loop.rs`. Every direct `cui` subcommand executes in `< 5ms` over localhost HTTP (`127.0.0.1:11420..11429`) when Packlama Desktop is open, and **automatically falls back to standalone native Rust execution** when Desktop is closed. Passing `--json` in any position emits `{"ok": true, "data": ...}` or `{"ok": false, "error": "..."}`:
 
 ```bash
 # 20 deterministic < 5ms subcommand domains (+ `chat` and `mcp` = 22 subcommands):
@@ -117,7 +91,7 @@ cui "Inspect K8s pod health" --provider openai-compatible --model deepseek-chat 
 
 **Native HTTP A2A Protocol (`/.well-known/agent.json` & `/a2a`)** — Exposes a Bearer-authenticated (`~/.colima-ui/api_token`, `0600`) A2A Agent Card at `GET /.well-known/agent.json` and JSON-RPC 2.0 endpoint at `POST /a2a` (`message/send`, `tasks/send`, `tasks/get`, `tasks/cancel`), keeping `GET /api/health` as the only public unauthenticated route and isolating automated sessions to `colima-a2a-default-session`.
 
-**Native MCP Stdio Server (`cui mcp` or `colimaui mcp`)** — Exposes **22 typed JSON-RPC 2.0 MCP tools** (`colima_list_instances`, `colima_instance_action`, `docker_list_containers`, `docker_container_action`, `docker_container_logs`, `docker_list_images`, `docker_pull_image`, `docker_list_volumes`, `docker_list_networks`, `compose_list_projects`, `k8s_list_pods`, `k8s_cluster_status`, `environment_resolutions`, `system_diagnostics`, `colima_ai_ask`, `security_scan_image`, `compose_diagnose_autofix`, `lima_manage`, `colima_config`, `kb_memories`, `chat_sessions`, `ui_navigate`). Automatically proxies via `127.0.0.1:<api_port>` when ColimaUI Desktop is open, or executes directly via native fallback when Desktop is closed:
+**Native MCP Stdio Server (`cui mcp` or `colimaui mcp`)** — Exposes **22 typed JSON-RPC 2.0 MCP tools** (`colima_list_instances`, `colima_instance_action`, `docker_list_containers`, `docker_container_action`, `docker_container_logs`, `docker_list_images`, `docker_pull_image`, `docker_list_volumes`, `docker_list_networks`, `compose_list_projects`, `k8s_list_pods`, `k8s_cluster_status`, `environment_resolutions`, `system_diagnostics`, `colima_ai_ask`, `security_scan_image`, `compose_diagnose_autofix`, `lima_manage`, `colima_config`, `kb_memories`, `chat_sessions`, `ui_navigate`). Automatically proxies via `127.0.0.1:<api_port>` when Packlama Desktop is open, or executes directly via native fallback when Desktop is closed:
 
 - **Claude Desktop** (`claude_desktop_config.json`), **Cursor** (`~/.cursor/mcp.json`), **Antigravity** (`~/.gemini/antigravity/mcp_config.json`), **Windsurf** (`~/.codeium/windsurf/mcp_config.json`):
   ```json
@@ -257,7 +231,7 @@ colima-ui/
 ## 🔄 CI/CD & Releases
 
 - **CI** (`.github/workflows/ci.yml`) — ESLint, TypeScript, `svelte-check`, CSS token & i18n gates, Vitest unit suite, `cargo check` + `cargo clippy` (macOS ARM64/x86, Linux), `cargo test --lib`, and frontend build verification
-- **Release** (`.github/workflows/release.yml`) — Builds the tag that `scripts/release.sh X.Y.Z` creates (Apple Silicon only), signs the update and publishes the release. See [docs/releasing.md](docs/releasing.md)
+- **Release** (`.github/workflows/release.yml`) — Started by hand on `main`: semantic-release takes version and notes from the commits, the workflow builds for Apple Silicon, signs the update and publishes. See [docs/releasing.md](docs/releasing.md)
 
 ---
 

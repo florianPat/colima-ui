@@ -202,7 +202,7 @@ Higher-level orchestration (currently lightweight):
 ### mcp.rs
 - Implements a native JSON-RPC 2.0 Model Context Protocol (MCP) server over `stdin`/`stdout` (`cui mcp` and `colimaui mcp`)
 - Exposes **22 typed MCP tools**: `colima_list_instances`, `colima_instance_action`, `docker_list_containers`, `docker_container_action`, `docker_container_logs`, `docker_list_images`, `docker_pull_image`, `docker_list_volumes`, `docker_list_networks`, `compose_list_projects`, `k8s_list_pods`, `k8s_cluster_status`, `environment_resolutions`, `system_diagnostics`, `colima_ai_ask` (`session_id` defaulting to `"colima-a2a-default-session"`, `allow_actions`, `mirror_ui`), `security_scan_image`, `compose_diagnose_autofix`, `lima_manage`, `colima_config`, `kb_memories`, `chat_sessions`, and `ui_navigate`
-- Proxies seamlessly to the live Desktop backend via `127.0.0.1:<api_port>` + `~/.colima-ui/api_token` when ColimaUI Desktop is running, and automatically falls back to direct native execution when Desktop is closed
+- Proxies seamlessly to the live Desktop backend via `127.0.0.1:<api_port>` + `~/.colima-ui/api_token` when Packlama Desktop is running, and automatically falls back to direct native execution when Desktop is closed
 
 ### crash.rs
 - Installs a process-wide panic hook routed through `redact::redact` before persisting crash reports (`0600`, max 20 retained files) under `~/.colima-ui/crashes`, ensuring API keys or URL query secrets in panic strings are scrubbed on disk

@@ -2,12 +2,12 @@
 
 ## Symptom
 
-ColimaUI reports `colima: command not found`, or the Setup page shows Colima as
+Packlama reports `colima: command not found`, or the Setup page shows Colima as
 **Missing**. Nothing on the Instances page loads.
 
 ## Cause
 
-Colima is a separate command-line tool. ColimaUI is a front end for it — it does
+Colima is a separate command-line tool. Packlama is a front end for it — it does
 not bundle the VM runtime, so Colima has to be on your `PATH` before anything
 works. Launching the app from Finder or the Dock also gives it a shorter `PATH`
 than your shell has, so a Colima installed under a non-standard prefix can be
@@ -38,7 +38,7 @@ colima version
 colima status
 ```
 
-If `colima version` works in your terminal but ColimaUI still says Missing,
+If `colima version` works in your terminal but Packlama still says Missing,
 Colima is installed outside the directories the app searches. Symlink it into
 `/usr/local/bin` and restart the app:
 

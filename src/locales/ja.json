@@ -1,6 +1,6 @@
 {
   "getting_started": {
-    "title": "Colima UI へようこそ",
+    "title": "Packlama へようこそ",
     "language_select": "言語を選択",
     "next": "次へ",
     "subtitle": "Your cross-platform graphical interface for managing Colima instances, Docker containers, Kubernetes clusters, and Linux VMs.",
@@ -81,7 +81,7 @@
   "settings": {
     "title": "設定",
     "language": "言語",
-    "subtitle": "Configure ColimaUI, AI behavior, and resources",
+    "subtitle": "Configure Packlama, AI behavior, and resources",
     "appearance": "Appearance",
     "language_desc": "Change the application language",
     "migration_domains_title": "エンジン移行とローカルドメイン",
@@ -115,7 +115,7 @@
     "ai_panel_title": "AI アシスタント",
     "privacy_title": "プライバシーとテレメトリ",
     "updates_title": "アップデート",
-    "about_title": "ColimaUI について",
+    "about_title": "Packlama について",
     "extensions": {
       "title": "宣言的拡張パック",
       "desc": "スキーマ検証済みの YAML/JSON パックを GraphProtocol 経由で安全に実行します（任意のスクリプト/WASM は実行しません）。",
@@ -156,7 +156,7 @@
       "installing": "インストール中…",
       "relink_btn": "cui CLI を再リンク",
       "install_btn": "cui CLI をインストール",
-      "translocated_warn": "macOS App Translocation が検出されました。ColimaUI.app を /Applications に移動して再起動してください。",
+      "translocated_warn": "macOS App Translocation が検出されました。Packlama.app を /Applications に移動して再起動してください。",
       "active_path": "有効なバイナリ",
       "copy_cmd": "コピー",
       "installed_toast": "{path} に `cui` CLI シンボリックリンクを作成しました",
@@ -322,7 +322,7 @@
     "empty_text": "「Run」をクリックしてイメージからコンテナを起動します。",
     "open_terminal": "ターミナルを開く",
     "open_interactive_terminal": "対話型ターミナルを開く (PTY)",
-    "terminal_desktop_only": "対話型 PTY ターミナルには ColimaUI デスクトップアプリが必要です。",
+    "terminal_desktop_only": "対話型 PTY ターミナルには Packlama デスクトップアプリが必要です。",
     "why_stopped": {
       "analyzing": "コンテナ停止の原因を分析中...",
       "label": "停止理由",
@@ -670,7 +670,7 @@
       "dashboard_health_title": "ランタイムヘルスチェック",
       "dashboard_health_prompt": "クラスタとランタイムの健全性を検査",
       "environment_resolutions_title": "パス解決を確認",
-      "environment_resolutions_prompt": "ColimaUI の環境解決 (COLIMA_HOME、DOCKER_HOST、LIMA_HOME、PATH) を確認",
+      "environment_resolutions_prompt": "Packlama の環境解決 (COLIMA_HOME、DOCKER_HOST、LIMA_HOME、PATH) を確認",
       "environment_duality_title": "シェル環境とアプリ環境を比較",
       "environment_duality_prompt": "シェル環境変数とこの GUI アプリの実行環境の差異を説明"
     },
@@ -762,9 +762,9 @@
       "system_overview": "システム概要",
       "system_overview_prompt": "システム状態、アクティブなインスタンス、コンテナの概要を表示",
       "inspect_env_resolutions": "解決レコードを確認",
-      "inspect_env_resolutions_prompt": "COLIMA_HOME、DOCKER_HOST、LIMA_HOME の ColimaUI 環境解決を確認",
+      "inspect_env_resolutions_prompt": "COLIMA_HOME、DOCKER_HOST、LIMA_HOME の Packlama 環境解決を確認",
       "compare_shell_env": "シェル環境を比較",
-      "compare_shell_env_prompt": "シェル環境変数と ColimaUI 実行環境を比較"
+      "compare_shell_env_prompt": "シェル環境変数と Packlama 実行環境を比較"
     },
     "mode_toggle_label": "AI 実行モード",
     "mode_ask": "質問",
@@ -826,7 +826,7 @@
     "instructions": "Open a new SSH session to a running instance.",
     "docker_containers": "Docker コンテナ",
     "desktop_only_title": "デスクトップアプリが必要です",
-    "desktop_only_desc": "対話型 PTY ターミナルセッションはネイティブ Tauri IPC 経由で動作するため、ColimaUI デスクトップアプリが必要です。"
+    "desktop_only_desc": "対話型 PTY ターミナルセッションはネイティブ Tauri IPC 経由で動作するため、Packlama デスクトップアプリが必要です。"
   },
   "compose": {
     "diagnose": {
@@ -890,7 +890,7 @@
     "gate": {
       "badge": "PRO",
       "badge_teams": "TEAMS",
-      "default_desc": "これは ColimaUI Pro の機能です。",
+      "default_desc": "これは Packlama Pro の機能です。",
       "free_note": "現在使っている機能は商用利用を含めすべて無料のままです。Pro は任意です。",
       "dismiss": "後で",
       "learn_more": "詳細を見る",
@@ -900,7 +900,7 @@
   },
   "telemetry": {
     "consent": {
-      "title": "ColimaUI の改善にご協力を",
+      "title": "Packlama の改善にご協力を",
       "body": "どの機能を改善すべきか把握するため、匿名の利用イベントを共有します。コンテナ名・パス・環境変数・チャット内容・キーは一切含みません。",
       "default_off": "オンにしない限り無効で、設定でいつでも変更できます。",
       "decline": "いいえ",
@@ -957,9 +957,9 @@
     "network_hint": "GitHub に接続できませんでした。ネットワーク接続またはプロキシ設定（HTTPS_PROXY / SSL_CERT_FILE）を確認するか、GitHub Releases から手動でダウンロードしてください。",
     "open_releases": "GitHub Releases を開く",
     "up_to_date_version": "最新バージョンです (v{version})。",
-    "app_title": "ColimaUI {from} → {to}",
-    "app_effect": "ColimaUI が再起動します。コンテナは動作し続けます。",
-    "app_needs_admin": "ColimaUI はお使いのアカウントでは変更できないフォルダにあるため、macOS が管理者のパスワードを求めます。パスワードなしで更新するには、ColimaUI を終了し、ホームフォルダに「Applications」という名前のフォルダを用意してそこにコピーし、そこから開いてください。",
+    "app_title": "Packlama {from} → {to}",
+    "app_effect": "Packlama が再起動します。コンテナは動作し続けます。",
+    "app_needs_admin": "Packlama はお使いのアカウントでは変更できないフォルダにあるため、macOS が管理者のパスワードを求めます。パスワードなしで更新するには、Packlama を終了し、ホームフォルダに「Applications」という名前のフォルダを用意してそこにコピーし、そこから開いてください。",
     "no_notes": "このリリースにはリリースノートがありません。",
     "skip": "このバージョンをスキップ",
     "later": "後で",
@@ -983,7 +983,7 @@
     "containers_unknown": "実行中のコンテナを取得できませんでした。再起動ポリシーが always または unless-stopped のコンテナだけが自動で再開します。",
     "containers_stay": "停止したまま、手動で起動が必要 ({count})",
     "containers_return": "自動で再開 ({count})",
-    "running_hint": "このウィンドウを閉じても、ColimaUI を終了しても、更新は続きます。",
+    "running_hint": "このウィンドウを閉じても、Packlama を終了しても、更新は続きます。",
     "done_hint": "VM はバージョン {version} で動作しています。再起動ポリシーのないコンテナは手動で起動してください。",
     "step_checks": "要件を確認",
     "step_copy": "ファイルをコピー",
@@ -999,7 +999,7 @@
     "fail_other": "インストールが予期せず停止しました (終了コード {code})。",
     "auto": "アップデートを自動的に確認",
     "auto_hint": "起動時と 1 日 1 回確認します。確認時に IP アドレスが GitHub に伝わります。",
-    "no_key": "このビルドには更新用の鍵がないため、ColimaUI は自動更新できません。新しいバージョンは GitHub にあります。"
+    "no_key": "このビルドには更新用の鍵がないため、Packlama は自動更新できません。新しいバージョンは GitHub にあります。"
   },
   "topology": {
     "title": "トポロジー",
@@ -1249,11 +1249,11 @@
     "settings_title": "通知",
     "settings_description": "転送はバックグラウンドで続きます。完了時にオペレーティングシステムへ通知できるので、アプリに戻らなくても分かります。",
     "os_enabled": "転送の完了を通知する",
-    "os_hint": "ColimaUI のウィンドウが背面にあるときのみ、転送が終わったことだけを通知します。ファイルパスやエラー内容は含みません。",
+    "os_hint": "Packlama のウィンドウが背面にあるときのみ、転送が終わったことだけを通知します。ファイルパスやエラー内容は含みません。",
     "os_desktop_only": "システム通知にはデスクトップ版が必要です。ブラウザではサイドバーのベルに同じ内容が表示されます。",
     "announcement_link": "詳細",
     "announcements_enabled": "リリースノートとセキュリティ勧告を表示する",
-    "announcements_hint": "ColimaUI は数時間ごとに GitHub 上のファイルを確認します。あなたに関する情報は送信されませんが、そのリクエスト自体が IP アドレスと時刻を GitHub に伝えます。オフにするとリクエスト自体を行いません。"
+    "announcements_hint": "Packlama は数時間ごとに GitHub 上のファイルを確認します。あなたに関する情報は送信されませんが、そのリクエスト自体が IP アドレスと時刻を GitHub に伝えます。オフにするとリクエスト自体を行いません。"
   },
   "volumes": {
     "prune_title": "未使用の匿名ボリュームを削除しますか？",
@@ -1295,7 +1295,7 @@
     "level_l3": "厳格",
     "reload": "イメージを再読み込み",
     "scanner_missing": "Trivy がインストールされていません",
-    "scanner_missing_text": "ColimaUI は Trivy を同梱せず呼び出します。脆弱性データベースだけで約 1.2 GB あり、毎日更新されます。",
+    "scanner_missing_text": "Packlama は Trivy を同梱せず呼び出します。脆弱性データベースだけで約 1.2 GB あり、毎日更新されます。",
     "no_images": "スキャンできるローカルイメージがありません",
     "no_images_text": "イメージを pull またはビルドしてから戻ってください。",
     "images_load_failed": "ローカルイメージを読み込めませんでした",
@@ -1413,7 +1413,7 @@
     "detonation_heading": "イメージを実行して観察する",
     "detonation_lead": "スキャンはイメージの中身を示します。ここでは実行時の挙動を示します — 終了後に破棄される専用インスタンス内で。",
     "falco_heading": "いま何が起きているか",
-    "falco_lead": "Falco が検知したランタイムイベントを、普段使っている compose サービス名に対応付けて表示します。検知は Falco が行い、ColimaUI はその報告を読むだけです。",
+    "falco_lead": "Falco が検知したランタイムイベントを、普段使っている compose サービス名に対応付けて表示します。検知は Falco が行い、Packlama はその報告を読むだけです。",
     "status_scanning": "scanning…",
     "status_failed": "scan failed",
     "status_unscanned": "not scanned",
@@ -1512,7 +1512,7 @@
     "desc": "Falco がコンテナ上で検知した内容を、コンテナ ID ではなく compose サービス名で表示し、高優先度のイベントはアラートとして通知します。",
     "example": "例",
     "missing_title": "Falco がインストールされていません",
-    "missing_body": "ランタイムイベントを表示するのは ColimaUI ですが、生成するのは Falco です。Falco は macOS ではなく Linux VM 内で動作します。ナレッジバンクに Colima 向けの導入手順があります。",
+    "missing_body": "ランタイムイベントを表示するのは Packlama ですが、生成するのは Falco です。Falco は macOS ではなく Linux VM 内で動作します。ナレッジバンクに Colima 向けの導入手順があります。",
     "not_falco_title": "これは別の「falco」です",
     "not_falco_body": "falco という名前のプログラムは見つかりましたが、CNCF のランタイムセキュリティツールではありません。同名の Fastly VCL リンターの可能性が高いです。Homebrew で入れると誤ったほうが入ります。",
     "installed_title": "Falco はインストール済みですが動作していません",
@@ -1520,7 +1520,7 @@
     "norules_title": "Falco はルールを 1 つも読み込まずに動作しています",
     "norules_body": "動作しており一見正常ですが、ルールがないため何も検知していません。下の一覧が空でも「何も起きていない」という意味ではありません。",
     "output_title": "Falco は動作していますが、イベントをファイルに書き出していません",
-    "output_body": "Falco はシステムを監視しています。ColimaUI がその出力を読めないだけです。falco.yaml で JSON ファイル出力を有効にすると、ここに表示されます。",
+    "output_body": "Falco はシステムを監視しています。Packlama がその出力を読めないだけです。falco.yaml で JSON ファイル出力を有効にすると、ここに表示されます。",
     "ready_title": "Falco からイベントを読み取り中",
     "ready_body": "検知範囲はあなたの Falco ルール次第です — 現在 {count} 件を読み込み中。",
     "start": "読み取り開始",
@@ -1543,7 +1543,7 @@
   },
   "docker": {
     "unsupported_runtime": "{runtime} ランタイムはサポートされていません ({profiles})",
-    "unsupported_runtime_hint": "ColimaUI には Docker ランタイムが必要です。プロファイルを停止して `colima start --runtime docker` を実行してください"
+    "unsupported_runtime_hint": "Packlama には Docker ランタイムが必要です。プロファイルを停止して `colima start --runtime docker` を実行してください"
   },
   "fake": {
     "greeting": "Hello {name}!",
@@ -1815,7 +1815,7 @@
     "router_label": "System-1 Router v2",
     "router_desc": "ローカル較正済みまたはリモート /v1/systemone・Gemini Decisions v2 を選択",
     "router_save_btn": "保存",
-    "router_saved_toast": "System-1 Router v2 ({provider}) を保存しました — ColimaUI を再起動して適用",
+    "router_saved_toast": "System-1 Router v2 ({provider}) を保存しました — Packlama を再起動して適用",
     "refresh": "更新",
     "loading_status": "GraphProtocol ゲートウェイの状態を読み込み中…",
     "status_unavailable": "GAP ゲートウェイの状態を取得できません。",
@@ -1853,7 +1853,7 @@
     "model_c_label": "モデル C — Local Unix Socket",
     "model_b_label": "モデル B — Serverless Stdio",
     "copy_toml": "コピー",
-    "restart_required_toast": "{setting} を保存しました — ColimaUI を再起動して適用",
+    "restart_required_toast": "{setting} を保存しました — Packlama を再起動して適用",
     "endpoints_label": "エンドポイントをコピー",
     "copy_endpoint": "{path} をコピー",
     "copied_toast": "{label} をクリップボードにコピーしました",
@@ -1956,7 +1956,7 @@
     },
     "clients": {
       "title": "エージェント・クライアント設定",
-      "subtitle": "MCP、GraphQL、AG-UI v1.0、A2A v1.0、CLI を ColimaUI ローカル GAP ゲートウェイへ接続します。",
+      "subtitle": "MCP、GraphQL、AG-UI v1.0、A2A v1.0、CLI を Packlama ローカル GAP ゲートウェイへ接続します。",
       "copy_btn": "コピー",
       "stdio_mcp_title": "Stdio MCP (`cui mcp`)",
       "stdio_mcp_desc": "Claude Desktop、Cursor 等の MCP ホスト向け 5 つの静的メタツール (<= 1,200 トークン)。",
@@ -2270,10 +2270,10 @@
     "phase_data": "データ",
     "phase_done": "完了",
     "check_title": "この Mac で Docker をセットアップ",
-    "check_intro": "ColimaUI は VM パッケージをホームフォルダにインストールします。管理者パスワードは不要で、他の Docker は変更されません。",
+    "check_intro": "Packlama は VM パッケージをホームフォルダにインストールします。管理者パスワードは不要で、他の Docker は変更されません。",
     "found": "検出: {engines}。次の手順でデータをコピーできます。",
     "free": "空き容量 {free} GB、15 GB 以上が必要です。",
-    "no_docker": "docker コマンドがありません。ColimaUI が Homebrew でインストールできます。",
+    "no_docker": "docker コマンドがありません。Packlama が Homebrew でインストールできます。",
     "install_docker": "docker をインストール",
     "vm_size": "VM: CPU {cpus} 個、メモリ {memory} GB、ディスク最大 {disk} GB",
     "cpus": "CPU",
@@ -2282,10 +2282,10 @@
     "autostart": "ログイン時に VM を起動",
     "installed_title": "VM は実行中です",
     "install_title": "VM パッケージをインストール中",
-    "restart_hint": "新しい VM に接続するため、ColimaUI は一度再起動します。",
-    "running_hint": "数分かかります。ColimaUI を終了しても続きます。",
+    "restart_hint": "新しい VM に接続するため、Packlama は一度再起動します。",
+    "running_hint": "数分かかります。Packlama を終了しても続きます。",
     "data_title": "既存の Docker データをコピー",
-    "copying_hint": "ColimaUI を終了してもコピーは続きます。",
+    "copying_hint": "Packlama を終了してもコピーは続きます。",
     "copy_interrupted": "コピーが中断されました。もう一度確認して残りをコピーしてください。",
     "copy_partly": "一部がコピーされませんでした。不足分はログにあります。もう一度確認して残りをコピーできます。",
     "copy_done": "データをコピーしました。",
@@ -2303,7 +2303,7 @@
     "activate_hint": "ターミナルの docker コマンドで新しい VM を使いますか？docker context use でいつでも戻せます。",
     "done_hint": "ターミナルの docker コマンドは新しい VM を使います。",
     "start": "セットアップ",
-    "restart": "ColimaUI を再起動",
+    "restart": "Packlama を再起動",
     "skip": "スキップ",
     "check_again": "もう一度確認",
     "show_plan": "コピーする内容を表示",
@@ -2361,7 +2361,7 @@
     "keep": "VM を残す",
     "copy_back": "別の Docker にデータをコピー",
     "tools": "上に表示された Homebrew パッケージも削除します。独自の docker コマンドを持たない別のエンジンで docker を使う場合はオフにしてください。",
-    "app_hint": "ColimaUI 自体は残ります。削除するには、後で終了してゴミ箱に移動してください。",
+    "app_hint": "Packlama 自体は残ります。削除するには、後で終了してゴミ箱に移動してください。",
     "no_target": "他の Docker が見つかりません。先に Docker Desktop または別のエンジンをインストールして起動してください。",
     "copy_hint": "ボリュームとイメージをコピーします。コピー先の Docker が起動している必要があります。先にこの VM のコンテナを停止してください。停止しないとそのボリュームはスキップされます。",
     "copy_to": "コピー先",

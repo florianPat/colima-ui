@@ -1628,7 +1628,7 @@ mod tests {
         let dir = make_temp_dir("jws");
         let store = GapReceiptStore::new_in_dir(&dir).expect("init store");
         let payload = serde_json::json!({
-            "name": "ColimaUI GAP",
+            "name": "Packlama GAP",
             "protocolVersion": "1.0",
             "capabilities": { "streaming": true }
         });

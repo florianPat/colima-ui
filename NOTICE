@@ -1,5 +1,5 @@
-ColimaUI
-Copyright (c) 2026 vnknowledge2014
+Packlama
+A fork of ColimaUI (https://github.com/vnknowledge2014/colima-ui), Copyright (c) 2026 vnknowledge2014
 
 This product is licensed under the MIT License (see LICENSE).
 
@@ -7,10 +7,10 @@ The app icon is a new drawing based on the Colima logo by Daniel Hodvogner (abio
 
 ---
 
-Third-party tools ColimaUI drives but does NOT distribute
+Third-party tools Packlama drives but does NOT distribute
 --------------------------------------------------------
 
-ColimaUI detects and runs tools already installed on the user's machine. It
+Packlama detects and runs tools already installed on the user's machine. It
 ships none of their binaries, so no redistribution obligation attaches to them.
 They are named here because the app depends on their behaviour:
 
@@ -30,7 +30,7 @@ identifier is a fact rather than a work:
 - CIS Docker Benchmark — © Center for Internet Security. Referenced by section
   number only. The free PDF is licensed CC BY-NC-SA 4.0, which this project does
   not rely on: no CIS text is reproduced, adapted, or paraphrased here.
-  "CIS Benchmarks" is a trademark of the Center for Internet Security. ColimaUI
+  "CIS Benchmarks" is a trademark of the Center for Internet Security. Packlama
   is not certified by, affiliated with, or endorsed by CIS.
 
 - Docker Bench for Security — Apache License 2.0. Consulted for the numbering of
@@ -40,6 +40,6 @@ identifier is a fact rather than a work:
 The OWASP Docker Top 10 (CC BY-NC-SA 4.0), the OWASP Container Security
 Verification Standard (CC BY-SA 4.0) and NIST SP 800-190 informed the shape of
 this work. Nothing currently shipped references or reproduces them; the idea of
-graded verification levels is acknowledged, but ColimaUI's L1/L2/L3 definitions
+graded verification levels is acknowledged, but Packlama's L1/L2/L3 definitions
 are its own. If a future rule cites one of them, this file is where that is
 recorded.

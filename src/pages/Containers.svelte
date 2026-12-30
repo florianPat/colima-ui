@@ -81,7 +81,7 @@
       globalToast(
         "info",
         t("containers.terminal_desktop_only", {
-          default: "Interactive PTY terminal requires the ColimaUI Desktop app.",
+          default: "Interactive PTY terminal requires the Packlama Desktop app.",
         }),
       );
       return;
@@ -1203,7 +1203,7 @@
                 {#if isRunning}
                   <button
                     class="btn btn-ghost btn-icon vtable-actions-secondary"
-                    data-tooltip={isTauri() ? t('containers.open_terminal', { default: 'Open terminal' }) : t('containers.terminal_desktop_only', { default: 'Interactive PTY terminal requires the ColimaUI Desktop app.' })}
+                    data-tooltip={isTauri() ? t('containers.open_terminal', { default: 'Open terminal' }) : t('containers.terminal_desktop_only', { default: 'Interactive PTY terminal requires the Packlama Desktop app.' })}
                     aria-label="{t('containers.open_terminal', { default: 'Open terminal' })} {c.Names}"
                     disabled={!!isLoading}
                     onclick={() => openContainerShell(c)}
@@ -1296,7 +1296,7 @@
             <button
               class="btn btn-ghost"
               style="font-size: var(--text-xs); display: inline-flex; align-items: center; gap: 4px;"
-              data-tooltip={!isTauri() ? t('containers.terminal_desktop_only', { default: 'Interactive PTY terminal requires the ColimaUI Desktop app.' }) : undefined}
+              data-tooltip={!isTauri() ? t('containers.terminal_desktop_only', { default: 'Interactive PTY terminal requires the Packlama Desktop app.' }) : undefined}
               onclick={() => openContainerShell(selectedContainer!)}
             >{@html Icons.Terminal} {t('sidebar.terminal', { default: 'Terminal' })}</button>
             <button class="btn btn-ghost" style="font-size: var(--text-xs);" onclick={() => handleAction(selectedContainer!.Id, selectedContainer!.Names, "stop")}>Stop</button>
@@ -1398,7 +1398,7 @@
             <button
               class="btn btn-primary"
               style="font-size: var(--text-xs); display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;"
-              data-tooltip={!isTauri() ? t('containers.terminal_desktop_only', { default: 'Interactive PTY terminal requires the ColimaUI Desktop app.' }) : undefined}
+              data-tooltip={!isTauri() ? t('containers.terminal_desktop_only', { default: 'Interactive PTY terminal requires the Packlama Desktop app.' }) : undefined}
               onclick={() => openContainerShell(selectedContainer!)}
             >
               {@html Icons.Terminal}

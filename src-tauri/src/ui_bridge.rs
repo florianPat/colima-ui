@@ -1,12 +1,12 @@
 //! UI Remote Control Bridge (`uiState` & `uiNavigate`).
 //!
 //! Allows external agents (`cui`, MCP, A2A, GAP) and headless agent turns
-//! to inspect and navigate the live ColimaUI Desktop & Browser UI via Tauri IPC
+//! to inspect and navigate the live Packlama Desktop & Browser UI via Tauri IPC
 //! events and GraphProtocol subscriptions.
 
 use serde_json::{json, Value};
 
-/// Canonical set of navigable UI pages in ColimaUI.
+/// Canonical set of navigable UI pages in Packlama.
 pub const VALID_UI_PAGES: &[&str] = &[
     "dashboard",
     "instances",
@@ -29,7 +29,7 @@ pub const VALID_UI_PAGES: &[&str] = &[
     "ai-chat",
 ];
 
-/// Returns `true` if `p` (trimmed, ASCII lowercased) is a valid ColimaUI page ID.
+/// Returns `true` if `p` (trimmed, ASCII lowercased) is a valid Packlama page ID.
 pub fn is_valid_ui_page(p: &str) -> bool {
     let normalized = p.trim().to_ascii_lowercase();
     VALID_UI_PAGES.contains(&normalized.as_str())

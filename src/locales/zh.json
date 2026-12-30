@@ -1,6 +1,6 @@
 {
   "getting_started": {
-    "title": "欢迎使用 Colima UI",
+    "title": "欢迎使用 Packlama",
     "language_select": "选择语言",
     "next": "下一步",
     "subtitle": "Your cross-platform graphical interface for managing Colima instances, Docker containers, Kubernetes clusters, and Linux VMs.",
@@ -81,7 +81,7 @@
   "settings": {
     "title": "设置",
     "language": "语言",
-    "subtitle": "Configure ColimaUI, AI behavior, and resources",
+    "subtitle": "Configure Packlama, AI behavior, and resources",
     "appearance": "Appearance",
     "language_desc": "Change the application language",
     "migration_domains_title": "引擎迁移与本地域名",
@@ -115,7 +115,7 @@
     "ai_panel_title": "AI 助手",
     "privacy_title": "隐私与遥测",
     "updates_title": "更新",
-    "about_title": "关于 ColimaUI",
+    "about_title": "关于 Packlama",
     "extensions": {
       "title": "声明式安全扩展",
       "desc": "通过 GraphProtocol 执行经过 Schema 校验的 YAML/JSON 扩展包，零任意脚本或 WASM 执行。",
@@ -156,7 +156,7 @@
       "installing": "正在安装…",
       "relink_btn": "重新链接 cui CLI",
       "install_btn": "安装 cui CLI",
-      "translocated_warn": "检测到 macOS App Translocation。请先将 ColimaUI.app 拖入 /Applications 后重新打开，再链接 `cui`。",
+      "translocated_warn": "检测到 macOS App Translocation。请先将 Packlama.app 拖入 /Applications 后重新打开，再链接 `cui`。",
       "active_path": "当前可执行文件",
       "copy_cmd": "复制",
       "installed_toast": "已在 {path} 创建 `cui` CLI 符号链接",
@@ -322,7 +322,7 @@
     "empty_text": "点击“Run”从镜像启动一个容器。",
     "open_terminal": "打开终端",
     "open_interactive_terminal": "打开交互式终端 (PTY)",
-    "terminal_desktop_only": "交互式 PTY 终端需要 ColimaUI 桌面版应用。",
+    "terminal_desktop_only": "交互式 PTY 终端需要 Packlama 桌面版应用。",
     "why_stopped": {
       "analyzing": "正在分析容器停止原因...",
       "label": "停止原因",
@@ -670,7 +670,7 @@
       "dashboard_health_title": "运行时健康检查",
       "dashboard_health_prompt": "检查集群和运行时的健康状态",
       "environment_resolutions_title": "检查路径解析",
-      "environment_resolutions_prompt": "检查 ColimaUI 环境解析（COLIMA_HOME、DOCKER_HOST、LIMA_HOME 与 PATH）",
+      "environment_resolutions_prompt": "检查 Packlama 环境解析（COLIMA_HOME、DOCKER_HOST、LIMA_HOME 与 PATH）",
       "environment_duality_title": "对比 Shell 与应用环境变量",
       "environment_duality_prompt": "解释 Shell 环境变量与本 GUI 应用运行时环境之间的差异"
     },
@@ -762,9 +762,9 @@
       "system_overview": "系统概览",
       "system_overview_prompt": "汇总系统状态、活动实例和容器",
       "inspect_env_resolutions": "检查解析记录",
-      "inspect_env_resolutions_prompt": "检查 COLIMA_HOME、DOCKER_HOST 与 LIMA_HOME 的 ColimaUI 环境解析",
+      "inspect_env_resolutions_prompt": "检查 COLIMA_HOME、DOCKER_HOST 与 LIMA_HOME 的 Packlama 环境解析",
       "compare_shell_env": "对比 Shell 环境",
-      "compare_shell_env_prompt": "对比 Shell 环境变量与 ColimaUI 运行时环境"
+      "compare_shell_env_prompt": "对比 Shell 环境变量与 Packlama 运行时环境"
     },
     "mode_toggle_label": "AI 执行模式",
     "mode_ask": "问答",
@@ -826,7 +826,7 @@
     "instructions": "Open a new SSH session to a running instance.",
     "docker_containers": "Docker 容器",
     "desktop_only_title": "需要桌面版应用",
-    "desktop_only_desc": "交互式 PTY 终端会话通过原生 Tauri IPC 运行，需要 ColimaUI 桌面版应用。"
+    "desktop_only_desc": "交互式 PTY 终端会话通过原生 Tauri IPC 运行，需要 Packlama 桌面版应用。"
   },
   "compose": {
     "diagnose": {
@@ -890,7 +890,7 @@
     "gate": {
       "badge": "PRO",
       "badge_teams": "TEAMS",
-      "default_desc": "这是 ColimaUI Pro 功能。",
+      "default_desc": "这是 Packlama Pro 功能。",
       "free_note": "你今天使用的一切保持免费，包括商业用途。Pro 是可选的。",
       "dismiss": "以后再说",
       "learn_more": "了解更多",
@@ -900,7 +900,7 @@
   },
   "telemetry": {
     "consent": {
-      "title": "帮助改进 ColimaUI？",
+      "title": "帮助改进 Packlama？",
       "body": "分享匿名使用事件，让我们了解应改进哪些功能。绝不包含你的容器名、路径、环境变量、聊天内容或密钥。",
       "default_off": "默认关闭，除非你开启；随时可在设置中更改。",
       "decline": "不用了",
@@ -957,9 +957,9 @@
     "network_hint": "无法连接到 GitHub。请检查网络连接或代理设置（HTTPS_PROXY / SSL_CERT_FILE），或前往 GitHub Releases 手动下载。",
     "open_releases": "打开 GitHub Releases",
     "up_to_date_version": "当前已是最新版本 (v{version})。",
-    "app_title": "ColimaUI {from} → {to}",
-    "app_effect": "ColimaUI 将重新启动，容器会继续运行。",
-    "app_needs_admin": "ColimaUI 位于您的账户无法更改的文件夹中，因此 macOS 会要求输入管理员密码。若要免密码更新，请退出 ColimaUI，将其复制到个人文件夹中名为“Applications”的文件夹，然后从那里打开。",
+    "app_title": "Packlama {from} → {to}",
+    "app_effect": "Packlama 将重新启动，容器会继续运行。",
+    "app_needs_admin": "Packlama 位于您的账户无法更改的文件夹中，因此 macOS 会要求输入管理员密码。若要免密码更新，请退出 Packlama，将其复制到个人文件夹中名为“Applications”的文件夹，然后从那里打开。",
     "no_notes": "此版本没有发布说明。",
     "skip": "跳过此版本",
     "later": "稍后",
@@ -983,7 +983,7 @@
     "containers_unknown": "无法读取正在运行的容器。只有重启策略为 always 或 unless-stopped 的容器会自动恢复。",
     "containers_stay": "保持停止，需要手动启动（{count}）",
     "containers_return": "自动恢复（{count}）",
-    "running_hint": "您可以关闭此窗口或退出 ColimaUI，更新会继续进行。",
+    "running_hint": "您可以关闭此窗口或退出 Packlama，更新会继续进行。",
     "done_hint": "VM 正在运行版本 {version}。没有重启策略的容器需要手动启动。",
     "step_checks": "检查要求",
     "step_copy": "复制文件",
@@ -999,7 +999,7 @@
     "fail_other": "安装意外停止（退出代码 {code}）。",
     "auto": "自动检查更新",
     "auto_hint": "启动时检查，之后每天一次。检查时 GitHub 会看到您的 IP 地址。",
-    "no_key": "此构建没有更新密钥，ColimaUI 无法自行更新。新版本在 GitHub 上。"
+    "no_key": "此构建没有更新密钥，Packlama 无法自行更新。新版本在 GitHub 上。"
   },
   "topology": {
     "title": "拓扑图",
@@ -1247,13 +1247,13 @@
     "transfer_done": "传输完成",
     "transfer_failed": "传输失败",
     "settings_title": "通知",
-    "settings_description": "传输会在后台继续。ColimaUI 可以在传输结束时通知操作系统，这样你不必切回应用也能知道。",
+    "settings_description": "传输会在后台继续。Packlama 可以在传输结束时通知操作系统，这样你不必切回应用也能知道。",
     "os_enabled": "传输结束时通知我",
-    "os_hint": "仅当 ColimaUI 窗口在后台时，且只通知传输已结束——绝不包含文件路径或错误输出。",
+    "os_hint": "仅当 Packlama 窗口在后台时，且只通知传输已结束——绝不包含文件路径或错误输出。",
     "os_desktop_only": "系统通知需要桌面版。在浏览器中，侧边栏的铃铛显示相同内容。",
     "announcement_link": "了解更多",
     "announcements_enabled": "显示发布说明和安全公告",
-    "announcements_hint": "ColimaUI 每隔几小时读取一次 GitHub 上的文件。不会发送任何关于你的数据——但该请求本身会让 GitHub 得知你的 IP 地址和时间。关闭后将不再发出任何请求。"
+    "announcements_hint": "Packlama 每隔几小时读取一次 GitHub 上的文件。不会发送任何关于你的数据——但该请求本身会让 GitHub 得知你的 IP 地址和时间。关闭后将不再发出任何请求。"
   },
   "volumes": {
     "prune_title": "删除未使用的匿名卷？",
@@ -1295,7 +1295,7 @@
     "level_l3": "严格",
     "reload": "重新加载镜像",
     "scanner_missing": "未安装 Trivy",
-    "scanner_missing_text": "ColimaUI 调用 Trivy 而不内置它——仅漏洞数据库就约 1.2 GB，且每天更新。",
+    "scanner_missing_text": "Packlama 调用 Trivy 而不内置它——仅漏洞数据库就约 1.2 GB，且每天更新。",
     "no_images": "没有可扫描的本地镜像",
     "no_images_text": "先拉取或构建一个镜像，然后回到这里。",
     "images_load_failed": "无法加载本地镜像",
@@ -1413,7 +1413,7 @@
     "detonation_heading": "运行镜像并观察",
     "detonation_lead": "扫描说明镜像里有什么。这里说明它运行时做了什么 —— 在一个结束后即被销毁的独立实例中。",
     "falco_heading": "此刻正在发生什么",
-    "falco_lead": "由 Falco 检测到的运行时事件，并对应到你熟悉的 compose 服务名。检测由 Falco 完成，ColimaUI 只是读取它报告的内容。",
+    "falco_lead": "由 Falco 检测到的运行时事件，并对应到你熟悉的 compose 服务名。检测由 Falco 完成，Packlama 只是读取它报告的内容。",
     "status_scanning": "scanning…",
     "status_failed": "scan failed",
     "status_unscanned": "not scanned",
@@ -1512,7 +1512,7 @@
     "desc": "查看 Falco 在你的容器上检测到的内容，以 compose 服务名而非容器 ID 显示，高优先级事件会触发告警。",
     "example": "示例",
     "missing_title": "未安装 Falco",
-    "missing_body": "显示运行时事件的是 ColimaUI，产生事件的是 Falco。它运行在 Linux 虚拟机内，而不是 macOS 上。知识库中有针对 Colima 的安装指南。",
+    "missing_body": "显示运行时事件的是 Packlama，产生事件的是 Falco。它运行在 Linux 虚拟机内，而不是 macOS 上。知识库中有针对 Colima 的安装指南。",
     "not_falco_title": "这是另一个「falco」",
     "not_falco_body": "找到了名为 falco 的程序，但它不是 CNCF 的运行时安全工具 —— 很可能是同名的 Fastly VCL 检查器。通过 Homebrew 安装会装错。",
     "installed_title": "Falco 已安装但未运行",
@@ -1520,7 +1520,7 @@
     "norules_title": "Falco 正在运行，但没有加载任何规则",
     "norules_body": "它正在运行且看起来一切正常，但没有任何规则，因此什么都没有检测。下方列表为空并不代表什么都没发生。",
     "output_title": "Falco 正在运行，但没有把事件写入文件",
-    "output_body": "Falco 仍在监控你的系统 —— 只是 ColimaUI 读不到它的输出。在 falco.yaml 中启用 JSON 文件输出即可在此看到事件。",
+    "output_body": "Falco 仍在监控你的系统 —— 只是 Packlama 读不到它的输出。在 falco.yaml 中启用 JSON 文件输出即可在此看到事件。",
     "ready_title": "正在从 Falco 读取事件",
     "ready_body": "检测范围取决于你的 Falco 规则 —— 当前已加载 {count} 条。",
     "start": "开始读取",
@@ -1543,7 +1543,7 @@
   },
   "docker": {
     "unsupported_runtime": "不支持 {runtime} 运行时 ({profiles})",
-    "unsupported_runtime_hint": "ColimaUI 需要 Docker 运行时。停止配置文件并运行：`colima start --runtime docker`"
+    "unsupported_runtime_hint": "Packlama 需要 Docker 运行时。停止配置文件并运行：`colima start --runtime docker`"
   },
   "fake": {
     "greeting": "Hello {name}!",
@@ -1815,7 +1815,7 @@
     "router_label": "System-1 Router v2",
     "router_desc": "选择本地校准或远程 /v1/systemone 与 Gemini Decisions v2 路由器",
     "router_save_btn": "保存",
-    "router_saved_toast": "已保存 System-1 Router v2 ({provider}) — 重启 ColimaUI 后生效",
+    "router_saved_toast": "已保存 System-1 Router v2 ({provider}) — 重启 Packlama 后生效",
     "refresh": "刷新",
     "loading_status": "正在加载 GraphProtocol 网关状态…",
     "status_unavailable": "GAP 网关状态不可用。",
@@ -1853,7 +1853,7 @@
     "model_c_label": "模式 C — Local Unix Socket",
     "model_b_label": "模式 B — Serverless Stdio",
     "copy_toml": "复制",
-    "restart_required_toast": "已保存 {setting} — 重启 ColimaUI 后生效",
+    "restart_required_toast": "已保存 {setting} — 重启 Packlama 后生效",
     "endpoints_label": "快速复制端点",
     "copy_endpoint": "复制 {path}",
     "copied_toast": "已复制 {label} 到剪贴板",
@@ -1956,7 +1956,7 @@
     },
     "clients": {
       "title": "代理与协议客户端配置",
-      "subtitle": "将 MCP、GraphQL、AG-UI v1.0、A2A v1.0 或 CLI 工作流连接至 ColimaUI 本地 GAP 网关。",
+      "subtitle": "将 MCP、GraphQL、AG-UI v1.0、A2A v1.0 或 CLI 工作流连接至 Packlama 本地 GAP 网关。",
       "copy_btn": "复制",
       "stdio_mcp_title": "Stdio MCP (`cui mcp`)",
       "stdio_mcp_desc": "为 Claude Desktop、Cursor 及 MCP 宿主提供 5 个静态元工具（<= 1,200 tokens）。",
@@ -2270,10 +2270,10 @@
     "phase_data": "数据",
     "phase_done": "完成",
     "check_title": "在这台 Mac 上设置 Docker",
-    "check_intro": "ColimaUI 会把 VM 软件包安装到您的个人文件夹。无需管理员密码，也不会更改其他 Docker 安装。",
+    "check_intro": "Packlama 会把 VM 软件包安装到您的个人文件夹。无需管理员密码，也不会更改其他 Docker 安装。",
     "found": "已找到：{engines}。您可以在下一步复制其数据。",
     "free": "可用空间 {free} GB，至少需要 15 GB。",
-    "no_docker": "缺少 docker 命令。ColimaUI 可以通过 Homebrew 安装。",
+    "no_docker": "缺少 docker 命令。Packlama 可以通过 Homebrew 安装。",
     "install_docker": "安装 docker",
     "vm_size": "VM：{cpus} 个 CPU，{memory} GB 内存，磁盘最多 {disk} GB",
     "cpus": "CPU",
@@ -2282,10 +2282,10 @@
     "autostart": "登录时启动 VM",
     "installed_title": "VM 正在运行",
     "install_title": "正在安装 VM 软件包",
-    "restart_hint": "ColimaUI 会重启一次以连接新的 VM。",
-    "running_hint": "这需要几分钟。即使退出 ColimaUI 也会继续。",
+    "restart_hint": "Packlama 会重启一次以连接新的 VM。",
+    "running_hint": "这需要几分钟。即使退出 Packlama 也会继续。",
     "data_title": "复制现有的 Docker 数据",
-    "copying_hint": "即使退出 ColimaUI，复制也会继续。",
+    "copying_hint": "即使退出 Packlama，复制也会继续。",
     "copy_interrupted": "复制被中断。请重新检查并复制其余部分。",
     "copy_partly": "并非所有内容都已复制。日志列出了缺少的部分。您可以重新检查并复制其余部分。",
     "copy_done": "数据已复制。",
@@ -2303,7 +2303,7 @@
     "activate_hint": "终端中的 docker 命令是否使用新的 VM？您可以随时用 docker context use 切换回来。",
     "done_hint": "终端中的 docker 命令使用新的 VM。",
     "start": "设置",
-    "restart": "重启 ColimaUI",
+    "restart": "重启 Packlama",
     "skip": "跳过",
     "check_again": "重新检查",
     "show_plan": "显示将复制的内容",
@@ -2361,7 +2361,7 @@
     "keep": "保留虚拟机",
     "copy_back": "将数据复制到其他 Docker",
     "tools": "同时移除上面列出的 Homebrew 软件包。如果您在其他不自带 docker 命令的引擎上使用 docker，请关闭此选项。",
-    "app_hint": "ColimaUI 本身会保留。要移除它，请随后退出并将其移到废纸篓。",
+    "app_hint": "Packlama 本身会保留。要移除它，请随后退出并将其移到废纸篓。",
     "no_target": "未找到其他 Docker。请先安装并启动 Docker Desktop 或其他引擎。",
     "copy_hint": "复制卷和镜像。另一个 Docker 必须正在运行。请先停止此虚拟机的容器，否则其卷会被跳过。",
     "copy_to": "复制到",

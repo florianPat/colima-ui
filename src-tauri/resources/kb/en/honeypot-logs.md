@@ -23,7 +23,7 @@ are cheap to fake.
 - **Do not publish raw logs.** They contain third-party addresses and sometimes
   credentials reused from real breaches. Redact before you share.
 
-## Watching them in ColimaUI
+## Watching them in Packlama
 
 The honeypots in these articles are ordinary Compose projects, so the tools you
 already have apply:

@@ -406,7 +406,7 @@ def run_self_test() -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="ColimaUI UI & locale security scanner")
+    parser = argparse.ArgumentParser(description="Packlama UI & locale security scanner")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--all", action="store_true", help="Scan all files under src/ and src/locales/")
     mode.add_argument("--diff", metavar="BASE", help="Scan added lines from `git diff <BASE> -- src/`")

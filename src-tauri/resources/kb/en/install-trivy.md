@@ -7,7 +7,7 @@ nothing.
 
 ## Cause
 
-ColimaUI does not bundle a vulnerability scanner. It drives Trivy, which has to
+Packlama does not bundle a vulnerability scanner. It drives Trivy, which has to
 be installed on your host. The reason it is not bundled is size: Trivy's
 vulnerability database alone is about 1.2 GB, and it changes daily — shipping a
 copy would mean shipping a stale one.
@@ -29,7 +29,7 @@ Verify:
 trivy --version
 ```
 
-Then return to ColimaUI and refresh the Security page.
+Then return to Packlama and refresh the Security page.
 
 ## The first scan downloads a database
 

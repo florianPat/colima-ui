@@ -5,7 +5,7 @@ description: Image vulnerability scanning, runtime security (Trivy, SBOM, Falco,
 
 # Security & Source Audit Skill
 
-ColimaUI provides both an interactive **Container & Runtime Security** center for images and running workloads, and a **4-Stage Source Security Pipeline** for auditing repositories, Dockerfiles, and Kubernetes manifests.
+Packlama provides both an interactive **Container & Runtime Security** center for images and running workloads, and a **4-Stage Source Security Pipeline** for auditing repositories, Dockerfiles, and Kubernetes manifests.
 
 ## Section 1: Built-in Container & Runtime Security (Event Bus + `[NAVIGATE: security]`)
 

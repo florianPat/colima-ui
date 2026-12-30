@@ -1,4 +1,4 @@
-//! Single Tauri IPC bridge to ColimaUI's embedded `GraphProtocol v2.0.1` supergraph gateway.
+//! Single Tauri IPC bridge to Packlama's embedded `GraphProtocol v2.0.1` supergraph gateway.
 //!
 //! All control-plane queries, mutations, schema discovery, PQC receipts, and four-eyes approvals
 //! execute through [`gap_execute`] and [`gap_decide`].

@@ -102,7 +102,7 @@
       <span>{t("removal.tools", { default: "Also remove the Homebrew packages listed above. Turn this off if you use docker with another engine that does not bring its own." })}</span>
     </label>
   {/if}
-  <p>{t("removal.app_hint", { default: "ColimaUI itself stays. To remove it, quit it afterwards and move it to the Trash." })}</p>
+  <p>{t("removal.app_hint", { default: "Packlama itself stays. To remove it, quit it afterwards and move it to the Trash." })}</p>
   <div class="actions">
     <button type="button" class="btn btn-ghost" disabled={working !== ""} onclick={() => { plan = null; }}>
       {t("removal.keep", { default: "Keep the VM" })}

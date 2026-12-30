@@ -5,7 +5,7 @@ import { gapOp } from "./gapClient";
  *
  * Mirrors `src-tauri/src/commands/falco_bridge.rs`.
  *
- * # ColimaUI does not detect anything
+ * # Packlama does not detect anything
  *
  * Falco (CNCF, Apache-2.0) does the detecting, with eBPF and a rule set the
  * user controls. This screen reads its output and names containers the way the
