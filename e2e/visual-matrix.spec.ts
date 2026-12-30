@@ -43,7 +43,7 @@ const MATRIX_OP_DATA: Record<string, unknown> = {
       name: "GraphProtocol Audit Pack",
       version: "1.0.0",
       description: "Inspect GAP v2.0.1 supergraph health and receipts.",
-      author: "Packlama",
+      author: "ColimaUI",
       category: "security",
       actions: [
         {
@@ -416,12 +416,12 @@ const MATRIX_OP_DATA: Record<string, unknown> = {
   cliInstallStatus: {
     status: "missing",
     installedPath: null,
-    bundledPath: "/Applications/Packlama.app/Contents/Resources/resources/bin/cui",
+    bundledPath: "/Applications/ColimaUI.app/Contents/Resources/resources/bin/cui",
     targetPath: "/usr/local/bin/cui",
     translocated: false,
     canInstall: true,
     version: "0.4.0",
-    manualCommand: "sudo ln -sf '/Applications/Packlama.app/Contents/Resources/resources/bin/cui' '/usr/local/bin/cui'",
+    manualCommand: "sudo ln -sf '/Applications/ColimaUI.app/Contents/Resources/resources/bin/cui' '/usr/local/bin/cui'",
     hint: null,
   },
   registryPresets: [

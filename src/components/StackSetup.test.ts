@@ -85,8 +85,8 @@ it("retries a failed run with the saved options", async () => {
 it("restarts the app after the installation", async () => {
   Object.assign(status, { setup: false, installed: "krun-lab-20261229-4", run: { ...idle, state: "finished", code: 0 } });
   await show();
-  await waitFor(async () => expect(await button("Restart Packlama")).toBeEnabled());
-  await fireEvent.click(await button("Restart Packlama"));
+  await waitFor(async () => expect(await button("Restart ColimaUI")).toBeEnabled());
+  await fireEvent.click(await button("Restart ColimaUI"));
   await waitFor(() => expect(commands()).toContain("app_restart"));
   expect(commands().indexOf("stack_dismiss")).toBeLessThan(commands().indexOf("app_restart"));
 });

@@ -484,8 +484,8 @@
   aria-hidden={layoutState.sidebarMode === 'drawer' && !layoutState.sidebarDrawerOpen ? true : undefined}
 >
   <div class="sidebar-header" data-tauri-drag-region>
-    <img src="/colima_icon.png" alt="Packlama" class="sidebar-logo" data-tauri-drag-region />
-    <h1 class="sidebar-title" data-tauri-drag-region>Packlama</h1>
+    <img src="/colima_icon.png" alt="ColimaUI" class="sidebar-logo" data-tauri-drag-region />
+    <h1 class="sidebar-title" data-tauri-drag-region>ColimaUI</h1>
     <!-- Here rather than in `navGroups`: this opens a panel over the current page
          instead of navigating anywhere, and the nav list is already at the height
          the viewport allows. -->

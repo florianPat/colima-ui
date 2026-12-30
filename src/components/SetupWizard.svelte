@@ -294,7 +294,7 @@
     
     {#if step === 0}
       <img src="/colima_icon.png" alt="" class="wizard-logo" />
-      <div class="wizard-title">{t('getting_started.title', { default: 'Welcome to Packlama' })}</div>
+      <div class="wizard-title">{t('getting_started.title', { default: 'Welcome to ColimaUI' })}</div>
       <div class="wizard-subtitle">
         {t('getting_started.subtitle', { default: 'Your cross-platform graphical interface for managing Colima instances, Docker containers, Kubernetes clusters, and Linux VMs.' })}
         <br /><br />
@@ -333,7 +333,7 @@
         System Dependencies
       </h2>
       <p style="color: var(--text-muted); font-size: var(--text-sm); margin-bottom: 16px;">
-        Packlama requires these tools. Choose your preferred installation method.
+        ColimaUI requires these tools. Choose your preferred installation method.
       </p>
 
       {#if availableMethods.length > 1}
@@ -569,7 +569,7 @@
       </div>
       <div class="wizard-title" style="font-size: var(--text-xl);">You're All Set!</div>
       <div class="wizard-subtitle">
-        Packlama is ready to use on <strong>{osInfo.label}</strong>. You can manage your
+        ColimaUI is ready to use on <strong>{osInfo.label}</strong>. You can manage your
         Colima instances, Docker containers, and much more from the dashboard.
       </div>
       <div class="wizard-actions" style="justify-content: center;">
@@ -578,7 +578,7 @@
           onclick={onComplete}
           style="padding: 12px 40px; font-size: var(--text-base);"
         >
-          Enter Packlama →
+          Enter ColimaUI →
         </button>
       </div>
     {/if}

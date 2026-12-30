@@ -917,7 +917,7 @@ pub async fn handle_ui(
         } => {
             let Some(c) = client else {
                 return Err(
-                    "Packlama Desktop is not running. Launch Packlama Desktop to use `ui navigate`."
+                    "ColimaUI Desktop is not running. Launch ColimaUI Desktop to use `ui navigate`."
                         .to_string(),
                 );
             };
@@ -943,13 +943,13 @@ pub async fn handle_ui(
                     if use_json {
                         print_json_ok(&out);
                     } else {
-                        println!("Navigated Packlama Desktop to '{page}'.");
+                        println!("Navigated ColimaUI Desktop to '{page}'.");
                     }
                     Ok(())
                 }
                 HttpOutcome::ApiErr(e) => Err(e),
                 HttpOutcome::Unavailable(reason) => Err(format!(
-                    "Packlama Desktop GraphQL endpoint unavailable ({reason}). Ensure the latest Packlama Desktop is running."
+                    "ColimaUI Desktop GraphQL endpoint unavailable ({reason}). Ensure the latest ColimaUI Desktop is running."
                 )),
             }
         }
@@ -967,7 +967,7 @@ pub async fn handle_events(
 ) -> Result<(), String> {
     let Some(c) = client else {
         return Err(
-            "Packlama Desktop HTTP API is not running. Start Packlama Desktop to stream `/graphql/stream`."
+            "ColimaUI Desktop HTTP API is not running. Start ColimaUI Desktop to stream `/graphql/stream`."
                 .to_string(),
         );
     };
@@ -1059,7 +1059,7 @@ pub(crate) struct DoctorProbeInput {
 
 fn launch_desktop_cmd() -> String {
     if cfg!(target_os = "macos") {
-        "open -a Packlama".to_string()
+        "open -a ColimaUI".to_string()
     } else {
         "colima-ui".to_string()
     }
@@ -1416,7 +1416,7 @@ pub async fn handle_doctor(
     if use_json {
         print_json_ok(&report);
     } else {
-        println!("Packlama Doctor (v{})", env!("CARGO_PKG_VERSION"));
+        println!("ColimaUI Doctor (v{})", env!("CARGO_PKG_VERSION"));
         println!("────────────────────────────────────────────────────");
         println!(
             "Desktop API Reachable : {}",
@@ -1663,7 +1663,7 @@ pub async fn handle_mcp() -> Result<(), String> {
         .map_err(|e| format!("MCP stdio server error: {e}"))
 }
 
-/// Serve Packlama's unified NGC subgraph over stdin/stdout (NDJSON-RPC 2.0, `FED-021`).
+/// Serve ColimaUI's unified NGC subgraph over stdin/stdout (NDJSON-RPC 2.0, `FED-021`).
 /// Keeps `stdout` strictly protocol-clean and never binds/unlinks Desktop sockets.
 pub async fn handle_ngc_stdio() -> Result<(), String> {
     crate::gap::set_headless_stdio_mode(true);

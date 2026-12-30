@@ -1,4 +1,4 @@
-//! HTTP + UDS (`GAPB v1`) + GraphProtocol client for `cui` CLI -> Packlama Desktop communication.
+//! HTTP + UDS (`GAPB v1`) + GraphProtocol client for `cui` CLI -> ColimaUI Desktop communication.
 //!
 //! Connects via local Unix domain socket (`~/.colima-ui/gap/hub.sock`) using zero-copy `GAPB` v1 binary
 //! Protobuf framing (`GAP v2.0.1`), or probes `~/.colima-ui/api_port` (`11420..=11429`) over HTTP
@@ -118,7 +118,7 @@ fn loopback_http_client() -> Client {
     loopback_http_client_from_builder(Client::builder())
 }
 
-/// Probe active Packlama port (even if `api_token` is missing, useful for `doctor`).
+/// Probe active ColimaUI port (even if `api_token` is missing, useful for `doctor`).
 pub async fn probe_active_port() -> Option<u16> {
     let client = loopback_http_client();
     let recorded = fs::read_to_string(crate::path_util::app_data_dir().join("api_port"))
@@ -143,7 +143,7 @@ pub async fn probe_active_port() -> Option<u16> {
 }
 
 impl DesktopClient {
-    /// Discover a live Packlama Desktop HTTP/UDS gateway and load `~/.colima-ui/api_token`.
+    /// Discover a live ColimaUI Desktop HTTP/UDS gateway and load `~/.colima-ui/api_token`.
     pub async fn discover() -> Option<Self> {
         let data_dir = crate::path_util::app_data_dir();
         let token_opt = fs::read_to_string(data_dir.join("api_token"))

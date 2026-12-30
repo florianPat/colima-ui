@@ -435,7 +435,7 @@ fn stream_http_client_for_url(url: &str) -> reqwest::Client {
 /// - Empty string is allowed (falls back to built-in HTTPS provider default).
 /// - `https://` is permitted except link-local / cloud metadata IPs (`169.254.0.0/16`, `fe80::/10`).
 /// - Cleartext `http://` is permitted ONLY for loopback (`localhost`, `127.0.0.1`, `::1`)
-///   and never on Packlama's own internal API ports (`11420..=11429`), preventing
+///   and never on ColimaUI's own internal API ports (`11420..=11429`), preventing
 ///   cleartext API key exfiltration over the network and cloud metadata SSRF.
 pub(crate) fn validate_ai_endpoint(endpoint: &str) -> Result<(), String> {
     let trimmed = endpoint.trim();
@@ -468,7 +468,7 @@ pub(crate) fn validate_ai_endpoint(endpoint: &str) -> Result<(), String> {
 
     let is_loopback = host == "localhost" || host == "127.0.0.1" || host == "::1";
     if is_loopback && (11420..=11429).contains(&port) {
-        return Err("AI endpoint cannot target Packlama's internal API port".to_string());
+        return Err("AI endpoint cannot target ColimaUI's internal API port".to_string());
     }
 
     match parsed.scheme() {

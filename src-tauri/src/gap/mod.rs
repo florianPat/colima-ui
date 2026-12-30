@@ -1,4 +1,4 @@
-//! Packlama Native GraphProtocol (`GAP v2.0.1` / `M21`) Supergraph Gateway.
+//! ColimaUI Native GraphProtocol (`GAP v2.0.1` / `M21`) Supergraph Gateway.
 //!
 //! Powered directly by `gap_server::EmbeddedGatewayBuilder` with 8 core in-process NGC branches
 //! (`system`, `colima`, `docker`, `k8s`, `security`, `net`, `kb`, `sandbox`), opt-in hot-mounted
@@ -447,7 +447,7 @@ pub struct GapExecuteResponse {
     pub extensions: Option<Value>,
 }
 
-/// Packlama's embedded `GraphProtocol v2.0.1` supergraph runtime.
+/// ColimaUI's embedded `GraphProtocol v2.0.1` supergraph runtime.
 pub struct ColimaGapGateway {
     gateway: EmbeddedGateway,
     pub receipts: Arc<GapReceiptStore>,
@@ -1419,7 +1419,7 @@ impl ColimaGapGateway {
         }
         if CORE_BRANCH_IDS.contains(&branch_id.as_str()) {
             return Err(format!(
-                "Cannot override core Packlama branch `{branch_id}` with an external peer"
+                "Cannot override core ColimaUI branch `{branch_id}` with an external peer"
             ));
         }
 
@@ -1535,11 +1535,11 @@ impl ColimaGapGateway {
         }))
     }
 
-    /// Detaches an externally mounted local peer branch (refuses core 8 Packlama branches).
+    /// Detaches an externally mounted local peer branch (refuses core 8 ColimaUI branches).
     pub async fn detach_local_peer(&self, branch_id: &str) -> Result<u64, String> {
         let trimmed = branch_id.trim();
         if CORE_BRANCH_IDS.contains(&trimmed) {
-            return Err(format!("Cannot detach core Packlama branch `{trimmed}`"));
+            return Err(format!("Cannot detach core ColimaUI branch `{trimmed}`"));
         }
         self.gateway
             .unregister_branch(trimmed)

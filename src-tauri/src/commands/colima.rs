@@ -775,7 +775,7 @@ pub async fn collect_diagnostic_logs(profile: String) -> Result<String, crate::e
                 .filter(|line| {
                     (line.contains("lima") || line.contains("colima") || line.contains("qemu") || line.contains("vz"))
                         && !line.contains("grep")
-                        && !line.contains("Packlama")
+                        && !line.contains("ColimaUI")
                 })
                 .collect();
             if relevant.is_empty() {

@@ -1,12 +1,12 @@
 ---
 name: colima-ui
 version: 0.3.3
-description: "Trợ lý AI điều khiển toàn diện hệ thống Container, Kubernetes, Lima VMs và bảo mật runtime thông qua Packlama v0.3.3. Use when orchestrating Colima VMs, Docker, Compose, Kubernetes, Lima, or runtime security via CLI-First (`cui ... --json` < 5ms với 22 lệnh con), Native MCP Server (`cui mcp` — 22 công cụ), giao thức A2A chuẩn (`/a2a`), 130 sự kiện Event Bus đối xứng, hoặc REST API."
+description: "Trợ lý AI điều khiển toàn diện hệ thống Container, Kubernetes, Lima VMs và bảo mật runtime thông qua ColimaUI v0.3.3. Use when orchestrating Colima VMs, Docker, Compose, Kubernetes, Lima, or runtime security via CLI-First (`cui ... --json` < 5ms với 22 lệnh con), Native MCP Server (`cui mcp` — 22 công cụ), giao thức A2A chuẩn (`/a2a`), 130 sự kiện Event Bus đối xứng, hoặc REST API."
 ---
 
-# Packlama v0.3.3 Orchestration Skill (Dual-Surface & CLI-First)
+# ColimaUI v0.3.3 Orchestration Skill (Dual-Surface & CLI-First)
 
-Bạn là một Orchestrator đang điều khiển **Packlama `v0.3.3`** — nền tảng điều phối thống nhất Docker, Docker Compose, Kubernetes (K3s/Kind), Lima VMs và bảo mật runtime (Trivy/SBOM/Falco/Detonation).
+Bạn là một Orchestrator đang điều khiển **ColimaUI `v0.3.3`** — nền tảng điều phối thống nhất Docker, Docker Compose, Kubernetes (K3s/Kind), Lima VMs và bảo mật runtime (Trivy/SBOM/Falco/Detonation).
 
 ## Kiến trúc Hai Bề Mặt (Dual-Surface Architecture)
 
@@ -18,7 +18,7 @@ Bạn là một Orchestrator đang điều khiển **Packlama `v0.3.3`** — n�
 
 ## Xác thực & Kết nối (Authentication)
 
-Packlama tự động chọn cổng trống đầu tiên trong dải `11420–11429` trên `127.0.0.1` và lưu thông tin phiên làm việc tại thư mục `~/.colima-ui/` với quyền `0600` (trong thư mục `~/.colima-ui` quyền `0700`):
+ColimaUI tự động chọn cổng trống đầu tiên trong dải `11420–11429` trên `127.0.0.1` và lưu thông tin phiên làm việc tại thư mục `~/.colima-ui/` với quyền `0600` (trong thư mục `~/.colima-ui` quyền `0700`):
 
 ```bash
 PORT=11420
@@ -129,7 +129,7 @@ Xem chi tiết toàn bộ danh mục endpoint tại `references/api_reference.md
 
 ## Tính năng tự nhận thức (Meta-Capabilities)
 
-Packlama hỗ trợ **6 chế độ `ai_provider` chuẩn** (`anthropic`, `openai`, `gemini`, `openai-compatible` cho OpenRouter/Groq/DeepSeek/Mistral/Together/LiteLLM/vLLM, `ollama-local`, `ollama-cloud`). Xem danh sách đầy đủ **130 sự kiện Event Bus đối xứng (`62 SAFE` + `68 NORMAL/DANGEROUS`)** và cấu hình tại `references/capabilities.md`.
+ColimaUI hỗ trợ **6 chế độ `ai_provider` chuẩn** (`anthropic`, `openai`, `gemini`, `openai-compatible` cho OpenRouter/Groq/DeepSeek/Mistral/Together/LiteLLM/vLLM, `ollama-local`, `ollama-cloud`). Xem danh sách đầy đủ **130 sự kiện Event Bus đối xứng (`62 SAFE` + `68 NORMAL/DANGEROUS`)** và cấu hình tại `references/capabilities.md`.
 
 ## Anti-Patterns
 

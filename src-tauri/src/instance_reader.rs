@@ -540,7 +540,7 @@ pub fn list_instances_fast() -> Vec<ColimaInstance> {
 /// Return the names of any *running* Colima profiles that use the containerd runtime.
 ///
 /// The Docker state watcher uses this to explain why the Docker socket is missing
-/// even though a Colima VM is running. Packlama currently communicates through the
+/// even though a Colima VM is running. ColimaUI currently communicates through the
 /// Docker REST API only, so a profile started with `--runtime containerd` leaves the
 /// UI without a usable socket.
 pub fn running_containerd_profiles() -> Vec<String> {

@@ -1,10 +1,10 @@
 //! Dual-Mode A2A text handler bridging GraphProtocol `/a2a` natural-language intents onto
-//! Packlama's embedded headless agent loop (`commands::agent_loop::run_headless_agent_detailed`).
+//! ColimaUI's embedded headless agent loop (`commands::agent_loop::run_headless_agent_detailed`).
 //!
 //! Structured `{ gapql, variables }` A2A messages bypass this handler completely inside
 //! `ServerA2aTaskBackend` and run deterministically through `TransportEngine`. Discovery/schema
 //! intents (`discover:`, `resolve:`, `metagraph`) return `Ok(None)` so GAP's native resolver handles
-//! them with zero LLM latency. General natural-language operational intents run through Packlama's
+//! them with zero LLM latency. General natural-language operational intents run through ColimaUI's
 //! local read-safe headless agent loop (`allow_actions: false`) and degrade deterministically when
 //! no LLM provider key is configured.
 
@@ -174,7 +174,7 @@ impl A2aTextAgentHandler for ColimaAiA2aTextHandler {
                 ),
                 Err(reason) => {
                     let fallback = format!(
-                        "Packlama Embedded AI Agent fallback (deterministic mode: {reason}). \
+                        "ColimaUI Embedded AI Agent fallback (deterministic mode: {reason}). \
                          For deterministic zero-LLM execution, submit a Data part {{ \"gapql\": ... }} \
                          or query /graphql across branches: system, colima, docker, k8s, security, net, kb."
                     );

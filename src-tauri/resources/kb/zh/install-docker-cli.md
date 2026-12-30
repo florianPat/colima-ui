@@ -2,7 +2,7 @@
 
 ## 现象
 
-Colima 正在运行，但 Packlama 提示 `docker: command not found`，或者 Compose
+Colima 正在运行，但 ColimaUI 提示 `docker: command not found`，或者 Compose
 功能变灰并显示 *docker compose is unavailable*。
 
 ## 原因

@@ -1,6 +1,6 @@
 # Architecture
 
-Packlama uses a **dual-mode (Desktop / Browser), dual-surface (In-App AI / External CLI-First, A2A & MCP), event-driven architecture** sharing a single Rust backend.
+ColimaUI uses a **dual-mode (Desktop / Browser), dual-surface (In-App AI / External CLI-First, A2A & MCP), event-driven architecture** sharing a single Rust backend.
 
 ## High-Level Overview
 
@@ -70,7 +70,7 @@ graph TD
 
 ## Dual-Surface Agent Design (`v0.3.3`)
 
-Packlama `v0.3.3` cleanly separates interactive human-in-the-loop workflows inside the app from deterministic programmatic automation outside the app while keeping **130 symmetric App Event Bus actions** (`62 SAFE` + `68` mutating) 1-for-1 between `src/lib/aiEventBus.ts` and `src-tauri/src/commands/agent_loop.rs`:
+ColimaUI `v0.3.3` cleanly separates interactive human-in-the-loop workflows inside the app from deterministic programmatic automation outside the app while keeping **130 symmetric App Event Bus actions** (`62 SAFE` + `68` mutating) 1-for-1 between `src/lib/aiEventBus.ts` and `src-tauri/src/commands/agent_loop.rs`:
 
 | Surface | Entry Points | Session & UI Behavior |
 |---------|-------------|-----------------------|

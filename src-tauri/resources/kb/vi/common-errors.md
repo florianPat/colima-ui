@@ -1,6 +1,6 @@
 # Các lỗi thường gặp
 
-Bảng tra nhanh cho những thông báo Packlama hiển thị nhiều nhất.
+Bảng tra nhanh cho những thông báo ColimaUI hiển thị nhiều nhất.
 
 ## Permission denied
 
@@ -103,7 +103,7 @@ brew install docker-credential-helper
 ```
 
 Lệnh này đặt `docker-credential-osxkeychain` vào `/opt/homebrew/bin` — thư
-mục Packlama vốn đã đưa vào PATH cấp cho tiến trình con, nên app nhận ra ngay
+mục ColimaUI vốn đã đưa vào PATH cấp cho tiến trình con, nên app nhận ra ngay
 mà không cần cấu hình thêm. Credential vẫn nằm trong Keychain của macOS.
 
 Xoá dòng `"credsStore"` khỏi `~/.docker/config.json` cũng khiến pull chạy

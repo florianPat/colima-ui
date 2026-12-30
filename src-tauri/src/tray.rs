@@ -284,7 +284,7 @@ fn build_menu(
 
     items.push(Box::new(PredefinedMenuItem::separator(app)?));
     items.push(Box::new(MenuItem::with_id(
-        app, "show", "Open Packlama", true, None::<&str>,
+        app, "show", "Open ColimaUI", true, None::<&str>,
     )?));
     items.push(Box::new(MenuItem::with_id(
         app, "help", "Help", true, None::<&str>,

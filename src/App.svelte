@@ -221,7 +221,7 @@
             <line x1="4" y1="18" x2="20" y2="18" />
           </svg>
         </button>
-        <span class="drawer-nav-brand" data-tauri-drag-region>Packlama</span>
+        <span class="drawer-nav-brand" data-tauri-drag-region>ColimaUI</span>
       </div>
     {/if}
     {#if uiState.globalError}

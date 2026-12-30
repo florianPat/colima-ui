@@ -38,7 +38,7 @@ export function buildManifest({ version, signature, releases, repository, pubkey
   if (!keyId(pubkey) || keyId(signature) !== keyId(pubkey)) {
     throw new Error("the signature does not belong to plugins.updater.pubkey: installed apps would refuse this update");
   }
-  const url = `https://github.com/${repository}/releases/download/v${version}/Packlama_${version}_aarch64.app.tar.gz`;
+  const url = `https://github.com/${repository}/releases/download/v${version}/ColimaUI_${version}_aarch64.app.tar.gz`;
   return {
     version,
     notes: buildNotes(releases, version),

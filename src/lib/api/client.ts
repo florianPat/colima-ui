@@ -164,7 +164,7 @@ export async function invokeThinShell<T>(
   args?: Record<string, unknown>,
 ): Promise<T> {
   if (!isTauri()) {
-    throw toAppException(`Thin-shell command \`${cmd}\` requires the Packlama desktop shell.`);
+    throw toAppException(`Thin-shell command \`${cmd}\` requires the ColimaUI desktop shell.`);
   }
   const invoke = await getInvoke();
   if (!invoke) {

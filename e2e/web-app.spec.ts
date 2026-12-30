@@ -311,13 +311,13 @@ async function installWebBackendRoutes(page: Page) {
       cliInstallStatus: {
         status: "missing",
         installedPath: null,
-        bundledPath: "/Applications/Packlama.app/Contents/Resources/resources/bin/cui",
+        bundledPath: "/Applications/ColimaUI.app/Contents/Resources/resources/bin/cui",
         targetPath: "/usr/local/bin/cui",
         translocated: false,
         canInstall: true,
         version: "0.4.0",
         manualCommand:
-          "sudo mkdir -p '/usr/local/bin' && sudo ln -sf '/Applications/Packlama.app/Contents/Resources/resources/bin/cui' '/usr/local/bin/cui'",
+          "sudo mkdir -p '/usr/local/bin' && sudo ln -sf '/Applications/ColimaUI.app/Contents/Resources/resources/bin/cui' '/usr/local/bin/cui'",
         hint: null,
       },
       registryPresets: [
@@ -507,7 +507,7 @@ async function installWebBackendRoutes(page: Page) {
       announcements: [],
       aiHistory: [],
       aiConversations: [],
-      appContext: "Packlama v0.4.0 E2E",
+      appContext: "ColimaUI v0.4.0 E2E",
       kbQuery: { context_text: "" },
       kbMemorySearch: [],
       kbMemoriesAll: [],
@@ -541,7 +541,7 @@ async function installWebBackendRoutes(page: Page) {
   });
 }
 
-test.describe("Packlama Web Mode E2E", () => {
+test.describe("ColimaUI Web Mode E2E", () => {
   test("navigates across pages cleanly, renders fixed GAP Explorer & Command Center, and keeps zero horizontal overflow", async ({
     page,
   }) => {
@@ -564,7 +564,7 @@ test.describe("Packlama Web Mode E2E", () => {
     }
 
     // Settings shows bumped version v0.4.0 & GitHub Releases update checker text
-    await expect(page.locator("#settings-about").getByText("About Packlama")).toBeVisible();
+    await expect(page.locator("#settings-about").getByText("About ColimaUI")).toBeVisible();
     await expect(page.locator("#settings-about").getByText(/v0\.4\.0/i)).toBeVisible();
     await expect(
       page.locator("#settings-updates").getByText(/Automatic updates are available in the desktop app/i),

@@ -1,12 +1,12 @@
 ---
 name: colima-manager
 version: 0.3.3
-description: "Control and orchestrate Packlama v0.3.3 via CLI-First deterministic subcommands (cui <subcommand> --json, < 5ms), the 22-tool Native MCP Server (cui mcp), Native A2A JSON-RPC (/a2a), 130 symmetric Event Bus operations, or the localhost HTTP/SSE API. Use when managing Colima VMs, Docker, Compose, Kubernetes, Lima VMs, or container security."
+description: "Control and orchestrate ColimaUI v0.3.3 via CLI-First deterministic subcommands (cui <subcommand> --json, < 5ms), the 22-tool Native MCP Server (cui mcp), Native A2A JSON-RPC (/a2a), 130 symmetric Event Bus operations, or the localhost HTTP/SSE API. Use when managing Colima VMs, Docker, Compose, Kubernetes, Lima VMs, or container security."
 ---
 
 # Colima Manager Skill (`v0.3.3`)
 
-This skill enables external orchestrators and IDE agents to drive **Packlama `v0.3.3`** across its **Dual-Surface Architecture**:
+This skill enables external orchestrators and IDE agents to drive **ColimaUI `v0.3.3`** across its **Dual-Surface Architecture**:
 - **Inside App**: Desktop/Webview `AiChatPanel` + `agentCore.ts` + **130** symmetric App Event Bus operations (`62 SAFE` + `68 NORMAL/DANGEROUS`, shared 1-for-1 with Headless/A2A `cui`) + Internal Skills (`system_prompt.md`, `router.md`, `src-tauri/resources/skills/*`) + SQLite Knowledge Bank RAG + FTS5 Memories + Live UI Bridge (`ui-navigate` across 17 pages + `ai-chat` drawer, and `agent-external-chat-turn`).
 - **Outside App (`cui` `v0.3.3`, with `colimaui` preserved as a backward-compatible alias)**:
   1. **CLI-First Deterministic Subcommands (`< 5ms` over `:11420..11429` when Desktop is open, automatic standalone Rust fallback when Desktop is closed)** with global `--json` returning `{"ok": true, "data": ...}` or `{"ok": false, "error": "..."}`.
@@ -48,7 +48,7 @@ Always prefer direct `< 5ms` subcommands over LLM chat for deterministic operati
 
 ## 2. Native MCP Server (`cui mcp` / `colimaui mcp` — 22 Typed Tools)
 
-Packlama ships a built-in JSON-RPC 2.0 MCP server over `stdin`/`stdout` (`cui mcp` or `colimaui mcp`). It proxies via `127.0.0.1:<api_port>` + `~/.colima-ui/api_token` when Packlama Desktop is running, or executes directly via standalone native fallback when Desktop is closed.
+ColimaUI ships a built-in JSON-RPC 2.0 MCP server over `stdin`/`stdout` (`cui mcp` or `colimaui mcp`). It proxies via `127.0.0.1:<api_port>` + `~/.colima-ui/api_token` when ColimaUI Desktop is running, or executes directly via standalone native fallback when Desktop is closed.
 
 **22 Typed MCP Tools**:
 1. `colima_list_instances`
@@ -87,7 +87,7 @@ Packlama ships a built-in JSON-RPC 2.0 MCP server over `stdin`/`stdout` (`cui mc
 
 ## 3. Session Port, Liveness & Authentication
 
-Packlama binds to `127.0.0.1` on the first free port in `11420..=11429` and persists the active port and CSPRNG Bearer token under `~/.colima-ui/` with `0600` owner-only permissions.
+ColimaUI binds to `127.0.0.1` on the first free port in `11420..=11429` and persists the active port and CSPRNG Bearer token under `~/.colima-ui/` with `0600` owner-only permissions.
 
 > **Security Model**: `GET /api/health` is the **only** public unauthenticated endpoint. All REST routes, UI Remote Control routes (`/api/ui/*`), and Native A2A routes (`GET /.well-known/agent.json`, `POST /a2a`) require `Authorization: Bearer <TOKEN>`. Only the two SSE streaming endpoints (`/api/events` and `/api/k8s/pods/logs/stream`) authenticate via `?token=<TOKEN>`.
 

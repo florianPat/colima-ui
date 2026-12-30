@@ -2,7 +2,7 @@
 
 ## Triệu chứng
 
-Colima đang chạy, nhưng Packlama báo `docker: command not found`, hoặc các
+Colima đang chạy, nhưng ColimaUI báo `docker: command not found`, hoặc các
 tính năng Compose bị mờ kèm thông báo *docker compose is unavailable*.
 
 ## Nguyên nhân

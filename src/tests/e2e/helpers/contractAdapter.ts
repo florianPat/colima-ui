@@ -1,5 +1,5 @@
 /**
- * Contract Adapter & Specification Oracle for Packlama AI Chat UI/UX Redesign
+ * Contract Adapter & Specification Oracle for Colima UI AI Chat UI/UX Redesign
  * 
  * Authoritative Sources:
  * - ORIGINAL_REQUEST.md (Requirements R1-R5)

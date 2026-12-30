@@ -2,7 +2,7 @@
 
 ## 症状
 
-Colima は起動しているのに Packlama が `docker: command not found` を表示する、
+Colima は起動しているのに ColimaUI が `docker: command not found` を表示する、
 または Compose 機能が *docker compose is unavailable* とともに無効化される。
 
 ## 原因

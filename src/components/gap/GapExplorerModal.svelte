@@ -751,7 +751,7 @@
       globalToast(
         "success",
         t("gap.router_saved_toast", {
-          default: "System-1 Router v2 saved ({provider}) — restart Packlama to apply",
+          default: "System-1 Router v2 saved ({provider}) — restart ColimaUI to apply",
           provider: res.router.provider,
         }),
       );
@@ -3071,7 +3071,7 @@
               <p class="gap-muted-text">
                 {t("gap.clients.subtitle", {
                   default:
-                    "Connect MCP, GraphQL, AG-UI v1.0, A2A v1.0, or CLI workflows to Packlama's local GAP gateway.",
+                    "Connect MCP, GraphQL, AG-UI v1.0, A2A v1.0, or CLI workflows to ColimaUI's local GAP gateway.",
                 })}
               </p>
             </div>

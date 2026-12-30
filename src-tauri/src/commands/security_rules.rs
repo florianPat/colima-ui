@@ -23,7 +23,7 @@
 //! written by this project. `standardRefs` carries identifiers only, and the
 //! schema has no field for external text, so there is nowhere to paste any. See
 //! `NOTICE` for why that boundary exists: CIS and the OWASP Docker Top 10 are
-//! both CC BY-NC-SA, and Packlama is a commercial product.
+//! both CC BY-NC-SA, and ColimaUI is a commercial product.
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;

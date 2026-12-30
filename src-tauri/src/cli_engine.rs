@@ -9,7 +9,7 @@
 //!   `cui --yes "Restart redis"` routes seamlessly to `Commands::Chat` on the isolated
 //!   `colima-a2a-default-session` thread).
 //! - Dual-transport execution (`HttpOrDirect`): `< 5ms` local REST fast-path when
-//!   Packlama Desktop is open, falling back to direct in-process `colima_ui_lib` calls
+//!   ColimaUI Desktop is open, falling back to direct in-process `colima_ui_lib` calls
 //!   when Desktop is closed.
 
 pub mod args;

@@ -144,10 +144,10 @@ describe("Sidebar and Settings runtime rendering without Sign-in / Account", () 
     expect(screen.getByRole("heading", { name: "Settings" })).toBeTruthy();
     expect(screen.getAllByText("Appearance").length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText("System Dependencies").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText("About Packlama").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("About ColimaUI").length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText(/^Account$/)).toBeNull();
     expect(screen.queryByRole("button", { name: /sign\s*in|sign\s*out|manage account/i })).toBeNull();
-    expect(container.textContent).not.toMatch(/Sign in to Packlama|Signed in with/);
+    expect(container.textContent).not.toMatch(/Sign in to ColimaUI|Signed in with/);
   });
 });
 

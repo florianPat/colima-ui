@@ -333,7 +333,7 @@ pub fn resolve_resources_dir_on_disk() -> Option<PathBuf> {
             }
 
             // Linux `.deb` / `.rpm` / AppImage `/usr/bin/<bin>` -> `/usr/lib/<pkg>/resources`
-            for pkg_dir in ["colima-ui", "Packlama", "colima_ui"] {
+            for pkg_dir in ["colima-ui", "ColimaUI", "colima_ui"] {
                 let linux_lib = contents_dir.join("lib").join(pkg_dir).join("resources");
                 if is_valid_resources_dir(&linux_lib) {
                     return Some(linux_lib);
@@ -422,7 +422,7 @@ pub fn build_embedded_app_context(home_dir: Option<PathBuf>) -> String {
     context
 }
 
-/// Load the Packlama AI system context: prefers live disk `resources/` when present,
+/// Load the ColimaUI AI system context: prefers live disk `resources/` when present,
 /// otherwise falls back to the compile-time embedded skills & prompts.
 pub fn load_app_context(home_dir: Option<PathBuf>) -> String {
     if let Some(dir) = resolve_resources_dir_on_disk() {

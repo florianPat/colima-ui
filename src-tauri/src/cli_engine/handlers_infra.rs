@@ -2270,7 +2270,7 @@ pub async fn handle_system(
                     "runtime": rt_name,
                 }));
             } else {
-                println!("Packlama v{}", env!("CARGO_PKG_VERSION"));
+                println!("ColimaUI v{}", env!("CARGO_PKG_VERSION"));
                 println!("Runtime: {rt_name}");
             }
             Ok(())
@@ -2307,7 +2307,7 @@ pub async fn handle_status(client: Option<&DesktopClient>, use_json: bool) -> Re
         }
         print_json_ok(&status);
     } else {
-        println!("=== Packlama Status ===\n");
+        println!("=== ColimaUI Status ===\n");
         println!("--- VM Instances ---");
         if vms.is_empty() {
             println!("  No instances found");

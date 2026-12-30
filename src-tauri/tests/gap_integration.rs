@@ -2628,7 +2628,7 @@ async fn master_supergraph_mounts_colima_over_unix_uds_peer_and_enforces_cedar()
     assert!(sub.ngc_uds_bound);
     assert!(sub.peer_callable_ops > 200);
 
-    // Mount Packlama into a separate Master Supergraph strictly via `UdsPeerTransport` (`FED-020`).
+    // Mount ColimaUI into a separate Master Supergraph strictly via `UdsPeerTransport` (`FED-020`).
     let master_dir = TestDir::new("master-hub");
     let master_cfg = GapConfig::from_toml_str(
         r#"
@@ -2659,7 +2659,7 @@ allow_anonymous = true
         .expect("attach colima_ui UDS peer branch")
         .build()
         .await
-        .expect("build master supergraph with Packlama UDS peer");
+        .expect("build master supergraph with ColimaUI UDS peer");
 
     let ctx = gap_core::context::RequestContext::try_new(
         uuid::Uuid::now_v7(),

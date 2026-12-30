@@ -193,7 +193,7 @@
     },
     {
       id: "about",
-      title: t("settings.about_title", { default: "About Packlama" }),
+      title: t("settings.about_title", { default: "About ColimaUI" }),
       categoryLabel: categoryLabelMap.general,
       keywords: ["about", "version", "tauri", "svelte", "rust", "giới thiệu"],
     },
@@ -334,7 +334,7 @@
 <div class="content-header" data-tauri-drag-region>
   <div>
     <h1>{t('settings.title', { default: 'Settings' })}</h1>
-    <div class="content-header-subtitle">{t('settings.subtitle', { default: 'Configure Packlama, AI behavior, and resources' })}</div>
+    <div class="content-header-subtitle">{t('settings.subtitle', { default: 'Configure ColimaUI, AI behavior, and resources' })}</div>
   </div>
 </div>
 
@@ -414,9 +414,9 @@
           </div>
 
           <div id="settings-about" tabindex="-1" class={{ "settings-highlight": highlightedSection === "about" }}>
-            <SettingsSection title={t('settings.about_title', { default: 'About Packlama' })}>
+            <SettingsSection title={t('settings.about_title', { default: 'About ColimaUI' })}>
               <p style="font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.7; margin: 0;">
-                Packlama is a cross-platform graphical interface for managing Colima instances,
+                ColimaUI is a cross-platform graphical interface for managing Colima instances,
                 Docker containers, Kubernetes clusters, and Linux VMs. Built with Tauri v2 and Svelte 5.
                 A fork of vnknowledge2014/colima-ui (MIT License).
               </p>
@@ -440,7 +440,7 @@
               </summary>
               <div class="settings-details-body">
                 <p style="font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.7; margin: 0;">
-                  Packlama bundles third-party components. Their licenses apply to those components only.
+                  ColimaUI bundles third-party components. Their licenses apply to those components only.
                 </p>
                 <ul style="font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.8; margin: 12px 0 0; padding-left: 18px;">
                   <li>

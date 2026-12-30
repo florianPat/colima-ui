@@ -899,7 +899,7 @@ mod tests {
         )));
         // Real installed app binaries must NOT match
         assert!(!is_cargo_test_binary_path(std::path::Path::new(
-            "/Applications/Packlama.app/Contents/MacOS/colima-ui"
+            "/Applications/ColimaUI.app/Contents/MacOS/colima-ui"
         )));
         assert!(!is_cargo_test_binary_path(std::path::Path::new(
             "/Users/build/my/app/out/colima-ui"

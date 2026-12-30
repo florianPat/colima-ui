@@ -57,7 +57,7 @@ pub(crate) const OPS: &[BranchOpSpec] = &[
     BranchOpSpec::query("diagnosticLogs", "SystemPayload!", "Collect Colima VM diagnostic logs for a profile."),
     BranchOpSpec::query("diagnosticBundle", "SystemPayload!", "Build redacted diagnostic bundle for bug reporting."),
     BranchOpSpec::query("announcements", "SystemPayload!", "Fetch release and security announcements feed."),
-    BranchOpSpec::query("proStatus", "SystemPayload!", "Return Packlama edition and unlocked capabilities status."),
+    BranchOpSpec::query("proStatus", "SystemPayload!", "Return ColimaUI edition and unlocked capabilities status."),
     BranchOpSpec::query("subscriptionState", "SystemPayload!", "Return current entitlement/subscription state."),
     BranchOpSpec::query("telemetryConsent", "SystemPayload!", "Inspect local telemetry consent state."),
     BranchOpSpec::query("telemetryShouldPrompt", "SystemPayload!", "Check if first-run telemetry consent prompt should be shown."),
@@ -80,7 +80,7 @@ pub(crate) const OPS: &[BranchOpSpec] = &[
     BranchOpSpec::query("gapLanPeers", "SystemPayload!", "List TOFU-paired offline LAN peers and trust tiers."),
     BranchOpSpec::query("gapCuaStatus", "SystemPayload!", "Inspect opt-in M19 Computer-Use (browser/computer) branch status and kill-switch state."),
     BranchOpSpec::query("gapRouterConfig", "SystemPayload!", "Inspect active System-1 Router v2 configuration (INV-15 env var names only)."),
-    BranchOpSpec::query("checkReleaseUpdate", "SystemPayload!", "Check latest Packlama release on GitHub Releases API using merged TLS roots and SemVer comparison."),
+    BranchOpSpec::query("checkReleaseUpdate", "SystemPayload!", "Check latest ColimaUI release on GitHub Releases API using merged TLS roots and SemVer comparison."),
     BranchOpSpec::query("cliInstallStatus", "SystemPayload!", "Inspect bundled `cui` CLI symlink status and AppTranslocation safety."),
     BranchOpSpec::query("extensionsList", "SystemPayload!", "List built-in and user declarative extension packs."),
     BranchOpSpec::query("extensionValidate", "SystemPayload!", "Validate a declarative YAML/JSON extension manifest without executing it."),
@@ -97,7 +97,7 @@ pub(crate) const OPS: &[BranchOpSpec] = &[
     BranchOpSpec::mutation("subscriptionClear", SideEffectHint::SeNone, "SystemPayload!", "Clear stored subscription token cache."),
     BranchOpSpec::mutation("telemetrySetConsent", SideEffectHint::SeNone, "SystemPayload!", "Set opt-in telemetry consent decision."),
     BranchOpSpec::mutation("telemetryTrack", SideEffectHint::SeNone, "SystemPayload!", "Record closed-vocabulary local telemetry event when consented."),
-    BranchOpSpec::mutation("uiNavigate", SideEffectHint::SeNone, "SystemPayload!", "Navigate live Packlama window/browser UI to a target page.")
+    BranchOpSpec::mutation("uiNavigate", SideEffectHint::SeNone, "SystemPayload!", "Navigate live ColimaUI window/browser UI to a target page.")
         .desktop_local()
         .with_schema(r#"{"type":"object","properties":{"page":{"type":"string","enum":["dashboard","instances","environment","containers","images","volumes","networks","compose","topology","activity","security","kubernetes","linux-vms","models","terminal","sandboxes","settings","help"]}},"required":["page"]}"#)
         .with_example("Open Containers page", "mutation { uiNavigate(input: { page: \"containers\" }) { ok data } }"),

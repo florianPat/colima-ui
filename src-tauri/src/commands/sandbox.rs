@@ -438,7 +438,7 @@ pub async fn sandbox_create(
             "-C",
             &ws_str,
             "-c",
-            "user.name=Packlama Sandbox",
+            "user.name=ColimaUI Sandbox",
             "-c",
             "user.email=sandbox@colima.local",
             "-c",

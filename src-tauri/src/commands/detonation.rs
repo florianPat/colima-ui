@@ -3,7 +3,7 @@
 //! Static scanning answers "what is in this image". It cannot answer "what does
 //! this image do when it runs" — an image whose manifest is clean and whose
 //! entrypoint fetches a miner looks identical to a good one until it executes.
-//! Every Packlama user already runs containers inside a Lima VM, so the
+//! Every ColimaUI user already runs containers inside a Lima VM, so the
 //! isolation boundary exists and is already paid for in RAM. This module spends
 //! it.
 //!

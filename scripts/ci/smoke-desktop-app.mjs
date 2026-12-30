@@ -2,7 +2,7 @@
 /**
  * Live Desktop App & CLI Smoke Suite (`npm run test:e2e:app`).
  *
- * Verifies the running Packlama desktop app HTTP/GAP gateway (`127.0.0.1:11420..11429`),
+ * Verifies the running ColimaUI desktop app HTTP/GAP gateway (`127.0.0.1:11420..11429`),
  * loop-back Ollama model discovery, GraphQL v2.0.1 receipts, CUA & Router v2, M21 Adaptive Engine, MetaGraph, protobuf integer
  * deserialization on `startInstance`, and the installed `cui` binary.
  */
@@ -53,7 +53,7 @@ async function resolveLiveBase() {
     }
   }
   throw new Error(
-    "Packlama desktop gateway is not listening on 127.0.0.1:11420..11429. Launch Packlama.app first.",
+    "ColimaUI desktop gateway is not listening on 127.0.0.1:11420..11429. Launch ColimaUI.app first.",
   );
 }
 

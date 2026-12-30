@@ -2,7 +2,7 @@
 
 ## Symptom
 
-Colima is running, but Packlama shows `docker: command not found`, or Compose
+Colima is running, but ColimaUI shows `docker: command not found`, or Compose
 features are greyed out with *docker compose is unavailable*.
 
 ## Cause

@@ -28,7 +28,7 @@ const SAMPLE_EXTS = [
     name: "GraphProtocol Audit Pack",
     version: "1.0.0",
     description: "Inspect GAP v2.0.1 supergraph health and receipts.",
-    author: "Packlama",
+    author: "ColimaUI",
     category: "security",
     actions: [
       {

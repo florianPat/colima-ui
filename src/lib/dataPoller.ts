@@ -190,7 +190,7 @@ function showUnsupportedRuntimeToast(payload: { runtime?: string; profiles?: str
     }),
     {
       hint: t("docker.unsupported_runtime_hint", {
-        default: "Packlama requires the Docker runtime. Stop the profile and run: colima start --runtime docker",
+        default: "ColimaUI requires the Docker runtime. Stop the profile and run: colima start --runtime docker",
       }),
     }
   );

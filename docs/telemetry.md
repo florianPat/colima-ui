@@ -1,6 +1,6 @@
 # Telemetry & Crash Reporting
 
-What Packlama can collect, what it never collects, and how the code enforces
+What ColimaUI can collect, what it never collects, and how the code enforces
 that. Written to be checkable against the source: the event list below must
 match the `TelemetryEvent` enum in `src-tauri/src/telemetry/events.rs` exactly.
 
@@ -68,7 +68,7 @@ they are building before it is public.
 
 ## Announcements: the one connection that is not telemetry
 
-Packlama reads a static JSON file of release notes, security advisories and
+ColimaUI reads a static JSON file of release notes, security advisories and
 maintenance notices from
 `https://raw.githubusercontent.com/florianPat/colima-ui/main/announcements.json`
 — once at start-up, then every six hours. It is off by default.

@@ -4,7 +4,7 @@ Falco is the CNCF runtime security engine. It watches system calls with eBPF and
 raises an alert when something matches one of its rules — a shell opening inside
 a container, a sensitive file being read, an unexpected outbound connection.
 
-Packlama does not detect anything itself. It reads what Falco reports and shows
+ColimaUI does not detect anything itself. It reads what Falco reports and shows
 it next to the compose services you recognise. Your coverage is whatever your
 Falco rules cover.
 
@@ -13,7 +13,7 @@ Falco rules cover.
 **1. `brew install falco` installs the wrong program.**
 There is an unrelated tool called `falco` — a VCL parser and linter for Fastly.
 It is what Homebrew's `falco` formula gives you. It has nothing to do with
-runtime security. Packlama detects this case and says so rather than pretending
+runtime security. ColimaUI detects this case and says so rather than pretending
 Falco is present.
 
 **2. Falco does not run on macOS.**
@@ -65,13 +65,13 @@ install time, leaving the engine with an empty rule set even though
 sudo falco -r /etc/falco/falco_rules.yaml
 ```
 
-Packlama shows this state as its own warning rather than as "ready", so if the
+ColimaUI shows this state as its own warning rather than as "ready", so if the
 Runtime tab says Falco is running without rules, this is what it means.
 
-## Let Packlama read the events
+## Let ColimaUI read the events
 
 Falco ships with file output **disabled**, so by default there is nothing for
-Packlama to read. Enable JSON output to a file:
+ColimaUI to read. Enable JSON output to a file:
 
 ```sh
 sudo tee /etc/falco/config.d/colimaui.yaml <<'YAML'
@@ -86,7 +86,7 @@ sudo mkdir -p /var/log/falco
 sudo systemctl restart falco-modern-bpf.service
 ```
 
-Then open **Security → Runtime** in Packlama and press *Start reading*.
+Then open **Security → Runtime** in ColimaUI and press *Start reading*.
 
 ## Confirm end to end
 

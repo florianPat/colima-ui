@@ -33,7 +33,7 @@
     <p>{t("updates.browser_only", { default: "Automatic updates are available in the desktop app." })}</p>
   {:else}
     <div class="update-row">
-      <span>Packlama</span>
+      <span>ColimaUI</span>
       <span class="update-version">
         {APP_VERSION}{updates.available ? ` → ${updates.available.version}` : ""}
       </span>
@@ -80,10 +80,10 @@
         <span>{t("updates.auto", { default: "Check for updates automatically" })}</span>
       </label>
       <p class="checkbox-hint">
-        {t("updates.auto_hint", { default: "At start and once a day. GitHub sees your IP address when Packlama checks." })}
+        {t("updates.auto_hint", { default: "At start and once a day. GitHub sees your IP address when ColimaUI checks." })}
       </p>
     {:else if updates.status}
-      <p>{t("updates.no_key", { default: "This build has no update key, so Packlama cannot update itself. New versions are on GitHub." })}</p>
+      <p>{t("updates.no_key", { default: "This build has no update key, so ColimaUI cannot update itself. New versions are on GitHub." })}</p>
     {/if}
   {/if}
 

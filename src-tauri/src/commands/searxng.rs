@@ -339,11 +339,11 @@ fn validate_searxng_instance_url(raw: &str) -> Result<(), String> {
         .trim_matches(|c| c == '[' || c == ']')
         .to_lowercase();
     let port = parsed.port_or_known_default().unwrap_or(80);
-    // Allow local SearXNG container on loopback (except Packlama's own API ports)
+    // Allow local SearXNG container on loopback (except ColimaUI's own API ports)
     let is_loopback = host == "localhost" || host == "127.0.0.1" || host == "::1";
     if is_loopback {
         if COLIMA_API_PORTS.contains(&port) {
-            return Err("Refusing to target Packlama internal API port".to_string());
+            return Err("Refusing to target ColimaUI internal API port".to_string());
         }
         return Ok(());
     }
@@ -878,7 +878,7 @@ mod tests {
             let url = format!("http://127.0.0.1:{port}/api/settings");
             assert!(
                 validate_searxng_instance_url(&url).is_err(),
-                "must block Packlama API port {port}"
+                "must block ColimaUI API port {port}"
             );
         }
         assert!(is_non_public_ip("10.1.2.3".parse().unwrap()));

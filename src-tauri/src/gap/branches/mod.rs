@@ -1,4 +1,4 @@
-//! In-process zero-spawn GraphProtocol NGC (`gap.ngc.v1.Connector`) branches for Packlama (`v2.0.1`).
+//! In-process zero-spawn GraphProtocol NGC (`gap.ngc.v1.Connector`) branches for ColimaUI (`v2.0.1`).
 //!
 //! All 8 domain branches (`system`, `colima`, `docker`, `k8s`, `security`, `net`, `kb`, `sandbox`) share this
 //! module's schema generator, prost<->JSON converters, bounded idempotency replay cache (`FED-010`),
@@ -419,7 +419,7 @@ pub fn build_describe_response(
     }
 }
 
-/// Combined GraphQL payload/event types SDL across all 8 core Packlama branches.
+/// Combined GraphQL payload/event types SDL across all 8 core ColimaUI branches.
 pub(crate) fn combined_peer_types_sdl() -> String {
     [
         system::TYPES_SDL,
@@ -906,7 +906,7 @@ pub fn resolve_topics(args: Option<&prost_types::Struct>, defaults: &[&str]) -> 
     defaults.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// Bridges Packlama's internal broadcast pub/sub bus (`crate::sse`) to `Connector::subscribe`.
+/// Bridges ColimaUI's internal broadcast pub/sub bus (`crate::sse`) to `Connector::subscribe`.
 ///
 /// Convenience synchronous wrapper around [`subscribe_sse_topics_async`] for optional static initial payloads.
 pub fn subscribe_sse_topics(
@@ -921,7 +921,7 @@ pub fn subscribe_sse_topics(
     )
 }
 
-/// Bridges Packlama's internal broadcast pub/sub bus (`crate::sse`) to `Connector::subscribe`.
+/// Bridges ColimaUI's internal broadcast pub/sub bus (`crate::sse`) to `Connector::subscribe`.
 ///
 /// Registers [`SubscriptionGuard`] eagerly before awaiting optional initial state inside the
 /// returned stream so `subscriber_count` increments immediately and drops promptly on cancel.

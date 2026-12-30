@@ -651,7 +651,7 @@ pub fn get_app_context_auto() -> String {
 }
 
 /// Read the bundled reference file and return its contents.
-/// Used by the AI agent to inject authoritative Packlama + Colima knowledge
+/// Used by the AI agent to inject authoritative ColimaUI + Colima knowledge
 /// into the chat context (Tier 1 injection).
 #[tauri::command]
 pub async fn read_reference(app: tauri::AppHandle, path: String) -> Result<String, crate::error::ColimaError> {
@@ -845,7 +845,7 @@ pub fn start_resource_saver_daemon(state: Arc<RwLock<ResourceSaverState>>) {
     });
 }
 
-/// Summary of the latest Packlama GitHub release check (fallback when signed `latest.json` is absent).
+/// Summary of the latest ColimaUI GitHub release check (fallback when signed `latest.json` is absent).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ReleaseUpdateCheck {
@@ -924,7 +924,7 @@ fn normalize_version_display(raw: &str) -> String {
         .to_owned()
 }
 
-/// Check the latest published Packlama release via GitHub Releases API using merged TLS roots.
+/// Check the latest published ColimaUI release via GitHub Releases API using merged TLS roots.
 pub async fn check_github_release_update() -> Result<ReleaseUpdateCheck, String> {
     check_github_release_update_at(GITHUB_RELEASES_LATEST_API_URL, env!("CARGO_PKG_VERSION")).await
 }
@@ -937,7 +937,7 @@ pub async fn check_github_release_update_at(
     let current = normalize_version_display(current_version);
     let client = crate::tls_roots::client_builder()
         .timeout(std::time::Duration::from_secs(8))
-        .user_agent(format!("Packlama/{current}"))
+        .user_agent(format!("ColimaUI/{current}"))
         .build()
         .map_err(|e| format!("failed to build update check HTTP client: {e}"))?;
 

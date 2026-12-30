@@ -1,6 +1,6 @@
 # Common errors
 
-A lookup table for the messages Packlama surfaces most often.
+A lookup table for the messages ColimaUI surfaces most often.
 
 ## Permission denied
 
@@ -105,7 +105,7 @@ brew install docker-credential-helper
 ```
 
 It installs `docker-credential-osxkeychain` into `/opt/homebrew/bin`, which
-Packlama already puts on the PATH it hands to child processes, so the app picks
+ColimaUI already puts on the PATH it hands to child processes, so the app picks
 it up with no further configuration. Credentials stay in the macOS Keychain.
 
 Deleting the `"credsStore"` line from `~/.docker/config.json` also restores

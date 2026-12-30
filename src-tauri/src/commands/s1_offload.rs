@@ -263,7 +263,7 @@ fn is_mutating_intent(choice: &str) -> bool {
     matches!(choice, "mode_minimum" | "mode_normal" | "mode_maximum")
 }
 
-/// Classify a user prompt into one of 8 deterministic Packlama actions or `general_llm`
+/// Classify a user prompt into one of 8 deterministic ColimaUI actions or `general_llm`
 /// using `Query.gap.decide` (`output_tokens == 0`).
 pub async fn classify_chat_intent(gw: &ColimaGapGateway, prompt: &str) -> Option<S1IntentVerdict> {
     let trimmed = prompt.trim();
@@ -301,7 +301,7 @@ pub async fn classify_chat_intent(gw: &ColimaGapGateway, prompt: &str) -> Option
         questions: vec![DecisionQuestionInput {
             key: "chat_intent".to_owned(),
             kind: DecisionQuestionKind::Choice,
-            instructions: "Classify a short Packlama user chat prompt into a deterministic control-plane operation or general_llm.".to_owned(),
+            instructions: "Classify a short ColimaUI user chat prompt into a deterministic control-plane operation or general_llm.".to_owned(),
             criteria: vec![
                 DecisionCriterionInput {
                     key: "list_containers".to_owned(),
@@ -329,7 +329,7 @@ pub async fn classify_chat_intent(gw: &ColimaGapGateway, prompt: &str) -> Option
                 },
                 DecisionCriterionInput {
                     key: "health_status".to_owned(),
-                    description: "Check Packlama, GAP gateway, or supervisor health status".to_owned(),
+                    description: "Check ColimaUI, GAP gateway, or supervisor health status".to_owned(),
                 },
                 DecisionCriterionInput {
                     key: "diagnose".to_owned(),
@@ -504,7 +504,7 @@ fn lexical_rank_ops(prompt: &str, max_candidates: usize) -> Vec<usize> {
 }
 
 /// Build a compact `[S1_PRE_ROUTED_OPS]` context snippet listing up to `max_ops` relevant
-/// Packlama operations, optionally reranked by native System-1 `SCORE` (`0` output tokens).
+/// ColimaUI operations, optionally reranked by native System-1 `SCORE` (`0` output tokens).
 pub async fn build_pre_routed_ops_block(
     gw: &ColimaGapGateway,
     prompt: &str,

@@ -1,6 +1,6 @@
 //! Native GraphProtocol (`GAP v2.0.1`) CLI handlers (`cui gap ...`).
 //!
-//! All operations execute exclusively through GraphQL (`/graphql`) when Packlama Desktop is
+//! All operations execute exclusively through GraphQL (`/graphql`) when ColimaUI Desktop is
 //! running, or fall back to the embedded in-process `ColimaGapGateway`.
 
 use std::path::{Path, PathBuf};
@@ -868,7 +868,7 @@ pub async fn handle_gap_modes(
             println!("  ngc_uds     : {} ({sock})", if bound { "bound" } else { "disabled" });
         }
         if val.get("restartRequired").and_then(Value::as_bool) == Some(true) {
-            println!("  note        : restart Packlama to apply http_server change");
+            println!("  note        : restart ColimaUI to apply http_server change");
         }
     }
     Ok(())
@@ -928,7 +928,7 @@ pub async fn handle_gap_subgraph_config(
             "unix" | "uds" => println!("{unix_toml}"),
             "stdio" | "exec" => println!("{stdio_toml}"),
             _ => {
-                println!("# Model C — Local IPC Socket (Packlama running)");
+                println!("# Model C — Local IPC Socket (ColimaUI running)");
                 println!("{unix_toml}");
                 println!("# Model B — Serverless Stdio Subgraph (0 RAM when idle)");
                 println!("{stdio_toml}");
@@ -1304,7 +1304,7 @@ pub async fn handle_gap_router_set(
         if applied_live {
             println!("Applied System-1 Router v2 provider `{provider}` live (active={active}, no restart required).");
         } else {
-            println!("Saved System-1 Router v2 provider `{provider}` (restart Packlama to apply).");
+            println!("Saved System-1 Router v2 provider `{provider}` (restart ColimaUI to apply).");
         }
         if let Some(warn) = val.pointer("/router/degradedWarning").and_then(Value::as_str) {
             println!("  Warning: {warn}");

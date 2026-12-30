@@ -1,6 +1,6 @@
-//! Unified local NGC (`gap.ngc.v1.Connector`) facade for Packlama (`FED-020`, `FED-021`).
+//! Unified local NGC (`gap.ngc.v1.Connector`) facade for ColimaUI (`FED-020`, `FED-021`).
 //!
-//! Exposes all peer-callable `Query` and `Mutation` operations across Packlama's 8 core branches
+//! Exposes all peer-callable `Query` and `Mutation` operations across ColimaUI's 8 core branches
 //! as a single NGC subgraph connector served simultaneously over:
 //! - **Model C (`unix://`)**: `~/.gap/run/colima-ui.sock` (`0700` dir, `0600` socket, OS `peer_cred()`)
 //! - **Model B (`stdio://`)**: `cui ngc-stdio` (NDJSON-RPC 2.0 over `stdin`/`stdout`, logs on `stderr`)
@@ -54,7 +54,7 @@ const PEER_EDGE_PREDICATES: &[&str] = &[
 ];
 
 const PEER_SYNOPSIS: &str =
-    "Packlama unified local container, VM, Kubernetes, security & networking NGC subgraph";
+    "ColimaUI unified local container, VM, Kubernetes, security & networking NGC subgraph";
 
 /// Unified NGC [`Connector`] wrapping [`ColimaGapGateway`] for `unix://` and `stdio://` peers.
 #[derive(Clone)]

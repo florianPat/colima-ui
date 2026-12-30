@@ -47,7 +47,7 @@
 
   const title = $derived(
     view === "app"
-      ? t("updates.app_title", { default: "Packlama {from} → {to}", from: APP_VERSION, to: updates.available?.version ?? "" })
+      ? t("updates.app_title", { default: "ColimaUI {from} → {to}", from: APP_VERSION, to: updates.available?.version ?? "" })
       : view === "offer"
         ? t("updates.stack_title", {
             default: "VM package {from} → {to}",
@@ -81,9 +81,9 @@
 
       <div class="update-body">
         {#if view === "app"}
-          <p>{t("updates.app_effect", { default: "Packlama restarts. Your containers keep running." })}</p>
+          <p>{t("updates.app_effect", { default: "ColimaUI restarts. Your containers keep running." })}</p>
           {#if updates.status?.updateNeedsAdmin}
-            <p>{t("updates.app_needs_admin", { default: "macOS asks for an administrator's password, because Packlama is in a folder that your account cannot change. To update without it, quit Packlama, copy it to a folder named Applications in your home folder and open it from there." })}</p>
+            <p>{t("updates.app_needs_admin", { default: "macOS asks for an administrator's password, because ColimaUI is in a folder that your account cannot change. To update without it, quit ColimaUI, copy it to a folder named Applications in your home folder and open it from there." })}</p>
           {/if}
           <div class="update-notes">
             {#each notes as section (section.version)}
@@ -116,7 +116,7 @@
             <p class="update-names">{returning.map((c) => c.name).join(", ")}</p>
           {/if}
         {:else if view === "running"}
-          <p>{t("updates.running_hint", { default: "You can close this window or quit Packlama. The update continues." })}</p>
+          <p>{t("updates.running_hint", { default: "You can close this window or quit ColimaUI. The update continues." })}</p>
           <StackRun {run} labelledby="update-title" />
         {:else}
           {#if !stackFailed()}

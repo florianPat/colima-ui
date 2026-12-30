@@ -960,7 +960,7 @@ mod tests {
     fn replacing_the_app_needs_an_admin_only_in_a_protected_folder() {
         use std::os::unix::fs::PermissionsExt;
         let root = TempHome(std::env::temp_dir().join(format!("cui-admin-{}", uuid::Uuid::now_v7())));
-        let exe = root.0.join("Applications/Packlama.app/Contents/MacOS/colima-ui");
+        let exe = root.0.join("Applications/ColimaUI.app/Contents/MacOS/colima-ui");
         fs::create_dir_all(&exe).unwrap();
         let apps = root.0.join("Applications");
         assert!(!needs_admin(&exe));

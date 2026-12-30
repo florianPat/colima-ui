@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="src-tauri/icons/128x128@2x.png" width="128" height="128" alt="Packlama" />
+  <img src="src-tauri/icons/128x128@2x.png" width="128" height="128" alt="ColimaUI" />
 </p>
 
-<h1 align="center">Packlama</h1>
+<h1 align="center">ColimaUI</h1>
 
 <p align="center">
-  A fork of <a href="https://github.com/vnknowledge2014/colima-ui">ColimaUI</a> that brings its own fast Docker VM, the krun stack.
+  A fork of <a href="https://github.com/vnknowledge2014/colima-ui">ColimaUI</a> that brings its own fast Docker VM. Together with <a href="https://github.com/florianPat/vmm-lab">that VM</a> (Colima, Lima, krunkit and libkrun) it is <b>Packlama</b>.
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@
 
 ## 📥 Download
 
-Apple Silicon and macOS 27.3 or newer: `Packlama_*_aarch64.dmg` from
+Apple Silicon and macOS 27.3 or newer: `ColimaUI_*_aarch64.dmg` from
 [**GitHub Releases**](https://github.com/florianPat/colima-ui/releases/latest). The first release is in preparation.
 
 The app is not notarized by Apple. If macOS blocks the first start, allow it in **System Settings → Privacy & Security →
@@ -68,7 +68,7 @@ also updates itself without a password.
 
 ### 🤖 Dual-Surface CLI-First (`cui` `v0.3.3`), Native A2A & 22-Tool MCP Server
 
-Packlama `v0.3.3` pairs its in-app **Command Center AI** (`AiChatPanel` + `agentCore.ts` + Internal Skills) with an external **CLI-First control plane (`cui`, with `colimaui` preserved as a backward-compatible alias)**, sharing **130 symmetric App Event Bus actions** (`62 SAFE` + `68` mutating) 1-for-1 between `src/lib/aiEventBus.ts` and `src-tauri/src/commands/agent_loop.rs`. Every direct `cui` subcommand executes in `< 5ms` over localhost HTTP (`127.0.0.1:11420..11429`) when Packlama Desktop is open, and **automatically falls back to standalone native Rust execution** when Desktop is closed. Passing `--json` in any position emits `{"ok": true, "data": ...}` or `{"ok": false, "error": "..."}`:
+ColimaUI `v0.3.3` pairs its in-app **Command Center AI** (`AiChatPanel` + `agentCore.ts` + Internal Skills) with an external **CLI-First control plane (`cui`, with `colimaui` preserved as a backward-compatible alias)**, sharing **130 symmetric App Event Bus actions** (`62 SAFE` + `68` mutating) 1-for-1 between `src/lib/aiEventBus.ts` and `src-tauri/src/commands/agent_loop.rs`. Every direct `cui` subcommand executes in `< 5ms` over localhost HTTP (`127.0.0.1:11420..11429`) when ColimaUI Desktop is open, and **automatically falls back to standalone native Rust execution** when Desktop is closed. Passing `--json` in any position emits `{"ok": true, "data": ...}` or `{"ok": false, "error": "..."}`:
 
 ```bash
 # 20 deterministic < 5ms subcommand domains (+ `chat` and `mcp` = 22 subcommands):
@@ -91,7 +91,7 @@ cui "Inspect K8s pod health" --provider openai-compatible --model deepseek-chat 
 
 **Native HTTP A2A Protocol (`/.well-known/agent.json` & `/a2a`)** — Exposes a Bearer-authenticated (`~/.colima-ui/api_token`, `0600`) A2A Agent Card at `GET /.well-known/agent.json` and JSON-RPC 2.0 endpoint at `POST /a2a` (`message/send`, `tasks/send`, `tasks/get`, `tasks/cancel`), keeping `GET /api/health` as the only public unauthenticated route and isolating automated sessions to `colima-a2a-default-session`.
 
-**Native MCP Stdio Server (`cui mcp` or `colimaui mcp`)** — Exposes **22 typed JSON-RPC 2.0 MCP tools** (`colima_list_instances`, `colima_instance_action`, `docker_list_containers`, `docker_container_action`, `docker_container_logs`, `docker_list_images`, `docker_pull_image`, `docker_list_volumes`, `docker_list_networks`, `compose_list_projects`, `k8s_list_pods`, `k8s_cluster_status`, `environment_resolutions`, `system_diagnostics`, `colima_ai_ask`, `security_scan_image`, `compose_diagnose_autofix`, `lima_manage`, `colima_config`, `kb_memories`, `chat_sessions`, `ui_navigate`). Automatically proxies via `127.0.0.1:<api_port>` when Packlama Desktop is open, or executes directly via native fallback when Desktop is closed:
+**Native MCP Stdio Server (`cui mcp` or `colimaui mcp`)** — Exposes **22 typed JSON-RPC 2.0 MCP tools** (`colima_list_instances`, `colima_instance_action`, `docker_list_containers`, `docker_container_action`, `docker_container_logs`, `docker_list_images`, `docker_pull_image`, `docker_list_volumes`, `docker_list_networks`, `compose_list_projects`, `k8s_list_pods`, `k8s_cluster_status`, `environment_resolutions`, `system_diagnostics`, `colima_ai_ask`, `security_scan_image`, `compose_diagnose_autofix`, `lima_manage`, `colima_config`, `kb_memories`, `chat_sessions`, `ui_navigate`). Automatically proxies via `127.0.0.1:<api_port>` when ColimaUI Desktop is open, or executes directly via native fallback when Desktop is closed:
 
 - **Claude Desktop** (`claude_desktop_config.json`), **Cursor** (`~/.cursor/mcp.json`), **Antigravity** (`~/.gemini/antigravity/mcp_config.json`), **Windsurf** (`~/.codeium/windsurf/mcp_config.json`):
   ```json

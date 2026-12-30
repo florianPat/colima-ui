@@ -22,5 +22,5 @@ export function publish(_config, { nextRelease, cwd, env }) {
     run("gh", "api", "-X", "DELETE", `repos/${env.GITHUB_REPOSITORY}/git/refs/tags/${nextRelease.gitTag}`);
     throw error;
   }
-  return { name: `Packlama ${nextRelease.version}`, url: `https://github.com/${env.GITHUB_REPOSITORY}/releases/tag/${nextRelease.gitTag}` };
+  return { name: `ColimaUI ${nextRelease.version}`, url: `https://github.com/${env.GITHUB_REPOSITORY}/releases/tag/${nextRelease.gitTag}` };
 }

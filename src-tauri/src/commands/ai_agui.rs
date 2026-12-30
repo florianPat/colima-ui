@@ -1,4 +1,4 @@
-//! Unified Packlama AG-UI v1.0 Agent Streamer (`gap-agui`).
+//! Unified ColimaUI AG-UI v1.0 Agent Streamer (`gap-agui`).
 //!
 //! Routes every AI Chat turn through three ordered stages:
 //! 1. **Slash Command 0-token Fast-Path** (`/ps`, `/instances`, `/mode`, `/status`, `/health`,
@@ -1272,7 +1272,7 @@ fn build_llm_messages(
         }
     };
     let mut sys = format!(
-        "You are Packlama Assistant running inside the unified AG-UI v1.0 runtime. {mode_note}"
+        "You are ColimaUI Assistant running inside the unified AG-UI v1.0 runtime. {mode_note}"
     );
     if !pre_routed_ops_block.trim().is_empty() {
         sys.push_str(&format!("\n\n{pre_routed_ops_block}"));

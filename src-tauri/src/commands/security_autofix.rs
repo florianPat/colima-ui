@@ -253,7 +253,7 @@ fn suggest_user(source: &str) -> Option<Built> {
     edited.insert_after(
         anchor,
         &[
-            "# Added by Packlama: run as a non-root account.".to_string(),
+            "# Added by Colima UI: run as a non-root account.".to_string(),
             "# Replace `appuser` with an account that exists in this base image,".to_string(),
             "# or create one first (Alpine: `adduser -D appuser`; Debian: `useradd -m appuser`).".to_string(),
             "USER appuser".to_string(),
@@ -291,7 +291,7 @@ fn suggest_healthcheck(source: &str) -> Option<Built> {
     edited.insert_after(
         anchor,
         &[
-            "# Added by Packlama: adjust the path to a real health endpoint.".to_string(),
+            "# Added by Colima UI: adjust the path to a real health endpoint.".to_string(),
             format!(
                 "HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://localhost:{}/ || exit 1",
                 port
@@ -326,7 +326,7 @@ fn suggest_source_label(source: &str) -> Option<Built> {
     edited.insert_after(
         anchor,
         &[
-            "# Added by Packlama: point this at the repository that builds the image.".to_string(),
+            "# Added by Colima UI: point this at the repository that builds the image.".to_string(),
             "LABEL org.opencontainers.image.source=\"https://example.com/your/repo\"".to_string(),
         ],
     );

@@ -3,7 +3,7 @@
 ## Trang Security kiểm cái gì
 
 Hai câu hỏi tách biệt. **Lỗ hổng đã biết** do Trivy trả về: các package bên trong
-image đã có cảnh báo được công bố. **Cấu hình** là các rule Packlama áp lên chính
+image đã có cảnh báo được công bố. **Cấu hình** là các rule ColimaUI áp lên chính
 image — nó chạy bằng quyền gì, đến từ đâu, cũ tới mức nào. Một image có thể vá
 đầy đủ mà vẫn cấu hình tệ; đó là lý do điểm có bốn phần chứ không phải một.
 
@@ -81,7 +81,7 @@ giờ bớt.
 
 ## Rule đến từ đâu
 
-Rule của Packlama do chính dự án này viết. Chúng tham chiếu số hiệu mục của các
+Rule của ColimaUI do chính dự án này viết. Chúng tham chiếu số hiệu mục của các
 chuẩn đã công bố (ví dụ CIS Docker Benchmark §4.1) để bạn tra được bàn luận gốc,
-nhưng câu chữ, cách chấm điểm và lời khuyên là của chúng tôi. Packlama không được
+nhưng câu chữ, cách chấm điểm và lời khuyên là của chúng tôi. ColimaUI không được
 CIS hay OWASP chứng nhận, không liên kết và không được họ bảo trợ.

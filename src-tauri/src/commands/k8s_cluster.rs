@@ -185,7 +185,7 @@ pub async fn k8s_pf_start(
 
 /// Strict `lsof` argv that selects ONLY `kubectl` processes in `TCP:LISTEN`
 /// state on `local_port`. `-a` forces logical AND across all filters so host
-/// services (including Packlama itself on port 11420) are never matched.
+/// services (including ColimaUI itself on port 11420) are never matched.
 pub(crate) fn kubectl_pf_lsof_args(local_port: u32) -> [String; 6] {
     [
         "-a".to_string(),
@@ -523,7 +523,7 @@ static BENCHMARK_ACTIVE_GUARD: std::sync::LazyLock<tokio::sync::Semaphore> =
 
 /// Restrict HTTP benchmarks to local/cluster targets (loopback, `.local`, `.localhost`,
 /// `.svc`, `.cluster.local`, or RFC1918 cluster IPs) while blocking cloud metadata
-/// (`169.254.0.0/16`), Packlama's own API ports (`11420..=11429`), and external internet hosts.
+/// (`169.254.0.0/16`), ColimaUI's own API ports (`11420..=11429`), and external internet hosts.
 pub(crate) fn validate_benchmark_url(raw: &str) -> Result<reqwest::Url, String> {
     let parsed = reqwest::Url::parse(raw.trim())
         .map_err(|e| format!("Invalid benchmark URL: {e}"))?;
@@ -549,7 +549,7 @@ pub(crate) fn validate_benchmark_url(raw: &str) -> Result<reqwest::Url, String> 
                     return Err("Benchmarking link-local or metadata IPs is not permitted".to_string());
                 }
                 if v4.is_loopback() && (11420..=11429).contains(&port) {
-                    return Err("Benchmarking Packlama's internal API port is not permitted".to_string());
+                    return Err("Benchmarking ColimaUI's internal API port is not permitted".to_string());
                 }
                 if !(v4.is_loopback() || v4.is_private()) {
                     return Err("Benchmarking external public IP addresses is not permitted; target a local or cluster service".to_string());
@@ -561,12 +561,12 @@ pub(crate) fn validate_benchmark_url(raw: &str) -> Result<reqwest::Url, String> 
                         return Err("Benchmarking non-local IPv4-mapped IPv6 addresses is not permitted".to_string());
                     }
                     if v4.is_loopback() && (11420..=11429).contains(&port) {
-                        return Err("Benchmarking Packlama's internal API port is not permitted".to_string());
+                        return Err("Benchmarking ColimaUI's internal API port is not permitted".to_string());
                     }
                 } else {
                     let is_ula = (v6.segments()[0] & 0xfe00) == 0xfc00;
                     if v6.is_loopback() && (11420..=11429).contains(&port) {
-                        return Err("Benchmarking Packlama's internal API port is not permitted".to_string());
+                        return Err("Benchmarking ColimaUI's internal API port is not permitted".to_string());
                     }
                     if !(v6.is_loopback() || is_ula) {
                         return Err("Benchmarking external public IPv6 addresses is not permitted".to_string());
@@ -576,7 +576,7 @@ pub(crate) fn validate_benchmark_url(raw: &str) -> Result<reqwest::Url, String> 
         }
     } else if is_loopback_name {
         if (11420..=11429).contains(&port) {
-            return Err("Benchmarking Packlama's internal API port is not permitted".to_string());
+            return Err("Benchmarking ColimaUI's internal API port is not permitted".to_string());
         }
     } else if !is_cluster_name {
         return Err(

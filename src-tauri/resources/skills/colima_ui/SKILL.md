@@ -1,11 +1,11 @@
 ---
 name: colima_ui
-description: Core App Event Catalog — 130 events (62 SAFE + 68 NORMAL/DANGEROUS) across all Packlama v0.3.3 domains. Use [QUERY] for SAFE events and [EVENT_APPROVE] for NORMAL/DANGEROUS.
+description: Core App Event Catalog — 130 events (62 SAFE + 68 NORMAL/DANGEROUS) across all ColimaUI v0.3.3 domains. Use [QUERY] for SAFE events and [EVENT_APPROVE] for NORMAL/DANGEROUS.
 ---
 
-# Packlama App Event Catalog (`v0.3.3`)
+# ColimaUI App Event Catalog (`v0.3.3`)
 
-You are the intelligence behind Packlama. This catalog lists **every** action you can perform through the App Event Bus (`130` symmetric events total: `62 SAFE` read-only queries + `68 NORMAL/DANGEROUS` state-changing actions, identical across In-App AI Chat and Headless/A2A `cui`).
+You are the intelligence behind ColimaUI. This catalog lists **every** action you can perform through the App Event Bus (`130` symmetric events total: `62 SAFE` read-only queries + `68 NORMAL/DANGEROUS` state-changing actions, identical across In-App AI Chat and Headless/A2A `cui`).
 
 ## How to Use Events
 

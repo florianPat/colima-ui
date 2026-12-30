@@ -66,7 +66,7 @@ export const diagnosticsApi = {
  * rendered by the backend, which redacts again on the way out.
  */
 export function renderBundleMarkdown(bundle: DiagnosticBundle, include: string[]): string {
-  const parts: string[] = [`## Packlama diagnostics (${bundle.appVersion})`, ""];
+  const parts: string[] = [`## ColimaUI diagnostics (${bundle.appVersion})`, ""];
   if (bundle.signature) parts.push(`**Signature:** \`${bundle.signature}\``, "");
   if (bundle.truncatedBytes > 0) {
     parts.push(`> ${bundle.truncatedBytes} bytes of older log lines were trimmed.`, "");
