@@ -1,8 +1,8 @@
 # Draft for the cask in our own tap. Version and sha256 come from the published release (the checksum is in the
 # summary of the release workflow).
 cask "packlama" do
-  version "0.5.0"
-  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+  version "0.6.0"
+  sha256 "60442b6c847ae4426d4d2074ea7264ad725e9a69424fa2db0bf4f1fd83b5492f"
 
   url "https://github.com/florianPat/colima-ui/releases/download/v#{version}/ColimaUI_#{version}_aarch64.dmg"
   name "Packlama"
@@ -26,6 +26,11 @@ cask "packlama" do
 
   app "ColimaUI.app"
 
+  # Not notarized: with the mark, macOS blocks the first start. The caveats say so.
+  postflight_steps do
+    run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{appdir}}/ColimaUI.app"]
+  end
+
   uninstall quit: "com.colima.ui"
 
   # The VM and its data in ~/.krun-lab are not the app's settings and stay.
@@ -39,8 +44,8 @@ cask "packlama" do
   ]
 
   caveats <<~EOS
-    The app is not notarized by Apple. If macOS blocks the first start, allow it in
-    System Settings > Privacy & Security > Open Anyway.
+    The app is not notarized by Apple. This cask removes the quarantine mark, so macOS
+    does not check the app at the first start.
 
     Without administrator rights, install with --appdir=~/Applications. From there ColimaUI
     also updates itself without a password.
