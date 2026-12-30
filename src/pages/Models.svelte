@@ -10,8 +10,11 @@
 
   let models = $state<AiModel[]>([]);
   let instances = $state<ColimaInstance[]>([]);
-  let selectedProfile = $state(defaultProfile());
-  let selectedRunner = $state(onKrunStack() ? "ollama" : "");
+  // The backend's answer can arrive after this page. Only a change of these two may replace the user's choice.
+  const initialProfile = $derived(defaultProfile());
+  const initialRunner = $derived(onKrunStack() ? "ollama" : "");
+  let selectedProfile = $derived(initialProfile);
+  let selectedRunner = $derived(initialRunner);
   const showOllama = $derived(selectedRunner === "ollama");
   let loading = $state(true);
   let error = $state<string | null>(null);
