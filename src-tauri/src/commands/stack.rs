@@ -740,8 +740,32 @@ pub async fn stack_dismiss() -> Result<(), String> {
     blocking(|stack| stack.dismiss()).await
 }
 
+/// Runs a program once the process `pid` is gone. Does not end with this app.
+fn run_after_exit(pid: u32, program: &str, args: &[&std::ffi::OsStr]) -> std::io::Result<()> {
+    Command::new("/bin/sh")
+        .args(["-c", r#"while kill -0 "$0" 2>/dev/null; do sleep 0.1; done; exec "$@""#])
+        .arg(pid.to_string())
+        .arg(program)
+        .args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .process_group(0)
+        .spawn()
+        .map(drop)
+}
+
+/// Tauri's own restart opens the new app in the background, where its window stays behind the others.
 #[tauri::command]
 pub fn app_restart(app: tauri::AppHandle) {
+    let exe = std::env::current_exe().unwrap_or_default();
+    let bundle = exe.ancestors().nth(3).filter(|dir| dir.extension().is_some_and(|e| e == "app"));
+    if let Some(bundle) = bundle {
+        if run_after_exit(std::process::id(), "/usr/bin/open", &["-n".as_ref(), bundle.as_os_str()]).is_ok() {
+            app.exit(0);
+            return;
+        }
+    }
     app.request_restart();
 }
 
@@ -775,6 +799,23 @@ mod tests {
         let ok = Command::new("/usr/bin/tar").arg("-C").arg(&app).arg("-czf").arg(&path).arg(name).status().unwrap();
         assert!(ok.success());
         path
+    }
+
+    #[test]
+    fn the_new_app_waits_for_the_old_one() {
+        let done = std::env::temp_dir().join(format!("cui restart {}", uuid::Uuid::now_v7()));
+        let mut old = Command::new("/bin/sleep").arg("60").spawn().unwrap();
+        run_after_exit(old.id(), "/usr/bin/touch", &[done.as_os_str()]).unwrap();
+        std::thread::sleep(Duration::from_millis(500));
+        assert!(!done.exists(), "started while the old app was still running");
+        old.kill().unwrap();
+        old.wait().unwrap();
+        let end = Instant::now() + Duration::from_secs(10);
+        while !done.exists() && Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert!(done.exists(), "never started");
+        fs::remove_file(done).unwrap();
     }
 
     fn wait_while_running(stack: &Stack) -> Run {
