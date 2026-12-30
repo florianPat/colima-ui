@@ -567,7 +567,7 @@ test.describe("ColimaUI Web Mode E2E", () => {
     await expect(page.locator("#settings-about").getByText("About ColimaUI")).toBeVisible();
     await expect(page.locator("#settings-about").getByText(/v0\.4\.0/i)).toBeVisible();
     await expect(
-      page.locator("#settings-updates").getByText(/Checks the latest ColimaUI release on GitHub Releases/i),
+      page.locator("#settings-updates").getByText(/Automatic updates are available in the desktop app/i),
     ).toBeVisible();
 
     // Verify 5-category tabs and switch to Protocol & Extensions to open GAP Explorer

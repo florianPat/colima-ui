@@ -895,14 +895,14 @@ test.describe("Playwright Visual Matrix QA", () => {
       }
 
       // General tab (default): Updates & Announcements checkbox consistency
-      await page.getByRole("button", { name: /Check for updates/i }).click();
-      await expect(page.getByText(/You are on the latest version/i)).toBeVisible();
+      await expect(page.getByText(/Automatic updates are available in the desktop app/i)).toBeVisible();
       await assertConsistentCheckboxes(page, `${vp.name}:settings-general`);
       const announcementsBox = page.getByRole("checkbox", {
         name: /Show release notes and security advisories/i,
       });
       await announcementsBox.scrollIntoViewIfNeeded();
-      await expect(announcementsBox).toBeChecked();
+      await expect(announcementsBox).not.toBeChecked();
+      await announcementsBox.check();
       await announcementsBox.hover();
       const hoveredBg = await announcementsBox.evaluate(
         (el) => getComputedStyle(el).backgroundColor,
