@@ -13,6 +13,7 @@
     type SessionKind,
   } from "../lib/terminal-transport";
   import TerminalInstance from "./TerminalInstance.svelte";
+  import Modal from "../components/Modal.svelte";
 
   // The API origin and bearer token used to be threaded down to every tab,
   // because each keystroke was an authenticated HTTP request. Sessions run over
@@ -344,117 +345,115 @@
 
 <!-- Instance Picker Modal -->
 {#if desktopMode && showPicker}
-  <div role="button" tabindex="0" class="modal-overlay" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={() => showPicker = false}>
-    <div role="button" tabindex="0" class="modal" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={(e) => e.stopPropagation()} style="width: min(400px, 90vw);">
-      <div class="modal-header">
-        <h2 class="modal-title">Select Instance</h2>
-        <button class="btn btn-icon btn-ghost" onclick={() => showPicker = false}><Icon name="Close" size={16} /></button>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 4px;">
-        {#if instances.length > 0}
-          <div style="font-size: var(--text-xs); color: var(--text-muted); padding: 8px 16px 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
-            Colima Instances
-          </div>
-        {/if}
-        {#each instances as inst (inst.name)}
-          <div
-            class="nav-item"
-            style="padding: 12px 16px; border-radius: var(--radius-md);"
-            onclick={() => addTab(inst.name === "colima" ? "default" : inst.name.replace(/^colima-/, ""), "colima")}
-          >
-            <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--status-running); box-shadow: 0 0 6px var(--status-running);"></div>
-            <div>
-              <div style="font-weight: 500;">{inst.name}</div>
-              <div style="font-size: var(--text-xs); color: var(--text-muted);">
-                {inst.runtime} · {inst.arch} · {inst.cpus} CPU
-              </div>
-            </div>
-          </div>
-        {/each}
-        {#if limaVMs.length > 0}
-          <div style="font-size: var(--text-xs); color: var(--text-muted); padding: 8px 16px 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; border-top: {instances.length > 0 ? '1px solid var(--border-primary)' : 'none'}; margin-top: {instances.length > 0 ? 4 : 0}px;">
-            Linux VMs (Lima)
-          </div>
-        {/if}
-        {#each limaVMs as vm (vm.name)}
-          <div
-            class="nav-item"
-            style="padding: 12px 16px; border-radius: var(--radius-md);"
-            onclick={() => addTab(vm.name, "lima")}
-          >
-            <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--status-running); box-shadow: 0 0 6px var(--status-running);"></div>
-            <div>
-              <div style="font-weight: 500;">🐧 {vm.name}</div>
-              <div style="font-size: var(--text-xs); color: var(--text-muted);">
-                {vm.arch} · {vm.cpus} CPU · {vm.memory}
-              </div>
-            </div>
-          </div>
-        {/each}
-        {#if runningContainers.length > 0}
-          <div style="font-size: var(--text-xs); color: var(--text-muted); padding: 8px 16px 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; border-top: {instances.length + limaVMs.length > 0 ? '1px solid var(--border-primary)' : 'none'}; margin-top: {instances.length + limaVMs.length > 0 ? 4 : 0}px;">
-            {t('terminal.docker_containers', { default: 'Docker Containers' })}
-          </div>
-        {/if}
-        {#each runningContainers as c (c.Id)}
-          <button
-            type="button"
-            class="nav-item"
-            style="padding: 12px 16px; border-radius: var(--radius-md);"
-            onclick={() => openContainer(c)}
-          >
-            <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--status-running); box-shadow: 0 0 6px var(--status-running); flex-shrink: 0;"></div>
-            <div style="min-width: 0;">
-              <div style="font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">🐳 {c.Names}</div>
-              <div style="font-size: var(--text-xs); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                {c.Image}
-              </div>
-            </div>
-          </button>
-        {/each}
-        {#if podTargets.length > 0}
-          <div style="font-size: var(--text-xs); color: var(--text-muted); padding: 8px 16px 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; border-top: {instances.length + limaVMs.length + runningContainers.length > 0 ? '1px solid var(--border-primary)' : 'none'}; margin-top: {instances.length + limaVMs.length + runningContainers.length > 0 ? 4 : 0}px;">
-            Kubernetes containers
-          </div>
-        {/if}
-        {#each podTargets as p (p.label)}
-          <div
-            class="nav-item"
-            style="padding: 12px 16px; border-radius: var(--radius-md);"
-            onclick={() => openPod(p)}
-          >
-            <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--status-running); box-shadow: 0 0 6px var(--status-running);"></div>
-            <div style="min-width: 0;">
-              <div style="font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{p.pod}</div>
-              <div style="font-size: var(--text-xs); color: var(--text-muted);">
-                {p.namespace}{p.container ? ` · ${p.container}` : ""}
-              </div>
-            </div>
-          </div>
-        {/each}
-
-        {#if podsLoading && !hasRunning}
-          <p style="text-align: center; color: var(--text-muted); padding: 20px; font-size: var(--text-sm);">
-            Looking for targets…
-          </p>
-        {:else if !hasRunning}
-          <!-- Says which sources were checked and what to do, rather than
-               implying the only possible target is a Colima VM. -->
-          <p style="text-align: center; color: var(--text-muted); padding: 20px 16px; font-size: var(--text-sm); line-height: 1.6;">
-            Nothing to connect to.<br />
-            Start a VM with <code>colima start</code>, or connect a Kubernetes
-            cluster to open a shell in a container.
-          </p>
-        {/if}
-
-        {#if podsError}
-          <!-- "The cluster query failed" and "the cluster has no pods" look
-               identical from the empty list, so the failure has to say so. -->
-          <p style="padding: 0 16px 16px; font-size: var(--text-xs); color: var(--accent-yellow); line-height: 1.6;">
-            Could not list cluster containers: {podsError}
-          </p>
-        {/if}
-      </div>
+  <Modal label="Select Instance" width="min(400px, 90vw)" onClose={() => { showPicker = false; }}>
+    <div class="modal-header">
+      <h2 class="modal-title">Select Instance</h2>
+      <button class="btn btn-icon btn-ghost" onclick={() => showPicker = false}><Icon name="Close" size={16} /></button>
     </div>
-  </div>
+    <div style="display: flex; flex-direction: column; gap: 4px;">
+      {#if instances.length > 0}
+        <div style="font-size: var(--text-xs); color: var(--text-muted); padding: 8px 16px 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
+          Colima Instances
+        </div>
+      {/if}
+      {#each instances as inst (inst.name)}
+        <div
+          class="nav-item"
+          style="padding: 12px 16px; border-radius: var(--radius-md);"
+          onclick={() => addTab(inst.name === "colima" ? "default" : inst.name.replace(/^colima-/, ""), "colima")}
+        >
+          <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--status-running); box-shadow: 0 0 6px var(--status-running);"></div>
+          <div>
+            <div style="font-weight: 500;">{inst.name}</div>
+            <div style="font-size: var(--text-xs); color: var(--text-muted);">
+              {inst.runtime} · {inst.arch} · {inst.cpus} CPU
+            </div>
+          </div>
+        </div>
+      {/each}
+      {#if limaVMs.length > 0}
+        <div style="font-size: var(--text-xs); color: var(--text-muted); padding: 8px 16px 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; border-top: {instances.length > 0 ? '1px solid var(--border-primary)' : 'none'}; margin-top: {instances.length > 0 ? 4 : 0}px;">
+          Linux VMs (Lima)
+        </div>
+      {/if}
+      {#each limaVMs as vm (vm.name)}
+        <div
+          class="nav-item"
+          style="padding: 12px 16px; border-radius: var(--radius-md);"
+          onclick={() => addTab(vm.name, "lima")}
+        >
+          <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--status-running); box-shadow: 0 0 6px var(--status-running);"></div>
+          <div>
+            <div style="font-weight: 500;">🐧 {vm.name}</div>
+            <div style="font-size: var(--text-xs); color: var(--text-muted);">
+              {vm.arch} · {vm.cpus} CPU · {vm.memory}
+            </div>
+          </div>
+        </div>
+      {/each}
+      {#if runningContainers.length > 0}
+        <div style="font-size: var(--text-xs); color: var(--text-muted); padding: 8px 16px 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; border-top: {instances.length + limaVMs.length > 0 ? '1px solid var(--border-primary)' : 'none'}; margin-top: {instances.length + limaVMs.length > 0 ? 4 : 0}px;">
+          {t('terminal.docker_containers', { default: 'Docker Containers' })}
+        </div>
+      {/if}
+      {#each runningContainers as c (c.Id)}
+        <button
+          type="button"
+          class="nav-item"
+          style="padding: 12px 16px; border-radius: var(--radius-md);"
+          onclick={() => openContainer(c)}
+        >
+          <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--status-running); box-shadow: 0 0 6px var(--status-running); flex-shrink: 0;"></div>
+          <div style="min-width: 0;">
+            <div style="font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">🐳 {c.Names}</div>
+            <div style="font-size: var(--text-xs); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+              {c.Image}
+            </div>
+          </div>
+        </button>
+      {/each}
+      {#if podTargets.length > 0}
+        <div style="font-size: var(--text-xs); color: var(--text-muted); padding: 8px 16px 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; border-top: {instances.length + limaVMs.length + runningContainers.length > 0 ? '1px solid var(--border-primary)' : 'none'}; margin-top: {instances.length + limaVMs.length + runningContainers.length > 0 ? 4 : 0}px;">
+          Kubernetes containers
+        </div>
+      {/if}
+      {#each podTargets as p (p.label)}
+        <div
+          class="nav-item"
+          style="padding: 12px 16px; border-radius: var(--radius-md);"
+          onclick={() => openPod(p)}
+        >
+          <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--status-running); box-shadow: 0 0 6px var(--status-running);"></div>
+          <div style="min-width: 0;">
+            <div style="font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{p.pod}</div>
+            <div style="font-size: var(--text-xs); color: var(--text-muted);">
+              {p.namespace}{p.container ? ` · ${p.container}` : ""}
+            </div>
+          </div>
+        </div>
+      {/each}
+
+      {#if podsLoading && !hasRunning}
+        <p style="text-align: center; color: var(--text-muted); padding: 20px; font-size: var(--text-sm);">
+          Looking for targets…
+        </p>
+      {:else if !hasRunning}
+        <!-- Says which sources were checked and what to do, rather than
+             implying the only possible target is a Colima VM. -->
+        <p style="text-align: center; color: var(--text-muted); padding: 20px 16px; font-size: var(--text-sm); line-height: 1.6;">
+          Nothing to connect to.<br />
+          Start a VM with <code>colima start</code>, or connect a Kubernetes
+          cluster to open a shell in a container.
+        </p>
+      {/if}
+
+      {#if podsError}
+        <!-- "The cluster query failed" and "the cluster has no pods" look
+             identical from the empty list, so the failure has to say so. -->
+        <p style="padding: 0 16px 16px; font-size: var(--text-xs); color: var(--accent-yellow); line-height: 1.6;">
+          Could not list cluster containers: {podsError}
+        </p>
+      {/if}
+    </div>
+  </Modal>
 {/if}

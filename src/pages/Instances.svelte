@@ -19,6 +19,7 @@
     loadContainerModes,
   } from "../store/containerModes.svelte";
   import type { ContainerMode } from "../lib/api/containerModes";
+  import Modal from "../components/Modal.svelte";
 
   interface InstancePreset {
     id: string; label: string; cpus: number; memory: number; disk: number;
@@ -581,223 +582,217 @@ Format: {"minimal": {"cpus": N, "memory": N, "disk": N}, ...}`;
 </div>
 
 {#if confirm}
-  <div role="button" tabindex="0" class="modal-overlay" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={() => confirm?.onCancel?.()}>
-    <div role="button" tabindex="0" class="modal" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={(e) => e.stopPropagation()} style="width: min(400px, 90vw);">
-      <div class="modal-header"><h2 class="modal-title">{confirm.title}</h2></div>
-      <p style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6;">{confirm.message}</p>
-      <div class="modal-footer">
-        <button class="btn btn-ghost" onclick={() => confirm?.onCancel?.()}>Cancel</button>
-        <button class="btn {confirm.danger ? 'btn-danger' : 'btn-primary'}" onclick={() => confirm?.onConfirm()}>{confirm.confirmLabel}</button>
-      </div>
+  <Modal label={confirm.title} width="min(400px, 90vw)" onClose={() => confirm?.onCancel?.()}>
+    <div class="modal-header"><h2 class="modal-title">{confirm.title}</h2></div>
+    <p style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6;">{confirm.message}</p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick={() => confirm?.onCancel?.()}>Cancel</button>
+      <button class="btn {confirm.danger ? 'btn-danger' : 'btn-primary'}" onclick={() => confirm?.onConfirm()}>{confirm.confirmLabel}</button>
     </div>
-  </div>
+  </Modal>
 {/if}
 
 {#if showCreateKind}
   <!-- Simplified Create Kind Modal -->
-  <div role="button" tabindex="0" class="modal-overlay" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={() => showCreateKind = false}>
-    <div role="button" tabindex="0" class="modal" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={(e) => e.stopPropagation()} style="width: min(460px, 92vw);">
-      <div class="modal-header"><h2 class="modal-title">Create Kind Cluster</h2></div>
-      <div style="padding: 20px; display: flex; flex-direction: column; gap: 16px;">
-        <div>
-          <label for="kindName" style="display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">Cluster Name</label>
-          <input id="kindName" type="text" bind:value={kindName} placeholder="my-cluster" style="width: 100%; padding: 8px 12px; background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: 6px; color: var(--text-primary); font-size: var(--text-sm);" />
-          <p style="margin: 6px 0 0; font-size: var(--text-xs); color: var(--text-secondary); line-height: 1.5;">A Kind cluster runs Kubernetes nodes as containers inside Docker. Requires <code style="font-size: inherit;">kind</code> to be installed (<code style="font-size: inherit;">brew install kind</code>).</p>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-ghost" onclick={() => showCreateKind = false}>Cancel</button>
-        <button class="btn btn-primary" onclick={() => {
-          showCreateKind = false;
-          // "info", not "success": the work has not happened yet. Announcing
-          // success up front meant a missing `kind` binary produced a green
-          // toast and nothing else.
-          globalToast("info", `Creating Kind cluster "${kindName}"...`);
-          kindApi.create(kindName, "")
-            .then(() => {
-              globalToast("success", `Kind cluster "${kindName}" created`);
-              fetchKind();
-              onRefresh();
-            })
-            .catch(err => {
-              // Without this the rejection was unhandled, so the backend's
-              // actionable message — "'kind' is not installed. Install with:
-              // brew install kind" — never reached the user.
-              globalToast("error", `Failed to create Kind cluster: ${err}`);
-              fetchKind();
-            });
-        }}>Create</button>
+  <Modal label="Create Kind Cluster" width="min(460px, 92vw)" onClose={() => { showCreateKind = false; }}>
+    <div class="modal-header"><h2 class="modal-title">Create Kind Cluster</h2></div>
+    <div style="padding: 20px; display: flex; flex-direction: column; gap: 16px;">
+      <div>
+        <label for="kindName" style="display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">Cluster Name</label>
+        <input id="kindName" type="text" bind:value={kindName} placeholder="my-cluster" style="width: 100%; padding: 8px 12px; background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: 6px; color: var(--text-primary); font-size: var(--text-sm);" />
+        <p style="margin: 6px 0 0; font-size: var(--text-xs); color: var(--text-secondary); line-height: 1.5;">A Kind cluster runs Kubernetes nodes as containers inside Docker. Requires <code style="font-size: inherit;">kind</code> to be installed (<code style="font-size: inherit;">brew install kind</code>).</p>
       </div>
     </div>
-  </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick={() => showCreateKind = false}>Cancel</button>
+      <button class="btn btn-primary" onclick={() => {
+        showCreateKind = false;
+        // "info", not "success": the work has not happened yet. Announcing
+        // success up front meant a missing `kind` binary produced a green
+        // toast and nothing else.
+        globalToast("info", `Creating Kind cluster "${kindName}"...`);
+        kindApi.create(kindName, "")
+          .then(() => {
+            globalToast("success", `Kind cluster "${kindName}" created`);
+            fetchKind();
+            onRefresh();
+          })
+          .catch(err => {
+            // Without this the rejection was unhandled, so the backend's
+            // actionable message — "'kind' is not installed. Install with:
+            // brew install kind" — never reached the user.
+            globalToast("error", `Failed to create Kind cluster: ${err}`);
+            fetchKind();
+          });
+      }}>Create</button>
+    </div>
+  </Modal>
 {/if}
 
 {#if showCreate}
-  <div role="button" tabindex="0" class="modal-overlay" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={(e) => { if (e.target === e.currentTarget) showCreate = false; }}>
-    <div class="modal" style="width: min(560px, 95vw); box-shadow: 0 20px 40px rgba(0,0,0,0.5);">
-      <div class="modal-header"><h2 class="modal-title">Create Colima Instance</h2></div>
-      
-      <div style="padding: 20px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; max-height: 70vh;">
-        <div>
-          <label for="profileName" style="display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">Profile Name</label>
-          <input id="profileName" type="text" bind:value={newConfig.profile} placeholder={defaultProfile()} style="width: 100%; padding: 8px 12px; background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: 6px; color: var(--text-primary); font-size: var(--text-sm);" />
-        </div>
+  <Modal label="Create Colima Instance" width="min(560px, 95vw)" onClose={() => { showCreate = false; }}>
+    <div class="modal-header"><h2 class="modal-title">Create Colima Instance</h2></div>
+    
+    <div style="padding: 20px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; max-height: 70vh;">
+      <div>
+        <label for="profileName" style="display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">Profile Name</label>
+        <input id="profileName" type="text" bind:value={newConfig.profile} placeholder={defaultProfile()} style="width: 100%; padding: 8px 12px; background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: 6px; color: var(--text-primary); font-size: var(--text-sm);" />
+      </div>
 
-        <div style="background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: 8px; padding: 16px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-            <h3 style="margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">
-              Configuration Presets
-              {#if aiOptimized}
-                <span style="font-size: 10px; background: rgba(56, 189, 248, 0.2); color: #38bdf8; padding: 2px 6px; border-radius: 4px; font-weight: 700;">AI OPTIMIZED</span>
-              {/if}
-            </h3>
-            <button class="btn btn-ghost" onclick={handleAutoDetect} disabled={detecting || aiOptimizing} style="font-size: var(--text-xs); padding: 4px 10px; color: var(--accent-blue); display: flex; align-items: center; gap: 6px;">
-              {#if detecting || aiOptimizing}
-                <div class="spinner" style="width: 12px; height: 12px; border-color: rgba(56,189,248,0.3); border-top-color: #38bdf8;"></div>
-                {aiOptimizing ? "AI Optimizing..." : "Detecting..."}
-              {:else}
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-                Auto-Detect Hardware
-              {/if}
+      <div style="background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: 8px; padding: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 style="margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">
+            Configuration Presets
+            {#if aiOptimized}
+              <span style="font-size: 10px; background: rgba(56, 189, 248, 0.2); color: #38bdf8; padding: 2px 6px; border-radius: 4px; font-weight: 700;">AI OPTIMIZED</span>
+            {/if}
+          </h3>
+          <button class="btn btn-ghost" onclick={handleAutoDetect} disabled={detecting || aiOptimizing} style="font-size: var(--text-xs); padding: 4px 10px; color: var(--accent-blue); display: flex; align-items: center; gap: 6px;">
+            {#if detecting || aiOptimizing}
+              <div class="spinner" style="width: 12px; height: 12px; border-color: rgba(56,189,248,0.3); border-top-color: #38bdf8;"></div>
+              {aiOptimizing ? "AI Optimizing..." : "Detecting..."}
+            {:else}
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+              Auto-Detect Hardware
+            {/if}
+          </button>
+        </div>
+        
+        <div class="inst-presets-grid">
+          {#each presets as p (p.id)}
+            <button 
+              onclick={() => applyPreset(p)}
+              style="background: var(--bg-primary); border: 1px solid {newConfig.cpus === p.cpus && newConfig.memory === p.memory && newConfig.disk === p.disk ? p.color || 'var(--accent-blue)' : 'var(--border-primary)'}; border-radius: 6px; padding: 8px; text-align: center; cursor: pointer; transition: all 0.2s; box-shadow: {newConfig.cpus === p.cpus && newConfig.memory === p.memory && newConfig.disk === p.disk ? '0 0 0 1px ' + (p.color || 'var(--accent-blue)') : 'none'};">
+              <div style="font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px;">{p.label}</div>
+              <div style="font-size: var(--text-sm); font-weight: 700; color: var(--text-primary);">{p.cpus}C / {p.memory}G</div>
+              <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">{p.disk} GiB</div>
             </button>
-          </div>
-          
-          <div class="inst-presets-grid">
-            {#each presets as p (p.id)}
-              <button 
-                onclick={() => applyPreset(p)}
-                style="background: var(--bg-primary); border: 1px solid {newConfig.cpus === p.cpus && newConfig.memory === p.memory && newConfig.disk === p.disk ? p.color || 'var(--accent-blue)' : 'var(--border-primary)'}; border-radius: 6px; padding: 8px; text-align: center; cursor: pointer; transition: all 0.2s; box-shadow: {newConfig.cpus === p.cpus && newConfig.memory === p.memory && newConfig.disk === p.disk ? '0 0 0 1px ' + (p.color || 'var(--accent-blue)') : 'none'};">
-                <div style="font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px;">{p.label}</div>
-                <div style="font-size: var(--text-sm); font-weight: 700; color: var(--text-primary);">{p.cpus}C / {p.memory}G</div>
-                <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">{p.disk} GiB</div>
-              </button>
-            {/each}
-          </div>
+          {/each}
         </div>
+      </div>
 
-        <div class="inst-form-grid-3">
-          <div>
-            <label for="colimaCpus" style="display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">CPUs</label>
-            <input id="colimaCpus" type="number" bind:value={newConfig.cpus} min="1" max="16" class="input" />
-          </div>
-          <div>
-            <label for="colimaMem" style="display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">Memory (GiB)</label>
-            <input id="colimaMem" type="number" bind:value={newConfig.memory} min="1" max="64" class="input" />
-          </div>
-          <div>
-            <label for="colimaDisk" style="display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">Disk (GiB)</label>
-            <input id="colimaDisk" type="number" bind:value={newConfig.disk} min="10" max="500" class="input" />
-          </div>
+      <div class="inst-form-grid-3">
+        <div>
+          <label for="colimaCpus" style="display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">CPUs</label>
+          <input id="colimaCpus" type="number" bind:value={newConfig.cpus} min="1" max="16" class="input" />
         </div>
+        <div>
+          <label for="colimaMem" style="display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">Memory (GiB)</label>
+          <input id="colimaMem" type="number" bind:value={newConfig.memory} min="1" max="64" class="input" />
+        </div>
+        <div>
+          <label for="colimaDisk" style="display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">Disk (GiB)</label>
+          <input id="colimaDisk" type="number" bind:value={newConfig.disk} min="10" max="500" class="input" />
+        </div>
+      </div>
 
-        <div class="inst-form-grid-2">
-          <div>
-            <label for="colimaRuntime" style="display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">Runtime</label>
-            <select id="colimaRuntime" bind:value={newConfig.runtime} class="input select">
-              <option value="docker">Docker</option><option value="containerd">Containerd</option><option value="incus">Incus</option>
-            </select>
-          </div>
-          <div>
-            <label for="colimaVmType" style="display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">VM Type</label>
-            <select id="colimaVmType" bind:value={newConfig.vm_type} class="input select">
-              {#if onKrunStack()}<option value="krunkit">krunkit</option>{/if}<option value="vz">VZ (macOS 13+)</option><option value="qemu">QEMU</option>
-            </select>
-            {#if qemuMissing}
-              <div style="font-size: 11px; color: var(--accent-red); margin-top: 6px; display: flex; align-items: flex-start; gap: 4px;">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0; margin-top: 1px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                <span>qemu is missing. Run <code>brew install qemu</code></span>
+      <div class="inst-form-grid-2">
+        <div>
+          <label for="colimaRuntime" style="display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">Runtime</label>
+          <select id="colimaRuntime" bind:value={newConfig.runtime} class="input select">
+            <option value="docker">Docker</option><option value="containerd">Containerd</option><option value="incus">Incus</option>
+          </select>
+        </div>
+        <div>
+          <label for="colimaVmType" style="display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">VM Type</label>
+          <select id="colimaVmType" bind:value={newConfig.vm_type} class="input select">
+            {#if onKrunStack()}<option value="krunkit">krunkit</option>{/if}<option value="vz">VZ (macOS 13+)</option><option value="qemu">QEMU</option>
+          </select>
+          {#if qemuMissing}
+            <div style="font-size: 11px; color: var(--accent-red); margin-top: 6px; display: flex; align-items: flex-start; gap: 4px;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0; margin-top: 1px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span>qemu is missing. Run <code>brew install qemu</code></span>
+            </div>
+          {/if}
+        </div>
+      </div>
+
+      <div class="inst-form-grid-2">
+        <div>
+          <label for="colimaArch" style="display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">Architecture</label>
+          <select id="colimaArch" bind:value={newConfig.arch} class="input select">
+            <option value="">Default (host)</option><option value="aarch64">aarch64 (ARM64)</option><option value="x86_64">x86_64 (Intel)</option>
+          </select>
+        </div>
+        <div>
+          <label for="colimaMountType" style="display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">Mount Type</label>
+          <select id="colimaMountType" bind:value={newConfig.mount_type} class="input select">
+            <option value="">Default</option><option value="virtiofs">VirtioFS (macOS)</option><option value="sshfs">SSHFS</option><option value="9p">9P</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="border-top: 1px solid var(--border-primary); padding-top: 16px; margin-top: 4px;">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+          <input type="checkbox" id="k8s-check" bind:checked={newConfig.kubernetes} class="checkbox" />
+          <label for="k8s-check" style="font-size: var(--text-sm); color: var(--text-primary); margin: 0; cursor: pointer;">Enable Kubernetes (K3s)</label>
+        </div>
+        {#if newConfig.kubernetes}
+          <div class="inst-form-grid-2 inst-k8s-indent">
+            <div>
+              <label for="roleSelect" style="display: block; font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-bottom: 4px;">Cluster Role</label>
+              <select id="roleSelect" bind:value={instanceRole} class="input select" style="padding: 4px 8px; font-size: 12px;" onchange={() => {
+                if (instanceRole === 'worker') {
+                  newConfig.memory = Math.min(newConfig.memory, 2); // Default 2GB for worker
+                  if (!selectedMaster && dashboardState.colimaInstances.some(i => i.kubernetes)) {
+                    selectedMaster = dashboardState.colimaInstances.find(i => i.kubernetes)?.name || "";
+                  }
+                } else {
+                  newConfig.memory = Math.max(newConfig.memory, 4); // Default 4GB for master
+                }
+              }}>
+                <option value="standalone">Standalone / Master</option>
+                <option value="worker">Worker Node</option>
+              </select>
+            </div>
+            {#if instanceRole === 'worker'}
+              <div>
+                <label for="masterSelect" style="display: block; font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-bottom: 4px;">Join Master Node</label>
+                <select id="masterSelect" bind:value={selectedMaster} class="input select" style="padding: 4px 8px; font-size: 12px;">
+                  {#each dashboardState.colimaInstances.filter(i => i.kubernetes) as m (m.name)}
+                    <option value={m.name}>{m.name}</option>
+                  {/each}
+                </select>
               </div>
             {/if}
           </div>
+        {/if}
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <input type="checkbox" id="net-addr" bind:checked={newConfig.network_address} class="checkbox" />
+          <label for="net-addr" style="font-size: var(--text-sm); color: var(--text-primary); margin: 0; cursor: pointer;">Reachable Network Address (Required for cluster)</label>
         </div>
-
-        <div class="inst-form-grid-2">
-          <div>
-            <label for="colimaArch" style="display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">Architecture</label>
-            <select id="colimaArch" bind:value={newConfig.arch} class="input select">
-              <option value="">Default (host)</option><option value="aarch64">aarch64 (ARM64)</option><option value="x86_64">x86_64 (Intel)</option>
-            </select>
-          </div>
-          <div>
-            <label for="colimaMountType" style="display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">Mount Type</label>
-            <select id="colimaMountType" bind:value={newConfig.mount_type} class="input select">
-              <option value="">Default</option><option value="virtiofs">VirtioFS (macOS)</option><option value="sshfs">SSHFS</option><option value="9p">9P</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="border-top: 1px solid var(--border-primary); padding-top: 16px; margin-top: 4px;">
-          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
-            <input type="checkbox" id="k8s-check" bind:checked={newConfig.kubernetes} class="checkbox" />
-            <label for="k8s-check" style="font-size: var(--text-sm); color: var(--text-primary); margin: 0; cursor: pointer;">Enable Kubernetes (K3s)</label>
-          </div>
-          {#if newConfig.kubernetes}
-            <div class="inst-form-grid-2 inst-k8s-indent">
-              <div>
-                <label for="roleSelect" style="display: block; font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-bottom: 4px;">Cluster Role</label>
-                <select id="roleSelect" bind:value={instanceRole} class="input select" style="padding: 4px 8px; font-size: 12px;" onchange={() => {
-                  if (instanceRole === 'worker') {
-                    newConfig.memory = Math.min(newConfig.memory, 2); // Default 2GB for worker
-                    if (!selectedMaster && dashboardState.colimaInstances.some(i => i.kubernetes)) {
-                      selectedMaster = dashboardState.colimaInstances.find(i => i.kubernetes)?.name || "";
-                    }
-                  } else {
-                    newConfig.memory = Math.max(newConfig.memory, 4); // Default 4GB for master
-                  }
-                }}>
-                  <option value="standalone">Standalone / Master</option>
-                  <option value="worker">Worker Node</option>
-                </select>
-              </div>
-              {#if instanceRole === 'worker'}
-                <div>
-                  <label for="masterSelect" style="display: block; font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-bottom: 4px;">Join Master Node</label>
-                  <select id="masterSelect" bind:value={selectedMaster} class="input select" style="padding: 4px 8px; font-size: 12px;">
-                    {#each dashboardState.colimaInstances.filter(i => i.kubernetes) as m (m.name)}
-                      <option value={m.name}>{m.name}</option>
-                    {/each}
-                  </select>
-                </div>
-              {/if}
-            </div>
-          {/if}
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <input type="checkbox" id="net-addr" bind:checked={newConfig.network_address} class="checkbox" />
-            <label for="net-addr" style="font-size: var(--text-sm); color: var(--text-primary); margin: 0; cursor: pointer;">Reachable Network Address (Required for cluster)</label>
-          </div>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button class="btn btn-ghost" onclick={() => showCreate = false}>Cancel</button>
-        <button class="btn btn-primary" disabled={qemuMissing || qemuChecking || (instanceRole === 'worker' && !selectedMaster)} onclick={() => {
-          showCreate = false;
-          
-          if (instanceRole === 'worker') {
-            globalToast("success", `Starting worker node joined to ${selectedMaster}...`);
-            colimaApi.createWorkerNode(selectedMaster, newConfig.profile, newConfig.cpus, newConfig.memory)
-              .then(onRefresh)
-              .catch((err: unknown) => {
-                globalToast("error", `Failed to create worker: ${String(err)}`);
-                onRefresh();
-              });
-          } else {
-            globalToast("success", "Starting new instance...");
-            // Automatically enable network_address for standalone if we plan to add workers later
-            colimaApi.startInstance(newConfig)
-              .then(onRefresh)
-              .catch(err => {
-                globalToast("error", `Failed to create instance: ${err}`);
-                onRefresh();
-              });
-          }
-        }} style="display: flex; align-items: center; gap: 6px;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Create Instance
-        </button>
       </div>
     </div>
-  </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick={() => showCreate = false}>Cancel</button>
+      <button class="btn btn-primary" disabled={qemuMissing || qemuChecking || (instanceRole === 'worker' && !selectedMaster)} onclick={() => {
+        showCreate = false;
+        
+        if (instanceRole === 'worker') {
+          globalToast("success", `Starting worker node joined to ${selectedMaster}...`);
+          colimaApi.createWorkerNode(selectedMaster, newConfig.profile, newConfig.cpus, newConfig.memory)
+            .then(onRefresh)
+            .catch((err: unknown) => {
+              globalToast("error", `Failed to create worker: ${String(err)}`);
+              onRefresh();
+            });
+        } else {
+          globalToast("success", "Starting new instance...");
+          // Automatically enable network_address for standalone if we plan to add workers later
+          colimaApi.startInstance(newConfig)
+            .then(onRefresh)
+            .catch(err => {
+              globalToast("error", `Failed to create instance: ${err}`);
+              onRefresh();
+            });
+        }
+      }} style="display: flex; align-items: center; gap: 6px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Create Instance
+      </button>
+    </div>
+  </Modal>
 {/if}
 
 <style>

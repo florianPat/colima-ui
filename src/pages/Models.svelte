@@ -7,6 +7,7 @@
   import OllamaPanel from "../components/OllamaPanel.svelte";
   import { t } from "../lib/i18n.svelte";
   import { normalizeError, errorMessage, type ErrorCode } from "../lib/errors";
+  import Modal from "../components/Modal.svelte";
 
   let models = $state<AiModel[]>([]);
   let instances = $state<ColimaInstance[]>([]);
@@ -281,32 +282,30 @@
 
 <!-- Pull Model Dialog -->
 {#if showPull}
-  <div role="button" tabindex="0" class="modal-overlay" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={() => showPull = false}>
-    <div role="button" tabindex="0" class="modal" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={(e) => e.stopPropagation()} style="width: min(450px, 90vw);">
-      <div class="modal-header">
-        <h2 class="modal-title">Pull Model</h2>
-        <button class="btn btn-icon btn-ghost" onclick={() => showPull = false}><Icon name="Close" size={16} /></button>
-      </div>
-      <div class="form-group">
-        <label for="modelName" class="form-label">Model Name</label>
-        <input
-          id="modelName"
-          class="input"
-          placeholder="e.g. llama3.3, gemma2, phi4:14b"
-          bind:value={pullName}
-          onkeydown={(e) => e.key === "Enter" && handlePull()}
-          autofocus
-        />
-        <p style="font-size: var(--text-xs); color: var(--text-muted); margin-top: 4px;">
-          Use model name from Ollama registry. Append :tag for specific variants.
-        </p>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-ghost" onclick={() => showPull = false}>Cancel</button>
-        <button class="btn btn-primary" onclick={handlePull} disabled={!pullName.trim()}>
-          Pull
-        </button>
-      </div>
+  <Modal label="Pull Model" width="min(450px, 90vw)" onClose={() => { showPull = false; }}>
+    <div class="modal-header">
+      <h2 class="modal-title">Pull Model</h2>
+      <button class="btn btn-icon btn-ghost" onclick={() => showPull = false}><Icon name="Close" size={16} /></button>
     </div>
-  </div>
+    <div class="form-group">
+      <label for="modelName" class="form-label">Model Name</label>
+      <input
+        id="modelName"
+        class="input"
+        placeholder="e.g. llama3.3, gemma2, phi4:14b"
+        bind:value={pullName}
+        onkeydown={(e) => e.key === "Enter" && handlePull()}
+        autofocus
+      />
+      <p style="font-size: var(--text-xs); color: var(--text-muted); margin-top: 4px;">
+        Use model name from Ollama registry. Append :tag for specific variants.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick={() => showPull = false}>Cancel</button>
+      <button class="btn btn-primary" onclick={handlePull} disabled={!pullName.trim()}>
+        Pull
+      </button>
+    </div>
+  </Modal>
 {/if}

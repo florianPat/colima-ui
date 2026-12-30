@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from "../lib/dialogFocus";
   import { t } from "../lib/i18n.svelte";
   import { notesSince } from "../lib/releaseNotes";
   import {
@@ -66,15 +67,11 @@
     if (view === "result") void dismissStackRun();
     else closeUpdatePopup();
   }
-
-  const focusDialog = (node: HTMLElement) => node.focus();
 </script>
-
-<svelte:window onkeydown={(e) => { if (view && e.key === "Escape") close(); }} />
 
 {#if view}
   <div class="modal-overlay" role="presentation">
-    <div class="modal update-modal" role="dialog" aria-modal="true" aria-labelledby="update-title" tabindex="-1" {@attach focusDialog}>
+    <div class="modal update-modal" role="dialog" aria-modal="true" aria-labelledby="update-title" tabindex="-1" {@attach dialogFocus(close)}>
       <div class="modal-header">
         <span class="modal-title" id="update-title">{title}</span>
       </div>

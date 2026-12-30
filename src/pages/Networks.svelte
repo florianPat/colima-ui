@@ -10,6 +10,7 @@
   import { viewInTopology } from "../lib/topology-link";
   import LocalDomainsCard from "../components/networks/LocalDomainsCard.svelte";
   import ShareTunnelCard from "../components/networks/ShareTunnelCard.svelte";
+  import Modal from "../components/Modal.svelte";
 
   let searchTerm = $state("");
   let showCreate = $state(false);
@@ -349,14 +350,12 @@
 </div>
 
 {#if confirm}
-  <div role="button" tabindex="0" class="modal-overlay" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={() => confirm?.onCancel?.()}>
-    <div role="button" tabindex="0" class="modal" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={(e) => e.stopPropagation()} style="width: min(400px, 90vw);">
-      <div class="modal-header"><h2 class="modal-title">{confirm.title}</h2></div>
-      <p style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6;">{confirm.message}</p>
-      <div class="modal-footer">
-        <button class="btn btn-ghost" onclick={() => confirm?.onCancel?.()}>Cancel</button>
-        <button class="btn {confirm.danger ? 'btn-danger' : 'btn-primary'}" onclick={() => confirm?.onConfirm()}>{confirm.confirmLabel}</button>
-      </div>
+  <Modal label={confirm.title} width="min(400px, 90vw)" onClose={() => confirm?.onCancel?.()}>
+    <div class="modal-header"><h2 class="modal-title">{confirm.title}</h2></div>
+    <p style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6;">{confirm.message}</p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick={() => confirm?.onCancel?.()}>Cancel</button>
+      <button class="btn {confirm.danger ? 'btn-danger' : 'btn-primary'}" onclick={() => confirm?.onConfirm()}>{confirm.confirmLabel}</button>
     </div>
-  </div>
+  </Modal>
 {/if}
