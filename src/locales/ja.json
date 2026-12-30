@@ -76,7 +76,8 @@
     "reclaimable": "回収可能",
     "allocated_memory": "割り当てメモリ",
     "allocated_disk": "割り当てディスク",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "clean_up": "クリーンアップ…"
   },
   "settings": {
     "title": "設定",
@@ -884,7 +885,13 @@
       "depends_on": "依存先"
     },
     "down_title": "プロジェクトのコンテナを削除しますか？",
-    "down_confirm": "「{name}」を停止し、コンテナとネットワークを削除します。ボリュームとイメージは残ります。"
+    "down_confirm": "「{name}」を停止し、コンテナとネットワークを削除します。ボリュームとイメージは残ります。",
+    "service_logs": "{name} のログ",
+    "service_terminal": "{name} のターミナル",
+    "no_container": "コンテナなし",
+    "no_services": "このプロジェクトにコンテナはありません。",
+    "log_source": "サービス",
+    "all_services": "すべてのサービス"
   },
   "pro": {
     "gate": {
@@ -1284,7 +1291,14 @@
     "no_search": "No volumes match your search",
     "no_found": "No volumes found",
     "scope": "Scope",
-    "remove": "Remove"
+    "remove": "Remove",
+    "size": "サイズ",
+    "project": "プロジェクト",
+    "usage": "使用元",
+    "unused": "未使用",
+    "containers_count": "コンテナ {count} 個",
+    "anonymous": "匿名ボリューム ({count})",
+    "select": "{name} を選択"
   },
   "security": {
     "title": "セキュリティ",
@@ -2367,5 +2381,31 @@
     "copy_to": "コピー先",
     "replace": "コピー先に既にあるボリュームを置き換えます。現在の内容は削除されます。",
     "existing": "{count} 個のボリュームは既に存在し、古い内容のままになります。"
+  },
+  "logs": {
+    "title": "ログ",
+    "search": "次を含む行のみ表示…",
+    "wrap": "行を折り返す",
+    "follow": "末尾を追う",
+    "copy": "コピー",
+    "copied": "ログをコピーしました",
+    "no_match": "一致する行はありません",
+    "empty": "ログはありません"
+  },
+  "cleanup": {
+    "title": "クリーンアップ",
+    "volumes": "未使用の匿名ボリューム",
+    "volumes_hint": "データは失われます。名前付きボリュームは残ります。削除はボリュームページで行ってください。",
+    "images": "未使用のイメージ",
+    "images_hint": "コンテナのないイメージです。必要になると Docker が再度ダウンロードまたはビルドします。",
+    "build_cache": "ビルドキャッシュ",
+    "build_cache_hint": "各イメージの次回ビルドに時間がかかります。",
+    "containers": "停止中のコンテナ",
+    "containers_hint": "停止中のプロジェクトのものも含みます。コンテナ内のファイルは失われ、ボリュームは残ります。",
+    "loading": "サイズを計算中…",
+    "cancel": "キャンセル",
+    "running": "クリーンアップ中…",
+    "delete": "削除 ({size})",
+    "done": "クリーンアップが完了しました"
   }
 }

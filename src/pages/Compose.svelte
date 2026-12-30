@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { composeApi, type ComposeProject, type ComposeStackIntel, type ServiceRole } from "../lib/api";
+  import { composeApi, dockerApi, type DockerContainer, type ComposeProject, type ComposeStackIntel, type ServiceRole } from "../lib/api";
   import { globalToast } from "../lib/globalToast";
   import { t } from "../lib/i18n.svelte";
   import DiagnosePanel from "../components/compose/DiagnosePanel.svelte";
@@ -9,10 +9,15 @@
   import { viewInTopology, consumeFocus } from "../lib/topology-link";
   import { setVisibleInterval } from "../lib/visibleInterval";
   import { refreshManual } from "../lib/dataPoller";
-  import { clearEventCooldown, dockerState, setEventCooldown } from "../store.svelte";
+  import { clearEventCooldown, dockerState, openTerminalSession, setEventCooldown } from "../store.svelte";
   import StartVm from "../components/StartVm.svelte";
   import { confirm } from "../store/confirm.svelte";
-  import { groupContainersByProject, parseComposeStatus } from "../lib/composeGrouping";
+  import { groupContainersByProject, nameInGroup, parseComposeStatus, serviceOf } from "../lib/composeGrouping";
+  import { isTauri } from "../lib/api/client";
+  import { containerProblem } from "../lib/containerHealth";
+  import LogView from "../components/LogView.svelte";
+  import PortLinks from "../components/PortLinks.svelte";
+  import Modal from "../components/Modal.svelte";
 
   let projects = $state<ComposeProject[]>([]);
   let loading = $state(true);
@@ -20,7 +25,8 @@
   let actionLoading = $state<string | null>(null);
   let selectedProject = $state<ComposeProject | null>(null);
   let logs = $state("");
-  let services = $state("");
+  /** Container id, or empty for the whole project. */
+  let logSource = $state("");
   let detailTab = $state<"services" | "logs" | "diagnose">("services");
   let intelByProject = $state<Record<string, ComposeStackIntel>>({});
 
@@ -116,9 +122,8 @@
   }
 
   // `docker compose ls` does not know health checks, the container list does.
-  let problemsByProject = $derived(
-    new Map(groupContainersByProject(dockerState.containers).map((g) => [g.project, g.problems]))
-  );
+  let projectGroups = $derived(groupContainersByProject(dockerState.containers));
+  let problemsByProject = $derived(new Map(projectGroups.map((g) => [g.project, g.problems])));
 
   async function handleDown(name: string) {
     const ok = await confirm({
@@ -130,42 +135,53 @@
     if (ok) await handleAction(name, "down");
   }
 
-  async function openProject(p: ComposeProject) {
+  let selectedContainers = $derived(
+    projectGroups.find((g) => g.project === selectedProject?.Name)?.containers ?? []
+  );
+  let selectedIntel = $derived(selectedProject ? intelByProject[selectedProject.Name]?.services ?? [] : []);
+  let missingServices = $derived(
+    selectedIntel.filter((svc) => !selectedContainers.some((c) => serviceOf(c) === svc.name))
+  );
+
+  function openProject(p: ComposeProject) {
     selectedProject = p;
     detailTab = "services";
+    logs = "";
+    logSource = "";
     if (!intelByProject[p.Name]) {
       void loadProjectIntel(p);
     }
+  }
+
+  async function fetchLogs() {
+    if (!selectedProject) return;
+    const project = selectedProject.Name;
+    const source = logSource;
+    let text: string;
     try {
-      const [svc, lg] = await Promise.all([
-        composeApi.ps(p.Name),
-        composeApi.logs(p.Name, 100),
-      ]);
-      services = formatServices(svc);
-      logs = lg;
+      text = source ? await dockerApi.containerLogs(source, 200) : await composeApi.logs(project, 200);
     } catch (e) {
-      services = `Error: ${e}`;
-      logs = `Error: ${e}`;
+      text = `Error: ${e}`;
     }
+    if (selectedProject?.Name === project && logSource === source) logs = text;
   }
 
-  // `docker compose ps --format json` emits JSONL (one object per line).
-  // Parse and pretty-print so the Services tab shows readable, indented JSON
-  // instead of raw lines; fall back to the original text if anything is off.
-  function formatServices(raw: string): string {
-    const lines = raw
-      .split("\n")
-      .map((l) => l.trim())
-      .filter((l) => l.startsWith("{"));
-    if (lines.length === 0) return raw;
-    try {
-      const parsed = lines.map((l) => JSON.parse(l));
-      return JSON.stringify(parsed, null, 2);
-    } catch {
-      return raw;
-    }
+  $effect(() => {
+    if (!selectedProject || detailTab !== "logs") return;
+    void fetchLogs();
+    return setVisibleInterval(fetchLogs, 3000);
+  });
+
+  function showLogs(containerId: string) {
+    logs = "";
+    logSource = containerId;
+    detailTab = "logs";
   }
 
+  function openShell(c: DockerContainer) {
+    selectedProject = null;
+    openTerminalSession({ kind: "dockerExec", container: c.Id, label: c.Names });
+  }
 </script>
 
 <div class="content-header" data-tauri-drag-region>
@@ -293,85 +309,110 @@
 </div>
 
 {#if selectedProject}
-  <div role="button" tabindex="0" class="modal-overlay" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={() => selectedProject = null}>
-    <div role="button" tabindex="0" class="modal" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={e => e.stopPropagation()} style="width: min(800px, 95vw); max-height: 80vh;">
-      <div class="modal-header">
-        <h2 class="modal-title">{selectedProject.Name}</h2>
-        <button class="btn btn-icon btn-ghost" onclick={() => selectedProject = null} aria-label="Close modal" title="Close modal">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-
-      <div style="display: flex; gap: 2px; border-bottom: 1px solid var(--border-primary); margin-bottom: 16px;">
-        <button class="btn" style="background: transparent; border: none; border-bottom: {detailTab === 'services' ? '2px solid var(--accent-blue)' : '2px solid transparent'}; color: {detailTab === 'services' ? 'var(--text-primary)' : 'var(--text-secondary)'}; border-radius: 0; padding: 8px 16px; font-weight: {detailTab === 'services' ? 600 : 400};" onclick={() => detailTab = "services"}>Services</button>
-        <button class="btn" style="background: transparent; border: none; border-bottom: {detailTab === 'logs' ? '2px solid var(--accent-blue)' : '2px solid transparent'}; color: {detailTab === 'logs' ? 'var(--text-primary)' : 'var(--text-secondary)'}; border-radius: 0; padding: 8px 16px; font-weight: {detailTab === 'logs' ? 600 : 400};" onclick={() => detailTab = "logs"}>Logs</button>
-        <button class="btn" style="background: transparent; border: none; border-bottom: {detailTab === 'diagnose' ? '2px solid var(--accent-blue)' : '2px solid transparent'}; color: {detailTab === 'diagnose' ? 'var(--text-primary)' : 'var(--text-secondary)'}; border-radius: 0; padding: 8px 16px; font-weight: {detailTab === 'diagnose' ? 600 : 400};" onclick={() => detailTab = "diagnose"}>
-          <!-- No PRO badge: this tab is free. The badge sat here while the tab
-               was gated, and leaving it would tell free users a feature they can
-               use is out of reach. The Pro offer is inside the panel, on the
-               auto-fix affordance, which is the part that is actually paid. -->
-          {t('compose.diagnose.tab', { default: 'Diagnose' })}
-        </button>
-      </div>
-
-      {#if detailTab === "services"}
-        {#if intelByProject[selectedProject.Name]?.services?.length}
-          {const stackIntel = $derived(intelByProject[selectedProject.Name])}
-          <div class="compose-intel-panel">
-            <div class="compose-intel-panel-head">
-              <span>{t('compose.intel.resolved_services', { default: 'Detected Stack Services' })}</span>
-              <span class="compose-intel-source">{stackIntel.resolved_via}</span>
-            </div>
-            <div class="compose-intel-grid">
-              {#each stackIntel.services as svc (svc.name)}
-                <div class="compose-intel-item">
-                  <div class="compose-intel-item-top">
-                    <span class="compose-intel-name">{svc.name}</span>
-                    <span class="compose-role-badge" style="color: {roleBadgeColor(svc.role)};">
-                      {svc.tech_label} · {svc.role}
-                    </span>
-                  </div>
-                  {#if svc.image}
-                    <div class="compose-intel-meta">{svc.image}</div>
-                  {/if}
-                  {#if svc.depends_on.length > 0}
-                    <div class="compose-intel-deps">
-                      {t('compose.intel.depends_on', { default: 'Depends on' })}: {svc.depends_on.join(", ")}
-                    </div>
-                  {/if}
-                </div>
-              {/each}
-            </div>
-          </div>
-        {/if}
-        <pre style="padding: 12px; background: var(--bg-primary); border-radius: 8px; font-size: var(--text-xs); overflow: auto; max-height: 50vh; color: var(--text-secondary); margin: 0; font-family: var(--font-mono);">{services || "No services running"}</pre>
-      {/if}
-
-      {#if detailTab === "diagnose"}
-        <!-- Compose diagnosis runs locally for free using Docker validation,
-             the local Knowledge Bank, and optional BYOK AI. -->
-        <div style="max-height: 50vh; overflow: auto;">
-          <DiagnosePanel configFiles={selectedProject.ConfigFiles} />
-        </div>
-      {/if}
-
-      {#if detailTab === "logs"}
-        <div class="log-viewer" style="max-height: 50vh;">
-          {#each logs.split("\n") as line, i (i)}
-            {const cls = $derived(/error|fatal|panic/i.test(line) ? "log-error" : /warn/i.test(line) ? "log-warn" : "")}
-            <div class="log-line {cls}">
-              <span style="color: var(--text-muted); margin-right: 8px; user-select: none;">{i + 1}</span>
-              {line}
-            </div>
-          {/each}
-        </div>
-      {/if}
-
-      <div class="modal-footer">
-        <button class="btn btn-primary" onclick={() => selectedProject = null}>Close</button>
-      </div>
+  <Modal label={selectedProject.Name} width="min(800px, 95vw)" onClose={() => { selectedProject = null; }}>
+    <div class="modal-header">
+      <h2 class="modal-title">{selectedProject.Name}</h2>
+      <button class="btn btn-icon btn-ghost" onclick={() => selectedProject = null} aria-label="Close modal" title="Close modal">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
-  </div>
+
+    <div style="display: flex; gap: 2px; border-bottom: 1px solid var(--border-primary); margin-bottom: 16px;">
+      <button class="btn" style="background: transparent; border: none; border-bottom: {detailTab === 'services' ? '2px solid var(--accent-blue)' : '2px solid transparent'}; color: {detailTab === 'services' ? 'var(--text-primary)' : 'var(--text-secondary)'}; border-radius: 0; padding: 8px 16px; font-weight: {detailTab === 'services' ? 600 : 400};" onclick={() => detailTab = "services"}>Services</button>
+      <button class="btn" style="background: transparent; border: none; border-bottom: {detailTab === 'logs' ? '2px solid var(--accent-blue)' : '2px solid transparent'}; color: {detailTab === 'logs' ? 'var(--text-primary)' : 'var(--text-secondary)'}; border-radius: 0; padding: 8px 16px; font-weight: {detailTab === 'logs' ? 600 : 400};" onclick={() => detailTab = "logs"}>Logs</button>
+      <button class="btn" style="background: transparent; border: none; border-bottom: {detailTab === 'diagnose' ? '2px solid var(--accent-blue)' : '2px solid transparent'}; color: {detailTab === 'diagnose' ? 'var(--text-primary)' : 'var(--text-secondary)'}; border-radius: 0; padding: 8px 16px; font-weight: {detailTab === 'diagnose' ? 600 : 400};" onclick={() => detailTab = "diagnose"}>
+        <!-- No PRO badge: this tab is free. The badge sat here while the tab
+             was gated, and leaving it would tell free users a feature they can
+             use is out of reach. The Pro offer is inside the panel, on the
+             auto-fix affordance, which is the part that is actually paid. -->
+        {t('compose.diagnose.tab', { default: 'Diagnose' })}
+      </button>
+    </div>
+
+    {#if detailTab === "services"}
+      <ul class="service-list">
+        {#each selectedContainers as c (c.Id)}
+          {const svc = $derived(selectedIntel.find((s) => s.name === serviceOf(c)))}
+          {const name = $derived(nameInGroup(c, { containers: selectedContainers }))}
+          <li>
+            <div class="service-main">
+              <div class="service-name">
+                {name}
+                {#if svc}<span class="compose-role-badge" style="color: {roleBadgeColor(svc.role)};">{svc.tech_label}</span>{/if}
+              </div>
+              <div class="service-meta">{c.Image}</div>
+              {#if svc?.depends_on.length}
+                <div class="service-meta">{t('compose.intel.depends_on', { default: 'Depends on' })}: {svc.depends_on.join(", ")}</div>
+              {/if}
+            </div>
+            <span class="badge badge-{containerProblem(c) ? 'starting' : c.State === 'running' ? 'running' : 'stopped'}">
+              <span class="badge-dot"></span>
+              {c.Status}
+            </span>
+            <span class="service-ports"><PortLinks ports={c.Ports} /></span>
+            <RowActions
+              inline={[
+                {
+                  icon: Icons.Dockerfile,
+                  label: t('compose.service_logs', { name, default: 'Logs of {name}' }),
+                  onclick: () => showLogs(c.Id),
+                },
+                {
+                  icon: Icons.Terminal,
+                  label: t('compose.service_terminal', { name, default: 'Terminal in {name}' }),
+                  disabled: c.State !== "running" || !isTauri(),
+                  onclick: () => openShell(c),
+                },
+              ]}
+            />
+          </li>
+        {/each}
+        {#each missingServices as svc (svc.name)}
+          <li>
+            <div class="service-main">
+              <div class="service-name">{svc.name}</div>
+              {#if svc.image}<div class="service-meta">{svc.image}</div>{/if}
+            </div>
+            <span class="service-meta">{t('compose.no_container', { default: 'No container' })}</span>
+          </li>
+        {/each}
+      </ul>
+      {#if !selectedContainers.length && !missingServices.length}
+        <p class="service-meta">{t('compose.no_services', { default: 'This project has no containers.' })}</p>
+      {/if}
+    {/if}
+
+    {#if detailTab === "diagnose"}
+      <!-- Compose diagnosis runs locally for free using Docker validation,
+           the local Knowledge Bank, and optional BYOK AI. -->
+      <div style="max-height: 50vh; overflow: auto;">
+        <DiagnosePanel configFiles={selectedProject.ConfigFiles} />
+      </div>
+    {/if}
+
+    {#if detailTab === "logs"}
+      <LogView text={logs}>
+        {#snippet controls()}
+          <select
+            class="input select"
+            style="width: auto; max-width: 220px;"
+            aria-label={t('compose.log_source', { default: 'Service' })}
+            value={logSource}
+            onchange={(e) => showLogs(e.currentTarget.value)}
+          >
+            <option value="">{t('compose.all_services', { default: 'All services' })}</option>
+            {#each selectedContainers as c (c.Id)}
+              <option value={c.Id}>{nameInGroup(c, { containers: selectedContainers })}</option>
+            {/each}
+          </select>
+        {/snippet}
+      </LogView>
+    {/if}
+
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick={() => selectedProject = null}>Close</button>
+    </div>
+  </Modal>
 {/if}
 
 <style>
@@ -411,68 +452,42 @@
     font-weight: 600;
   }
 
-  .compose-intel-panel {
-    margin-bottom: 12px;
-    padding: 10px 12px;
-    border-radius: var(--radius-md);
-    background: var(--surface-inset);
-    border: 1px solid var(--border-subtle);
+  .service-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .compose-intel-panel-head {
+  .service-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .service-main {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+
+  .service-name {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    font-size: var(--text-xs);
-    font-weight: 600;
-    color: var(--text-secondary);
-    margin-bottom: 8px;
-  }
-
-  .compose-intel-source {
-    font-family: var(--font-mono);
-    color: var(--text-muted);
-  }
-
-  .compose-intel-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
     gap: 8px;
-  }
-
-  .compose-intel-item {
-    padding: 8px 10px;
-    border-radius: var(--radius-sm);
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  .compose-intel-item-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-  }
-
-  .compose-intel-name {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     font-weight: 600;
-    color: var(--text-primary);
   }
 
-  .compose-intel-meta {
+  .service-meta {
+    color: var(--text-secondary);
+    font-size: var(--text-xs);
+    overflow-wrap: anywhere;
+  }
+
+  .service-ports {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    color: var(--text-secondary);
-    word-break: break-all;
-  }
-
-  .compose-intel-deps {
-    font-size: var(--text-xs);
-    color: var(--text-muted);
   }
 </style>

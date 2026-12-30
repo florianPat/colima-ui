@@ -51,8 +51,6 @@
   import { blockingCapability, capabilityNotice } from "../store/capabilities.svelte";
   import { groupContainersByProject, nameInGroup, type ContainerGroup } from "../lib/composeGrouping";
   import StartVm from "../components/StartVm.svelte";
-  import { publishedPorts } from "../lib/publishedPorts";
-  import { openExternal } from "../lib/external-links";
   import { containerProblem } from "../lib/containerHealth";
   import { withErrorReport } from "../lib/errorReporter";
   import { normalizeError, errorMessage } from "../lib/errors";
@@ -63,6 +61,9 @@
   import { getAppSetting, setAppSetting } from "../lib/settingsStore.svelte";
   import { setVisibleInterval } from "../lib/visibleInterval";
   import { isTauri } from "../lib/api/client";
+  import LogView from "../components/LogView.svelte";
+  import PortLinks from "../components/PortLinks.svelte";
+  import Modal from "../components/Modal.svelte";
 
   let filter = $state<"all" | "running" | "stopped">("all");
   const containerFilters: ("all" | "running" | "stopped")[] = ["all", "running", "stopped"];
@@ -696,12 +697,10 @@
   let detailInspect = $state("");
   let detailLogLines = $state(200);
   let detailLogLoading = $state(false);
-  let detailAutoScroll = $state(true);
   let detailExecCmd = $state("");
   let detailExecOutput = $state<string[]>([]);
   let detailExecLoading = $state(false);
   
-  let logRef: HTMLDivElement | undefined = $state();
   let execRef: HTMLDivElement | undefined = $state();
 
   // --- P2.4 Host Watch Bridge & Read-Only Container FS State ---
@@ -910,9 +909,6 @@
     detailLogLoading = true;
     try {
       detailLogs = await dockerApi.containerLogs(selectedContainer.Id, detailLogLines);
-      if (detailAutoScroll && logRef) {
-        setTimeout(() => logRef?.scrollTo(0, logRef.scrollHeight), 50);
-      }
     } catch (e) { detailLogs = `Error: ${e}`; }
     finally { detailLogLoading = false; }
   }
@@ -995,21 +991,6 @@
   }
 
 </script>
-
-{#snippet portList(ports: string)}
-  {#each publishedPorts(ports) as port, i (port.label)}
-    {i > 0 ? ", " : ""}
-    {#if port.url}
-      <a
-        class="port-link"
-        href={port.url}
-        title={port.url}
-        onkeydown={(e) => e.stopPropagation()}
-        onclick={(e) => { e.preventDefault(); e.stopPropagation(); void openExternal(port.url!); }}
-      >{port.label}</a>
-    {:else}{port.label}{/if}
-  {:else}—{/each}
-{/snippet}
 
 <div class="content-header" data-tauri-drag-region>
   <h1>
@@ -1177,7 +1158,7 @@
                     <span class="row-error-badge" role="img" aria-label={rowErrors[c.Id]} data-tooltip={rowErrors[c.Id]}>!</span>
                   {/if}
                 </div>
-                <span class="vtable-compact-meta">{#if c.Ports}{@render portList(c.Ports)}{:else}{c.Image}{/if}</span>
+                <span class="vtable-compact-meta">{#if c.Ports}<PortLinks ports={c.Ports} />{:else}{c.Image}{/if}</span>
               </div>
             </div>
             <div class="vtable-cell" style="color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--text-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title={c.Image}>{c.Image}</div>
@@ -1188,7 +1169,7 @@
                 <span class="badge-detail">{c.Status.replace(/^\S+\s*/, "")}</span>
               </span>
             </div>
-            <div class="vtable-cell vtable-col-secondary" style="font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title={c.Ports || ""}>{@render portList(c.Ports)}</div>
+            <div class="vtable-cell vtable-col-secondary" style="font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title={c.Ports || ""}><PortLinks ports={c.Ports} /></div>
             <div role="button" tabindex="0" class="vtable-cell vtable-cell-actions" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={(e) => e.stopPropagation()}>
               <div class="table-actions" style="justify-content: flex-end; flex-wrap: nowrap;">
                 <!-- One lifecycle button reflecting the state the row is actually
@@ -1249,203 +1230,193 @@
 </div>
 
 {#if showRunModal}
-  <div role="button" tabindex="0" class="modal-overlay" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={() => showRunModal = false}>
-    <div role="button" tabindex="0" class="modal" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={(e) => e.stopPropagation()} style="width: min(600px, 95vw);">
-      <div class="modal-header"><h2 class="modal-title">Run Container</h2></div>
-      <div style="display: flex; flex-direction: column; gap: 12px;">
-        <input class="input" bind:value={runImage} placeholder="Image (e.g. nginx:latest) *" />
-        <ImageNeedsFields
-          report={imageNeedsReport}
-          loading={imageNeedsLoading}
-          envValues={imageNeedsEnv}
-          onEnvChange={handleImageNeedEnvChange}
-          onAddPort={handleImageNeedAddPort}
-          onAddVolume={handleImageNeedAddVolume}
-        />
-        <input class="input" bind:value={runName} placeholder="Container Name (optional)" />
-        <textarea class="input" bind:value={runPorts} placeholder="Ports (host:container, one per line)" style="min-height: 50px;"></textarea>
-        <textarea class="input" bind:value={runEnv} placeholder="Environment Variables (KEY=VALUE, one per line)" style="min-height: 50px;"></textarea>
-        <textarea class="input" bind:value={runVols} placeholder="Volumes (host:container, one per line)" style="min-height: 50px;"></textarea>
-        <div style="display: flex; gap: 16px;">
-          <label class="checkbox-label"><input type="checkbox" class="checkbox" bind:checked={runDetach} /> <span>Detached mode</span></label>
-          <label class="checkbox-label"><input type="checkbox" class="checkbox" bind:checked={runRemove} /> <span>Remove on exit</span></label>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-ghost" onclick={() => showRunModal = false}>Cancel</button>
-        <button class="btn btn-primary" onclick={handleRun} disabled={runLoading || !runImage.trim()}>{runLoading ? "Starting..." : "Run Container"}</button>
+  <Modal label="Run Container" width="min(600px, 95vw)" onClose={() => { showRunModal = false; }}>
+    <div class="modal-header"><h2 class="modal-title">Run Container</h2></div>
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <input class="input" bind:value={runImage} placeholder="Image (e.g. nginx:latest) *" />
+      <ImageNeedsFields
+        report={imageNeedsReport}
+        loading={imageNeedsLoading}
+        envValues={imageNeedsEnv}
+        onEnvChange={handleImageNeedEnvChange}
+        onAddPort={handleImageNeedAddPort}
+        onAddVolume={handleImageNeedAddVolume}
+      />
+      <input class="input" bind:value={runName} placeholder="Container Name (optional)" />
+      <textarea class="input" bind:value={runPorts} placeholder="Ports (host:container, one per line)" style="min-height: 50px;"></textarea>
+      <textarea class="input" bind:value={runEnv} placeholder="Environment Variables (KEY=VALUE, one per line)" style="min-height: 50px;"></textarea>
+      <textarea class="input" bind:value={runVols} placeholder="Volumes (host:container, one per line)" style="min-height: 50px;"></textarea>
+      <div style="display: flex; gap: 16px;">
+        <label class="checkbox-label"><input type="checkbox" class="checkbox" bind:checked={runDetach} /> <span>Detached mode</span></label>
+        <label class="checkbox-label"><input type="checkbox" class="checkbox" bind:checked={runRemove} /> <span>Remove on exit</span></label>
       </div>
     </div>
-  </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick={() => showRunModal = false}>Cancel</button>
+      <button class="btn btn-primary" onclick={handleRun} disabled={runLoading || !runImage.trim()}>{runLoading ? "Starting..." : "Run Container"}</button>
+    </div>
+  </Modal>
 {/if}
 
 {#if selectedContainer}
   {const isRunning = $derived(selectedContainer.State === "running")}
-  <div role="button" tabindex="0" class="modal-overlay" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={() => selectedContainerId = null}>
-    <div role="button" tabindex="0" class="modal" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={(e) => e.stopPropagation()} style="width: min(960px, 95vw); max-height: 85vh;">
-      <div class="modal-header">
-        <div>
-          <h2 class="modal-title" style="display: flex; align-items: center; gap: 8px;">
-            <span style="width: 8px; height: 8px; border-radius: 50%; background: {containerProblem(selectedContainer) ? 'var(--accent-yellow)' : isRunning ? 'var(--status-running)' : 'var(--status-stopped)'}; display: inline-block;"></span>
-            {selectedContainer.Names}
-          </h2>
-          <p style="font-size: var(--text-xs); color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px;">{selectedContainer.Image} · {selectedContainer.Id.substring(0, 12)}</p>
-        </div>
-        <div style="display: flex; gap: 6px; align-items: center;">
-          {#if isRunning}
-            <button
-              class="btn btn-ghost"
-              style="font-size: var(--text-xs); display: inline-flex; align-items: center; gap: 4px;"
-              data-tooltip={!isTauri() ? t('containers.terminal_desktop_only', { default: 'Interactive PTY terminal requires the ColimaUI Desktop app.' }) : undefined}
-              onclick={() => openContainerShell(selectedContainer!)}
-            >{@html Icons.Terminal} {t('sidebar.terminal', { default: 'Terminal' })}</button>
-            <button class="btn btn-ghost" style="font-size: var(--text-xs);" onclick={() => handleAction(selectedContainer!.Id, selectedContainer!.Names, "stop")}>Stop</button>
-            <button class="btn btn-ghost" style="font-size: var(--text-xs);" onclick={() => handleAction(selectedContainer!.Id, selectedContainer!.Names, "restart")}>Restart</button>
-          {:else}
-            <button class="btn btn-primary" style="font-size: var(--text-xs);" onclick={() => handleAction(selectedContainer!.Id, selectedContainer!.Names, "start")}>Start</button>
-          {/if}
+  <Modal label={selectedContainer.Names} width="min(960px, 95vw)" onClose={() => { selectedContainerId = null; }}>
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title" style="display: flex; align-items: center; gap: 8px;">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: {containerProblem(selectedContainer) ? 'var(--accent-yellow)' : isRunning ? 'var(--status-running)' : 'var(--status-stopped)'}; display: inline-block;"></span>
+          {selectedContainer.Names}
+        </h2>
+        <p style="font-size: var(--text-xs); color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px;">{selectedContainer.Image} · {selectedContainer.Id.substring(0, 12)}</p>
+      </div>
+      <div style="display: flex; gap: 6px; align-items: center;">
+        {#if isRunning}
           <button
             class="btn btn-ghost"
-            style="font-size: var(--text-xs);"
-            onclick={() => void openFsDrawer(selectedContainer!)}
-          >{t('containers.browse_fs_short', { default: 'Files' })}</button>
-          <button class="btn btn-icon btn-ghost" onclick={() => selectedContainerId = null}>X</button>
-        </div>
-      </div>
-
-      <div style="display: flex; gap: 2px; border-bottom: 1px solid var(--border-primary); margin-bottom: 16px;">
-        {#each detailTabs as t (t)}
-          <button class="btn" style="background: transparent; border: none; border-bottom: {detailTab === t ? '2px solid var(--accent-blue)' : '2px solid transparent'}; color: {detailTab === t ? 'var(--text-primary)' : 'var(--text-secondary)'}; border-radius: 0; padding: 8px 16px; font-weight: {detailTab === t ? 600 : 400}; text-transform: capitalize;" onclick={() => detailTab = t}>{t}</button>
-        {/each}
-      </div>
-
-      {#if detailTab === "overview"}
-        {#if !isRunning}
-          <WhyStoppedCard
-            diagnosis={stoppedDiagnosis}
-            loading={diagnosisLoading}
-            onApplyFix={handleApplyDiagnosisFix}
-            onAskAi={handleAskDiagnosisAi}
-          />
+            style="font-size: var(--text-xs); display: inline-flex; align-items: center; gap: 4px;"
+            data-tooltip={!isTauri() ? t('containers.terminal_desktop_only', { default: 'Interactive PTY terminal requires the ColimaUI Desktop app.' }) : undefined}
+            onclick={() => openContainerShell(selectedContainer!)}
+          >{@html Icons.Terminal} {t('sidebar.terminal', { default: 'Terminal' })}</button>
+          <button class="btn btn-ghost" style="font-size: var(--text-xs);" onclick={() => handleAction(selectedContainer!.Id, selectedContainer!.Names, "stop")}>Stop</button>
+          <button class="btn btn-ghost" style="font-size: var(--text-xs);" onclick={() => handleAction(selectedContainer!.Id, selectedContainer!.Names, "restart")}>Restart</button>
+        {:else}
+          <button class="btn btn-primary" style="font-size: var(--text-xs);" onclick={() => handleAction(selectedContainer!.Id, selectedContainer!.Names, "start")}>Start</button>
         {/if}
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px;">
-          <div><span style="font-size: var(--text-xs); color: var(--text-muted);">Status</span><div style="font-size: var(--text-sm);">{selectedContainer.Status}</div></div>
-          <div><span style="font-size: var(--text-xs); color: var(--text-muted);">Created</span><div style="font-size: var(--text-sm);">{selectedContainer.CreatedAt}</div></div>
-          <div><span style="font-size: var(--text-xs); color: var(--text-muted);">Image</span><div style="font-size: var(--text-sm); font-family: var(--font-mono); word-break: break-all;">{selectedContainer.Image}</div></div>
-          <div><span style="font-size: var(--text-xs); color: var(--text-muted);">Command</span><div style="font-size: var(--text-sm); font-family: var(--font-mono); word-break: break-all;">{selectedContainer.Command}</div></div>
-          <div><span style="font-size: var(--text-xs); color: var(--text-muted);">Ports</span><div style="font-size: var(--text-sm); font-family: var(--font-mono); word-break: break-all;">{@render portList(selectedContainer.Ports)}</div></div>
-          <div><span style="font-size: var(--text-xs); color: var(--text-muted);">Size</span><div style="font-size: var(--text-sm);">{selectedContainer.Size || "N/A"}</div></div>
-        </div>
-        <div style="margin-top: 16px;">
-          <FileWatchBridgeCard
-            containerId={selectedContainer.Id}
-            mounts={watchMounts}
-            bridges={watchBridges}
-            loading={watchLoading}
-            busyKey={watchBusyKey}
-            error={watchError}
-            onStartBridge={handleStartWatchBridge}
-            onStopBridge={handleStopWatchBridge}
-            onRefresh={() => void refreshWatchBridgeState(selectedContainer!.Id)}
-          />
-        </div>
-      {:else if detailTab === "logs"}
-        <div style="display: flex; gap: 8px; margin-bottom: 12px; align-items: center;">
+        <button
+          class="btn btn-ghost"
+          style="font-size: var(--text-xs);"
+          onclick={() => void openFsDrawer(selectedContainer!)}
+        >{t('containers.browse_fs_short', { default: 'Files' })}</button>
+        <button class="btn btn-icon btn-ghost" onclick={() => selectedContainerId = null}>X</button>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 2px; border-bottom: 1px solid var(--border-primary); margin-bottom: 16px;">
+      {#each detailTabs as t (t)}
+        <button class="btn" style="background: transparent; border: none; border-bottom: {detailTab === t ? '2px solid var(--accent-blue)' : '2px solid transparent'}; color: {detailTab === t ? 'var(--text-primary)' : 'var(--text-secondary)'}; border-radius: 0; padding: 8px 16px; font-weight: {detailTab === t ? 600 : 400}; text-transform: capitalize;" onclick={() => detailTab = t}>{t}</button>
+      {/each}
+    </div>
+
+    {#if detailTab === "overview"}
+      {#if !isRunning}
+        <WhyStoppedCard
+          diagnosis={stoppedDiagnosis}
+          loading={diagnosisLoading}
+          onApplyFix={handleApplyDiagnosisFix}
+          onAskAi={handleAskDiagnosisAi}
+        />
+      {/if}
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px;">
+        <div><span style="font-size: var(--text-xs); color: var(--text-muted);">Status</span><div style="font-size: var(--text-sm);">{selectedContainer.Status}</div></div>
+        <div><span style="font-size: var(--text-xs); color: var(--text-muted);">Created</span><div style="font-size: var(--text-sm);">{selectedContainer.CreatedAt}</div></div>
+        <div><span style="font-size: var(--text-xs); color: var(--text-muted);">Image</span><div style="font-size: var(--text-sm); font-family: var(--font-mono); word-break: break-all;">{selectedContainer.Image}</div></div>
+        <div><span style="font-size: var(--text-xs); color: var(--text-muted);">Command</span><div style="font-size: var(--text-sm); font-family: var(--font-mono); word-break: break-all;">{selectedContainer.Command}</div></div>
+        <div><span style="font-size: var(--text-xs); color: var(--text-muted);">Ports</span><div style="font-size: var(--text-sm); font-family: var(--font-mono); word-break: break-all;"><PortLinks ports={selectedContainer.Ports} /></div></div>
+        <div><span style="font-size: var(--text-xs); color: var(--text-muted);">Size</span><div style="font-size: var(--text-sm);">{selectedContainer.Size || "N/A"}</div></div>
+      </div>
+      <div style="margin-top: 16px;">
+        <FileWatchBridgeCard
+          containerId={selectedContainer.Id}
+          mounts={watchMounts}
+          bridges={watchBridges}
+          loading={watchLoading}
+          busyKey={watchBusyKey}
+          error={watchError}
+          onStartBridge={handleStartWatchBridge}
+          onStopBridge={handleStopWatchBridge}
+          onRefresh={() => void refreshWatchBridgeState(selectedContainer!.Id)}
+        />
+      </div>
+    {:else if detailTab === "logs"}
+      <LogView text={detailLogs}>
+        {#snippet controls()}
           <select class="input select" style="width: 100px;" bind:value={detailLogLines}>
             <option value={50}>50 lines</option>
             <option value={200}>200 lines</option>
             <option value={500}>500 lines</option>
             <option value={1000}>1000 lines</option>
           </select>
-          <label style="display: flex; align-items: center; gap: 8px; font-size: var(--text-xs); cursor: pointer;">
-            <input type="checkbox" class="checkbox" bind:checked={detailAutoScroll} /> Auto-scroll
-          </label>
-          <button class="btn btn-ghost" style="padding: 4px 8px; font-size: var(--text-xs);" onclick={fetchLogs}>{detailLogLoading ? "..." : "↻ Refresh"}</button>
+          <button class="btn btn-ghost" onclick={fetchLogs}>{detailLogLoading ? "..." : "↻ Refresh"}</button>
+        {/snippet}
+      </LogView>
+    {:else if detailTab === "stats"}
+      {#if isRunning}
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <h3 style="margin: 0; font-size: var(--text-sm); font-weight: 600;">Resource usage</h3>
+          <button class="btn btn-ghost" style="font-size: var(--text-xs); padding: 2px 8px;" onclick={fetchStats}>↻</button>
         </div>
-        <div class="log-viewer" bind:this={logRef} style="max-height: 50vh;">
-          <pre style="margin: 0;">{detailLogs || "No logs available"}</pre>
-        </div>
-      {:else if detailTab === "stats"}
-        {#if isRunning}
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <h3 style="margin: 0; font-size: var(--text-sm); font-weight: 600;">Resource usage</h3>
-            <button class="btn btn-ghost" style="font-size: var(--text-xs); padding: 2px 8px;" onclick={fetchStats}>↻</button>
-          </div>
-          {#if detailStatsError}
-            <div style="padding: 12px; background: var(--bg-primary); border-radius: 8px; font-size: var(--text-xs); color: var(--accent-red);">{detailStatsError}</div>
-          {:else if detailStatsParsed}
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px;">
-              <div class="stat-tile"><span class="stat-tile-label">CPU</span><span class="stat-tile-value">{detailStatsParsed.cpu}</span></div>
-              <div class="stat-tile"><span class="stat-tile-label">Memory</span><span class="stat-tile-value">{detailStatsParsed.mem}</span><span class="stat-tile-label">{detailStatsParsed.memPerc}</span></div>
-              <div class="stat-tile"><span class="stat-tile-label">Net I/O</span><span class="stat-tile-value">{detailStatsParsed.net}</span></div>
-              <div class="stat-tile"><span class="stat-tile-label">Block I/O</span><span class="stat-tile-value">{detailStatsParsed.block}</span></div>
-              <div class="stat-tile"><span class="stat-tile-label">PIDs</span><span class="stat-tile-value">{detailStatsParsed.pids}</span></div>
-            </div>
-          {:else}
-            <div style="padding: 12px; background: var(--bg-primary); border-radius: 8px; font-size: var(--text-xs); color: var(--text-muted);">No stats available</div>
-          {/if}
-          <h3 style="margin: 16px 0 8px; font-size: var(--text-sm); font-weight: 600;">Processes</h3>
-          <pre style="padding: 12px; background: var(--bg-primary); border-radius: 8px; font-size: var(--text-xs); overflow: auto; max-height: 30vh; color: var(--text-secondary); margin: 0;">{detailTop || "No processes running"}</pre>
-        {:else}
-          <div style="text-align: center; padding: 40px; color: var(--text-muted);">Container is not running</div>
-        {/if}
-      {:else if detailTab === "exec"}
-        {#if isRunning}
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; margin-bottom: 12px; background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: var(--radius-md);">
-            <span style="font-size: var(--text-xs); color: var(--text-secondary);">
-              Interactive PTY shell (<code>vim</code>, <code>htop</code>, tab-completion, <code>Ctrl+C</code>, resize)
-            </span>
-            <button
-              class="btn btn-primary"
-              style="font-size: var(--text-xs); display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;"
-              data-tooltip={!isTauri() ? t('containers.terminal_desktop_only', { default: 'Interactive PTY terminal requires the ColimaUI Desktop app.' }) : undefined}
-              onclick={() => openContainerShell(selectedContainer!)}
-            >
-              {@html Icons.Terminal}
-              {t('containers.open_interactive_terminal', { default: 'Open Interactive Terminal (PTY)' })}
-            </button>
-          </div>
-          <div bind:this={execRef} style="background: var(--bg-primary); border-radius: 8px; padding: 12px; max-height: 40vh; overflow: auto; margin-bottom: 12px; min-height: 120px;">
-            {#if detailExecOutput.length === 0}
-              <div style="color: var(--text-muted); font-size: var(--text-sm);">Run commands inside '{selectedContainer.Names}'. Output will appear here.</div>
-            {:else}
-              {#each detailExecOutput as line, i (i)}
-                <div style="font-family: var(--font-mono); font-size: var(--text-xs); color: {line.startsWith(selectedContainer.Names + '$') ? 'var(--accent-green)' : line.startsWith('Error') ? 'var(--accent-red)' : 'var(--text-secondary)'}; white-space: pre-wrap; padding: 1px 0;">{line}</div>
-              {/each}
-            {/if}
-          </div>
-          <div style="display: flex; gap: 8px;">
-            <input class="input" bind:value={detailExecCmd} placeholder="{selectedContainer.Names}$ Enter command..." style="flex: 1; font-family: var(--font-mono);" onkeydown={(e) => e.key === 'Enter' && handleExec()} autofocus />
-            <button class="btn btn-primary" onclick={handleExec} disabled={detailExecLoading || !detailExecCmd.trim()}>{detailExecLoading ? "Running..." : "Run"}</button>
-            <button class="btn btn-ghost" onclick={() => detailExecOutput = []}>Clear</button>
+        {#if detailStatsError}
+          <div style="padding: 12px; background: var(--bg-primary); border-radius: 8px; font-size: var(--text-xs); color: var(--accent-red);">{detailStatsError}</div>
+        {:else if detailStatsParsed}
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px;">
+            <div class="stat-tile"><span class="stat-tile-label">CPU</span><span class="stat-tile-value">{detailStatsParsed.cpu}</span></div>
+            <div class="stat-tile"><span class="stat-tile-label">Memory</span><span class="stat-tile-value">{detailStatsParsed.mem}</span><span class="stat-tile-label">{detailStatsParsed.memPerc}</span></div>
+            <div class="stat-tile"><span class="stat-tile-label">Net I/O</span><span class="stat-tile-value">{detailStatsParsed.net}</span></div>
+            <div class="stat-tile"><span class="stat-tile-label">Block I/O</span><span class="stat-tile-value">{detailStatsParsed.block}</span></div>
+            <div class="stat-tile"><span class="stat-tile-label">PIDs</span><span class="stat-tile-value">{detailStatsParsed.pids}</span></div>
           </div>
         {:else}
-          <div style="text-align: center; padding: 40px; color: var(--text-muted);">Container must be running to execute commands</div>
+          <div style="padding: 12px; background: var(--bg-primary); border-radius: 8px; font-size: var(--text-xs); color: var(--text-muted);">No stats available</div>
         {/if}
-      {:else if detailTab === "inspect"}
-        <div class="log-viewer" style="max-height: 55vh;">
-          <pre style="margin: 0; color: var(--text-secondary);">{detailInspect}</pre>
-        </div>
+        <h3 style="margin: 16px 0 8px; font-size: var(--text-sm); font-weight: 600;">Processes</h3>
+        <pre style="padding: 12px; background: var(--bg-primary); border-radius: 8px; font-size: var(--text-xs); overflow: auto; max-height: 30vh; color: var(--text-secondary); margin: 0;">{detailTop || "No processes running"}</pre>
+      {:else}
+        <div style="text-align: center; padding: 40px; color: var(--text-muted);">Container is not running</div>
       {/if}
-
-      <div class="modal-footer">
-        <button class="btn btn-primary" onclick={() => selectedContainerId = null}>Close</button>
+    {:else if detailTab === "exec"}
+      {#if isRunning}
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; margin-bottom: 12px; background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: var(--radius-md);">
+          <span style="font-size: var(--text-xs); color: var(--text-secondary);">
+            Interactive PTY shell (<code>vim</code>, <code>htop</code>, tab-completion, <code>Ctrl+C</code>, resize)
+          </span>
+          <button
+            class="btn btn-primary"
+            style="font-size: var(--text-xs); display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;"
+            data-tooltip={!isTauri() ? t('containers.terminal_desktop_only', { default: 'Interactive PTY terminal requires the ColimaUI Desktop app.' }) : undefined}
+            onclick={() => openContainerShell(selectedContainer!)}
+          >
+            {@html Icons.Terminal}
+            {t('containers.open_interactive_terminal', { default: 'Open Interactive Terminal (PTY)' })}
+          </button>
+        </div>
+        <div bind:this={execRef} style="background: var(--bg-primary); border-radius: 8px; padding: 12px; max-height: 40vh; overflow: auto; margin-bottom: 12px; min-height: 120px;">
+          {#if detailExecOutput.length === 0}
+            <div style="color: var(--text-muted); font-size: var(--text-sm);">Run commands inside '{selectedContainer.Names}'. Output will appear here.</div>
+          {:else}
+            {#each detailExecOutput as line, i (i)}
+              <div style="font-family: var(--font-mono); font-size: var(--text-xs); color: {line.startsWith(selectedContainer.Names + '$') ? 'var(--accent-green)' : line.startsWith('Error') ? 'var(--accent-red)' : 'var(--text-secondary)'}; white-space: pre-wrap; padding: 1px 0;">{line}</div>
+            {/each}
+          {/if}
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <input class="input" bind:value={detailExecCmd} placeholder="{selectedContainer.Names}$ Enter command..." style="flex: 1; font-family: var(--font-mono);" onkeydown={(e) => e.key === 'Enter' && handleExec()} autofocus />
+          <button class="btn btn-primary" onclick={handleExec} disabled={detailExecLoading || !detailExecCmd.trim()}>{detailExecLoading ? "Running..." : "Run"}</button>
+          <button class="btn btn-ghost" onclick={() => detailExecOutput = []}>Clear</button>
+        </div>
+      {:else}
+        <div style="text-align: center; padding: 40px; color: var(--text-muted);">Container must be running to execute commands</div>
+      {/if}
+    {:else if detailTab === "inspect"}
+      <div class="log-viewer" style="max-height: 55vh;">
+        <pre style="margin: 0; color: var(--text-secondary);">{detailInspect}</pre>
       </div>
+    {/if}
+
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick={() => selectedContainerId = null}>Close</button>
     </div>
-  </div>
+  </Modal>
 {/if}
 
 {#if confirm}
-  <div role="button" tabindex="0" class="modal-overlay" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={() => confirm?.onCancel?.()}>
-    <div role="button" tabindex="0" class="modal" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={(e) => e.stopPropagation()} style="width: min(400px, 90vw);">
-      <div class="modal-header"><h2 class="modal-title">{confirm.title}</h2></div>
-      <p style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6;">{confirm.message}</p>
-      <div class="modal-footer">
-        <button class="btn btn-ghost" onclick={() => confirm?.onCancel?.()}>Cancel</button>
-        <button class="btn {confirm.danger ? 'btn-danger' : 'btn-primary'}" onclick={() => confirm?.onConfirm()}>{confirm.confirmLabel}</button>
-      </div>
+  <Modal label={confirm.title} width="min(400px, 90vw)" onClose={() => confirm?.onCancel?.()}>
+    <div class="modal-header"><h2 class="modal-title">{confirm.title}</h2></div>
+    <p style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6;">{confirm.message}</p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick={() => confirm?.onCancel?.()}>Cancel</button>
+      <button class="btn {confirm.danger ? 'btn-danger' : 'btn-primary'}" onclick={() => confirm?.onConfirm()}>{confirm.confirmLabel}</button>
     </div>
-  </div>
+  </Modal>
 {/if}
 
 {#if transfer}
@@ -1563,16 +1534,6 @@
     font-size: var(--text-xs);
     color: var(--text-muted);
     flex-shrink: 0;
-  }
-
-  .port-link {
-    color: var(--accent-blue);
-    text-decoration: none;
-  }
-
-  .port-link:hover,
-  .port-link:focus-visible {
-    text-decoration: underline;
   }
 
   .compose-group-problems {

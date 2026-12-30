@@ -157,4 +157,25 @@ describe("Compose page actions, affordances, and status parsing", () => {
     }
     unmount();
   });
+
+  it("lists the services of a project and opens the logs of one", async () => {
+    vi.mocked(composeApi.list).mockResolvedValue([{ Name: "shop", Status: "running(1)", ConfigFiles: "" }]);
+    vi.mocked(gapClient.gapOp).mockResolvedValue("db is ready");
+    dockerState.containers = [{
+      Id: "c1", Names: "shop-db-1", Image: "mariadb:11", State: "running", Status: "Up 2 minutes",
+      Ports: "0.0.0.0:3306->3306/tcp", CreatedAt: "", Size: "", Command: "",
+      Labels: { "com.docker.compose.project": "shop", "com.docker.compose.service": "db" },
+    }];
+    render(Compose);
+    await fireEvent.click(await screen.findByText("shop"));
+
+    const dialog = await screen.findByRole("dialog", { name: "shop" });
+    expect(dialog).toHaveTextContent("mariadb:11");
+    expect(screen.getByRole("link", { name: "3306→3306" })).toBeInTheDocument();
+
+    await fireEvent.click(screen.getByRole("button", { name: "Logs of db" }));
+    expect(await screen.findByText("db is ready")).toBeInTheDocument();
+    expect(gapClient.gapOp).toHaveBeenCalledWith("query", "containerLogs", { containerId: "c1", lines: 200 });
+    dockerState.containers = [];
+  });
 });

@@ -76,7 +76,8 @@
     "reclaimable": "reclaimable",
     "allocated_memory": "Allocated memory",
     "allocated_disk": "Allocated disk",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "clean_up": "Clean up…"
   },
   "settings": {
     "title": "Settings",
@@ -884,7 +885,13 @@
       "depends_on": "Depends on"
     },
     "down_title": "Remove project containers?",
-    "down_confirm": "This stops \"{name}\" and deletes its containers and networks. Volumes and images stay."
+    "down_confirm": "This stops \"{name}\" and deletes its containers and networks. Volumes and images stay.",
+    "service_logs": "Logs of {name}",
+    "service_terminal": "Terminal in {name}",
+    "no_container": "No container",
+    "no_services": "This project has no containers.",
+    "log_source": "Service",
+    "all_services": "All services"
   },
   "pro": {
     "gate": {
@@ -1284,7 +1291,14 @@
     "no_search": "No volumes match your search",
     "no_found": "No volumes found",
     "scope": "Scope",
-    "remove": "Remove"
+    "remove": "Remove",
+    "size": "Size",
+    "project": "Project",
+    "usage": "Used by",
+    "unused": "unused",
+    "containers_count": "{count} container(s)",
+    "anonymous": "Anonymous volumes ({count})",
+    "select": "Select {name}"
   },
   "security": {
     "title": "Security",
@@ -2367,5 +2381,31 @@
     "copy_to": "Copy to",
     "replace": "Replace volumes that already exist there. Their present contents are deleted.",
     "existing": "{count} volumes already exist there and keep their old contents."
+  },
+  "logs": {
+    "title": "Log",
+    "search": "Show only lines with…",
+    "wrap": "Wrap lines",
+    "follow": "Follow",
+    "copy": "Copy",
+    "copied": "Log copied",
+    "no_match": "No line contains this text",
+    "empty": "No logs available"
+  },
+  "cleanup": {
+    "title": "Clean up",
+    "volumes": "Unused anonymous volumes",
+    "volumes_hint": "Their data is lost. Named volumes stay, delete those on the Volumes page.",
+    "images": "Unused images",
+    "images_hint": "Images without a container. Docker downloads or builds them again when needed.",
+    "build_cache": "Build cache",
+    "build_cache_hint": "The next build of each image takes longer.",
+    "containers": "Stopped containers",
+    "containers_hint": "Also those of stopped projects. Files inside the containers are lost, volumes stay.",
+    "loading": "Calculating sizes…",
+    "cancel": "Cancel",
+    "running": "Cleaning up…",
+    "delete": "Delete ({size})",
+    "done": "Clean-up finished"
   }
 }

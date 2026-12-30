@@ -76,7 +76,8 @@
     "reclaimable": "có thể thu hồi",
     "allocated_memory": "RAM được cấp",
     "allocated_disk": "Dung lượng được cấp",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "clean_up": "Dọn dẹp…"
   },
   "settings": {
     "title": "Cài đặt",
@@ -884,7 +885,13 @@
       "depends_on": "Phụ thuộc vào"
     },
     "down_title": "Xoá container của dự án?",
-    "down_confirm": "Thao tác này dừng \"{name}\" và xoá container cùng mạng của dự án. Volume và image được giữ lại."
+    "down_confirm": "Thao tác này dừng \"{name}\" và xoá container cùng mạng của dự án. Volume và image được giữ lại.",
+    "service_logs": "Nhật ký của {name}",
+    "service_terminal": "Terminal trong {name}",
+    "no_container": "Không có container",
+    "no_services": "Dự án này không có container.",
+    "log_source": "Dịch vụ",
+    "all_services": "Tất cả dịch vụ"
   },
   "pro": {
     "gate": {
@@ -1284,7 +1291,14 @@
     "no_search": "No volumes match your search",
     "no_found": "No volumes found",
     "scope": "Scope",
-    "remove": "Remove"
+    "remove": "Remove",
+    "size": "Dung lượng",
+    "project": "Dự án",
+    "usage": "Được dùng bởi",
+    "unused": "không dùng",
+    "containers_count": "{count} container",
+    "anonymous": "Volume ẩn danh ({count})",
+    "select": "Chọn {name}"
   },
   "security": {
     "title": "Bảo mật",
@@ -2367,5 +2381,31 @@
     "copy_to": "Sao chép đến",
     "replace": "Thay thế các volume đã có ở đó. Nội dung hiện tại của chúng sẽ bị xóa.",
     "existing": "{count} volume đã tồn tại ở đó và giữ nguyên nội dung cũ."
+  },
+  "logs": {
+    "title": "Nhật ký",
+    "search": "Chỉ hiện dòng có…",
+    "wrap": "Ngắt dòng",
+    "follow": "Theo dõi",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép nhật ký",
+    "no_match": "Không có dòng nào chứa nội dung này",
+    "empty": "Không có nhật ký"
+  },
+  "cleanup": {
+    "title": "Dọn dẹp",
+    "volumes": "Volume ẩn danh không dùng",
+    "volumes_hint": "Dữ liệu của chúng sẽ mất. Volume có tên được giữ lại, hãy xóa chúng ở trang Volumes.",
+    "images": "Image không dùng",
+    "images_hint": "Image không có container. Docker sẽ tải hoặc build lại khi cần.",
+    "build_cache": "Bộ nhớ đệm build",
+    "build_cache_hint": "Lần build tiếp theo của mỗi image sẽ lâu hơn.",
+    "containers": "Container đã dừng",
+    "containers_hint": "Kể cả container của dự án đã dừng. Tệp bên trong container sẽ mất, volume được giữ lại.",
+    "loading": "Đang tính dung lượng…",
+    "cancel": "Hủy",
+    "running": "Đang dọn dẹp…",
+    "delete": "Xóa ({size})",
+    "done": "Đã dọn dẹp xong"
   }
 }
