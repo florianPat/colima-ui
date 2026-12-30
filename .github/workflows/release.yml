@@ -1,9 +1,9 @@
 name: Release
 
-# Builds and publishes the tag that scripts/release.sh created. See docs/releasing.md.
+# Started by hand. semantic-release takes the version and the notes from the commits since the last release.
+# See docs/releasing.md.
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,18 +13,39 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Runs npm, Cargo and build scripts, so it gets no secrets.
-  build:
-    runs-on: macos-latest
+  version:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      # semantic-release stops without push access, even in a dry run.
+      contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Check tag, version and update key
-        run: |
-          node scripts/check-release.mjs "$GITHUB_REF_NAME"
-          git merge-base --is-ancestor HEAD origin/main || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci --prefix .github/release --ignore-scripts
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/release/node_modules/semantic-release/bin/semantic-release.js --dry-run
+      - if: ${{ !steps.version.outputs.version }}
+        run: echo "Nothing to release since the last version." >>"$GITHUB_STEP_SUMMARY"
+
+  # Runs npm, Cargo and build scripts, so it gets no secrets.
+  build:
+    needs: version
+    if: needs.version.outputs.version
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -37,6 +58,13 @@ jobs:
           workspaces: src-tauri -> target
       - run: npm ci
       - run: npm test
+      - name: Set the version and check the update key
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          cargo fetch --manifest-path src-tauri/Cargo.toml
+          scripts/set-version.sh "$VERSION"
+          node scripts/check-release.mjs "v$VERSION"
       - run: scripts/package-macos.sh
       - uses: actions/upload-artifact@v7
         with:
@@ -46,20 +74,23 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: build
+    needs: [version, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - uses: actions/download-artifact@v8
         with:
           name: release
           path: out
+      - run: npm ci --prefix .github/release --ignore-scripts
       - name: Sign the update
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -68,17 +99,10 @@ jobs:
           [[ -n $TAURI_SIGNING_PRIVATE_KEY ]] || { echo "::error::The secret TAURI_SIGNING_PRIVATE_KEY is missing, see docs/releasing.md"; exit 1; }
           npx --yes @tauri-apps/cli@2.13.1 signer sign out/*.app.tar.gz
       - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
-          tag=$GITHUB_REF_NAME version=${GITHUB_REF_NAME#v}
-          # checkout stores the tag without its message
-          git fetch --force "https://github.com/$GITHUB_REPOSITORY" "refs/tags/$tag:refs/tags/$tag"
-          git tag -l --format='%(contents)' "$tag" >notes.md
-          # left by an earlier attempt
-          if [[ $(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null) == true ]]; then gh release delete "$tag" --yes; fi
-          gh release create "$tag" --draft --verify-tag --title "ColimaUI $version" --notes-file notes.md out/*
-          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=50" >releases.json
-          node scripts/latest-json.mjs "$version" out/*.sig releases.json >latest.json
-          gh release upload "$tag" latest.json
-          # Last, because installed apps read latest.json of the newest published release.
-          gh release edit "$tag" --draft=false --latest
-          (cd out && sha256sum *.dmg) >>"$GITHUB_STEP_SUMMARY"
+          node .github/release/node_modules/semantic-release/bin/semantic-release.js
+          # It ends without an error when main moved on in the meantime.
+          gh release view "v$VERSION" --json url --jq .url

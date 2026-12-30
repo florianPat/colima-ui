@@ -32,29 +32,34 @@ release cannot update any more and have to be installed again by hand.
 
 ## VM package
 
-`scripts/vm-bundle.env` pins the vmm-lab release and its sha256. To ship a newer one, publish the tar.gz as release
-`krun-lab-YYYYMMDD[-N]` in vmm-lab first, then change both lines. Never rebuild a package under a used name.
+`scripts/vm-bundle.env` pins the vmm-lab release and its sha256. To ship a newer one, run
+`install/release.sh` in vmm-lab first, then change both lines. Never rebuild a package under a used name.
 
 `scripts/fetch-vm-bundle.sh` downloads it into `src-tauri/resources/stack/`; with a path it takes a local copy. A local
 build without it works, but offers no VM update.
 
 ## Version
 
-`version` in `src-tauri/Cargo.toml` is the only place. Use plain `X.Y.Z` and stay above the last upstream version that
-was merged: the updater only moves up.
+semantic-release takes the version from the commits since the last tag: `fix` and `perf` raise the last number, `feat` the
+middle one, a `BREAKING CHANGE:` paragraph the first. Other types release nothing. The version in `src-tauri/Cargo.toml` is
+only the one of local builds; the workflow sets the real one and does not commit it.
 
 ## Publish
 
 ```bash
-scripts/release.sh 0.5.0            # version, commit, tag; the editor opens with the release notes
-git push origin main v0.5.0         # starts release.yml
+gh workflow run release.yml -R florianPat/colima-ui --ref main
 ```
 
-- The tag message becomes the release body, and users read it in the update popup. `latest.json` carries the last 20
-  bodies, so somebody who skipped versions sees all of them. Later edits on GitHub appear with the next release.
-- Never push upstream's tags (`git push --tags`): a tag brings its own old `release.yml`.
-- A failed run can be started again; it replaces its own draft.
+- It is started by hand, because every release asks all users to update.
+- What would be released: `npm ci --prefix .github/release --ignore-scripts`, then
+  `GH_TOKEN=$(gh auth token) node .github/release/node_modules/semantic-release/bin/semantic-release.js --dry-run --no-ci`
+  on an up-to-date `main`.
+- The subjects of the `feat`, `fix` and `perf` commits become the release body, and users read them in the update popup.
+  `latest.json` carries the last 20 bodies, so somebody who skipped versions sees all of them. Later edits on GitHub
+  appear with the next release.
+- Never push upstream's tags (`git push --tags`): semantic-release would continue from them.
+- A failed run can be started again; it removes its tag and replaces its own draft.
 - Homebrew: copy the version and the checksum from the workflow summary into the cask. The draft is
-  `packaging/homebrew/colima-ui-krun.rb`.
+  `packaging/homebrew/packlama.rb`.
 
 `scripts/package-macos.sh` builds the same files locally in `release-out/`, without the update signature.

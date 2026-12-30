@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Kept apart from the app, so that its dependencies stay out of the app's lock file.",
+  "dependencies": {
+    "semantic-release": "25.0.9"
+  }
+}
