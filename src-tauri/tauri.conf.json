@@ -39,7 +39,7 @@
       "endpoints": [
         "https://github.com/florianPat/colima-ui/releases/latest/download/latest.json"
       ],
-      "pubkey": ""
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDYwQUU2RDYxMDkxN0YwMzQKUldRMDhCY0pZVzJ1WUk4d0o4cithTWlFVWd6MXNpVVVpeFM3RkZXcSt1UzdyQlhDMkQxaFc1a3EK"
     }
   },
   "bundle": {
