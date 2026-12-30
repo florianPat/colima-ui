@@ -41,8 +41,8 @@ jobs:
   build:
     needs: version
     if: needs.version.outputs.version
-    # macos-latest got no runner for hours on 2026-12-30.
-    runs-on: macos-15
+    # Builds for Apple Silicon too, and GitHub often has no free Apple Silicon runner.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v7
         with:
