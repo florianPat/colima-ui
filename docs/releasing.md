@@ -63,4 +63,7 @@ gh workflow run release.yml -R florianPat/colima-ui --ref main
 - Homebrew: copy the version and the checksum from the workflow summary into the cask. The draft is
   `packaging/homebrew/packlama.rb`.
 
+`scripts/release-local.sh` does the whole release on this Mac instead, much faster than GitHub's runners. It builds `main` as
+pushed and asks 1Password for the update key at the end. Do not start it while the workflow runs.
+
 `scripts/package-macos.sh` builds the same files locally in `release-out/`, without the update signature.
