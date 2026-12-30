@@ -89,10 +89,10 @@ jobs:
       matrix:
         include:
           - name: macOS ARM64
-            runner: macos-latest
+            runner: macos-15
             target: aarch64-apple-darwin
           - name: macOS x86
-            runner: macos-latest
+            runner: macos-15
             target: x86_64-apple-darwin
           - name: Linux x86
             runner: ubuntu-latest
@@ -135,7 +135,7 @@ jobs:
           fi
 
       # Run unit, CLI binary, and integration tests on native runners (Linux x86
-      # and macOS ARM64; `macos-latest` is Apple Silicon so `aarch64-apple-darwin`
+      # and macOS ARM64; `macos-15` is Apple Silicon so `aarch64-apple-darwin`
       # executes natively). Integration tests requiring Docker/Trivy carry #[ignore].
       - name: cargo test (unit, CLI bins & integration)
         if: matrix.target == '' || matrix.target == 'aarch64-apple-darwin'
