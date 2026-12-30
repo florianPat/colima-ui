@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, onDestroy } from "svelte";
   import type { Snippet } from "svelte";
+  import { isPostponedLayout } from "../lib/crashReporter";
   import { t } from "../lib/i18n.svelte";
 
   let { children }: { children: Snippet } = $props();
@@ -10,8 +11,7 @@
   let errorStack = $state("");
 
   function handleError(event: ErrorEvent) {
-    // The browser reports a layout pass it postponed to the next frame as an error.
-    if (event.message?.startsWith("ResizeObserver loop")) return;
+    if (isPostponedLayout(event)) return;
     hasError = true;
     errorMsg = event.message || "Unknown error";
     errorStack = event.error?.stack || "";

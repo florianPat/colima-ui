@@ -1,5 +1,8 @@
 import { redactError } from "./redact";
 
+/** The browser reports a layout pass it postponed to the next frame as an error. */
+export const isPostponedLayout = (event: ErrorEvent): boolean => !!event.message?.startsWith("ResizeObserver loop");
+
 /**
  * Frontend crash reporting, redacted at the source.
  *
@@ -15,6 +18,7 @@ export function installCrashReporter(): void {
   if (typeof window === "undefined") return;
 
   window.addEventListener("error", (event) => {
+    if (isPostponedLayout(event)) return;
     const safe = redactError(event.error ?? event.message);
     console.error("[crash]", safe);
   });
