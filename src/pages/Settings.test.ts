@@ -226,7 +226,10 @@ describe("Settings.svelte", () => {
     expect(searchBox).toBeInTheDocument();
 
     // Switch to Runtime & Containers and verify Container Modes settings card
+    const scrollRoot = document.querySelector<HTMLElement>(".settings-scroll-root")!;
+    scrollRoot.scrollTop = 300;
     await fireEvent.click(screen.getByRole("tab", { name: /runtime & containers/i }));
+    expect(scrollRoot.scrollTop).toBe(0);
     expect(screen.getByRole("tab", { name: /runtime & containers/i })).toHaveAttribute("aria-selected", "true");
     expect(await screen.findByText(/Auto-save last used containers/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /AI Suggest by Hardware/i })).toBeInTheDocument();

@@ -66,6 +66,7 @@
   let tlsLoading = $state(false);
   let tlsError = $state<string | null>(null);
   let activeCategory = $state<SettingsCategoryId>("general");
+  let scrollRoot = $state<HTMLElement>();
   let highlightedSection = $state<string | null>(null);
   let highlightTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -111,6 +112,7 @@
 
   function selectCategory(cat: SettingsCategoryId) {
     activeCategory = cat;
+    if (scrollRoot) scrollRoot.scrollTop = 0;
   }
 
   function handleTabKeydown(e: KeyboardEvent, currentIdx: number) {
@@ -127,7 +129,7 @@
     if (nextIdx === null) return;
     e.preventDefault();
     const targetCat = CATEGORY_ORDER[nextIdx];
-    activeCategory = targetCat;
+    selectCategory(targetCat);
     if (typeof document !== "undefined") {
       document.getElementById(`settings-tab-${targetCat}`)?.focus();
     }
@@ -344,7 +346,7 @@
   </div>
 </div>
 
-<div class="content-body settings-scroll-root">
+<div class="content-body settings-scroll-root" bind:this={scrollRoot}>
   <div class="settings-layout">
     <nav
       class="settings-nav"
