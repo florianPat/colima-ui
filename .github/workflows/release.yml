@@ -32,7 +32,7 @@ jobs:
       - run: npm ci --prefix .github/release --ignore-scripts
       - id: version
         env:
-          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: node .github/release/node_modules/semantic-release/bin/semantic-release.js --dry-run
       - if: ${{ !steps.version.outputs.version }}
         run: echo "Nothing to release since the last version." >>"$GITHUB_STEP_SUMMARY"
@@ -100,7 +100,7 @@ jobs:
           npx --yes @tauri-apps/cli@2.13.1 signer sign out/*.app.tar.gz
       - name: Publish the release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           node .github/release/node_modules/semantic-release/bin/semantic-release.js
