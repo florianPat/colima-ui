@@ -496,6 +496,9 @@ impl Stack {
 
     /// Whether `docker` keeps working without Docker Desktop; `fix` installs what is missing with Homebrew.
     fn docker_tools(&self, fix: bool) -> Result<Report, String> {
+        if !self.prefix().join("bin/krun-docker-tools").exists() {
+            return Err("The installed VM package is too old for this check.".to_owned());
+        }
         self.script("bin/krun-docker-tools", if fix { &["--fix"] } else { &[] })
     }
 

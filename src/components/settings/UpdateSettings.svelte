@@ -14,6 +14,7 @@
     UPDATES_ENABLED_KEY,
     updatesEnabled,
   } from "../../lib/updates.svelte";
+  import DockerTools from "../DockerTools.svelte";
   import Icon from "../Icon.svelte";
   import StackRemoval from "./StackRemoval.svelte";
   import SettingsSection from "./SettingsSection.svelte";
@@ -55,6 +56,7 @@
         {/if}
       </div>
       {#if !busy}
+        <DockerTools />
         <StackRemoval />
       {/if}
     {:else if updates.status?.setup}
