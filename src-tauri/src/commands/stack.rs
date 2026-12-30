@@ -91,14 +91,18 @@ pub struct AffectedContainer {
     returns: bool,
 }
 
-/// `krun-lab-YYYYMMDD[-N]` as numbers.
-fn parse_version(name: &str) -> Option<(u32, u32)> {
+/// `krun-lab-X.Y.Z` as numbers. The older `krun-lab-YYYYMMDD[-N]` come before all of them.
+fn parse_version(name: &str) -> Option<[u32; 3]> {
     let version = name.strip_prefix("krun-lab-")?;
+    if version.contains('.') {
+        let numbers: Vec<u32> = version.split('.').map(str::parse).collect::<Result<_, _>>().ok()?;
+        return numbers.try_into().ok().filter(|[major, ..]: &[u32; 3]| *major > 0);
+    }
     let (date, n) = version.split_once('-').unwrap_or((version, "0"));
     if date.len() != 8 {
         return None;
     }
-    Some((date.parse().ok()?, n.parse().ok()?))
+    Some([0, date.parse().ok()?, n.parse().ok()?])
 }
 
 fn is_offered(installed: Option<&str>, bundled: Option<&str>, unfinished: bool) -> bool {
@@ -765,7 +769,9 @@ mod tests {
         assert!(v("krun-lab-20261229-10") > v("krun-lab-20261229-9"));
         assert!(v("krun-lab-20261229-2") > v("krun-lab-20261229"));
         assert!(v("krun-lab-20270101") > v("krun-lab-20261231-12"));
-        for bad in ["krun-lab-20261227-round28", "krun-lab-2026", "krun-lab-", "other-20261229"] {
+        assert!(v("krun-lab-1.0.0") > v("krun-lab-20270101-3"));
+        assert!(v("krun-lab-1.10.0") > v("krun-lab-1.9.3"));
+        for bad in ["krun-lab-20261227-round28", "krun-lab-2026", "krun-lab-", "krun-lab-1.2", "krun-lab-1.2.x", "other-20261229"] {
             assert_eq!(parse_version(bad), None, "{bad}");
         }
     }
@@ -954,7 +960,7 @@ mod tests {
     fn replacing_the_app_needs_an_admin_only_in_a_protected_folder() {
         use std::os::unix::fs::PermissionsExt;
         let root = TempHome(std::env::temp_dir().join(format!("cui-admin-{}", uuid::Uuid::now_v7())));
-        let exe = root.0.join("Applications/ColimaUI.app/Contents/MacOS/colima-ui");
+        let exe = root.0.join("Applications/Packlama.app/Contents/MacOS/colima-ui");
         fs::create_dir_all(&exe).unwrap();
         let apps = root.0.join("Applications");
         assert!(!needs_admin(&exe));
