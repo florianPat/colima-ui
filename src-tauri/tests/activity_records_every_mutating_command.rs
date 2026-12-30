@@ -31,6 +31,8 @@ const MUTATING: &[(&str, &str)] = &[
     ("src/commands/containers.rs", "remove_container"),
     ("src/commands/containers.rs", "remove_image"),
     ("src/commands/containers.rs", "prune_images"),
+    ("src/commands/containers.rs", "prune_containers"),
+    ("src/commands/containers.rs", "prune_build_cache"),
     ("src/commands/containers.rs", "system_prune"),
     ("src/commands/volumes.rs", "remove_volume"),
     ("src/commands/volumes.rs", "prune_volumes"),

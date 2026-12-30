@@ -139,7 +139,7 @@ pub async fn remove_volume(name: String, force: bool) -> Result<String, crate::e
 #[tauri::command]
 pub async fn prune_volumes() -> Result<String, crate::error::ColimaError> {
     let result = async move {
-    let output = runtime::run(vec!["volume".into(), "prune".into(), "-f".into()], runtime::DEFAULT_TIMEOUT).await?;
+    let output = runtime::run(vec!["volume".into(), "prune".into(), "-f".into()], runtime::LONG_OP_TIMEOUT).await?;
 
     if !output.status.success() {
         return Err(format!(

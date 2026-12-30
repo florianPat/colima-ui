@@ -47,6 +47,8 @@ const MUTATING_COMMANDS: &[(&str, &str)] = &[
     ("remove_container", CONTAINERS),
     ("remove_image", CONTAINERS),
     ("prune_images", CONTAINERS),
+    ("prune_containers", CONTAINERS),
+    ("prune_build_cache", CONTAINERS),
     ("system_prune", CONTAINERS),
     ("remove_volume", VOLUMES),
     ("prune_volumes", VOLUMES),

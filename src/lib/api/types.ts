@@ -93,6 +93,19 @@ export interface DockerVolume {
   Labels: string;
 }
 
+export interface Reclaimable {
+  count: number;
+  bytes: number;
+}
+
+export interface DiskUsage {
+  containers: Reclaimable;
+  images: Reclaimable;
+  buildCache: Reclaimable;
+  anonymousVolumes: Reclaimable;
+  volumes: { name: string; bytes: number | null; containers: number }[];
+}
+
 export interface DockerNetwork {
   Id: string;
   Name: string;

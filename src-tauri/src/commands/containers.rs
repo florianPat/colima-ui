@@ -803,23 +803,22 @@ pub async fn pull_image(image_name: String) -> Result<String, crate::error::Coli
     result.map_err(|e: String| crate::error::ColimaError::from(e))
 }
 
-/// Prune unused Docker images
-#[tauri::command]
-pub async fn prune_images() -> Result<String, crate::error::ColimaError> {
-    let result = async move {
-    let output = runtime::run(vec!["image".into(), "prune".into(), "-a".into(), "-f".into()], runtime::DEFAULT_TIMEOUT).await?;
+async fn run_prune(args: Vec<String>) -> Result<String, String> {
+    let label = args.join(" ");
+    let output = runtime::run(args, runtime::LONG_OP_TIMEOUT).await?;
 
     if !output.status.success() {
-        return Err(format!(
-            "docker image prune failed: {}",
-            String::from_utf8_lossy(&output.stderr)
-        ));
+        return Err(format!("docker {label} failed: {}", String::from_utf8_lossy(&output.stderr)));
     }
 
     crate::docker_state::invalidate_docker_snapshot();
     Ok(String::from_utf8_lossy(&output.stdout).to_string())
-    }
-    .await;
+}
+
+/// Prune unused Docker images
+#[tauri::command]
+pub async fn prune_images() -> Result<String, crate::error::ColimaError> {
+    let result = run_prune(vec!["image".into(), "prune".into(), "-a".into(), "-f".into()]).await;
 
     crate::commands::activity::record(
         activity::ActivityEntry::new(activity::ActivityKind::Destructive, "prune", "image", "")
@@ -827,7 +826,33 @@ pub async fn prune_images() -> Result<String, crate::error::ColimaError> {
             .outcome_of(&result),
     );
 
-    result.map_err(|e: String| crate::error::ColimaError::from(e))
+    result.map_err(crate::error::ColimaError::from)
+}
+
+/// Remove all stopped containers
+pub async fn prune_containers() -> Result<String, crate::error::ColimaError> {
+    let result = run_prune(vec!["container".into(), "prune".into(), "-f".into()]).await;
+
+    crate::commands::activity::record(
+        activity::ActivityEntry::new(activity::ActivityKind::Destructive, "prune", "container", "")
+            .detail(result.as_deref().ok().map_or_default(activity::prune_summary))
+            .outcome_of(&result),
+    );
+
+    result.map_err(crate::error::ColimaError::from)
+}
+
+/// Remove the whole build cache
+pub async fn prune_build_cache() -> Result<String, crate::error::ColimaError> {
+    let result = run_prune(vec!["builder".into(), "prune".into(), "-a".into(), "-f".into()]).await;
+
+    crate::commands::activity::record(
+        activity::ActivityEntry::new(activity::ActivityKind::Destructive, "prune", "build-cache", "")
+            .detail(result.as_deref().ok().and_then(|out| out.trim().lines().last()).unwrap_or_default())
+            .outcome_of(&result),
+    );
+
+    result.map_err(crate::error::ColimaError::from)
 }
 
 /// Inspect a Docker image (raw JSON)
@@ -882,17 +907,7 @@ pub async fn system_prune(all: bool) -> Result<String, crate::error::ColimaError
         args.push("-a".to_string());
     }
 
-    let output = runtime::run(args, runtime::DEFAULT_TIMEOUT).await?;
-
-    if !output.status.success() {
-        return Err(format!(
-            "docker system prune failed: {}",
-            String::from_utf8_lossy(&output.stderr)
-        ));
-    }
-
-    crate::docker_state::invalidate_docker_snapshot();
-    Ok(String::from_utf8_lossy(&output.stdout).to_string())
+    run_prune(args).await
     }
     .await;
 

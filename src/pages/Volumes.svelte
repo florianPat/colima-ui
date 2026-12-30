@@ -1,14 +1,15 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { volumesApi, sysMethods } from "../lib/api";
+  import { systemApi, volumesApi, sysMethods, type DiskUsage, type DockerVolume } from "../lib/api";
   import { globalToast } from "../lib/globalToast";
   import { t } from "../lib/i18n.svelte";
   import { resourceState } from "../store.svelte";
   import * as Icons from "../components/Icons.svelte";
   import RowActions from "../components/RowActions.svelte";
-  import { formatVolumeName } from "../lib/formatters";
+  import { formatBytes, formatVolumeName } from "../lib/formatters";
   import { viewInTopology } from "../lib/topology-link";
   import { blockingCapability, capabilityNotice } from "../store/capabilities.svelte";
+  import Modal from "../components/Modal.svelte";
 
   let searchTerm = $state("");
   let showCreate = $state(false);
@@ -22,7 +23,19 @@
   let confirm = $state<{ title: string; message: string; confirmLabel: string; danger: boolean; onConfirm: () => void; onCancel?: () => void } | null>(null);
   let runtimeName = $state("docker");
 
+  let usage = $state<Record<string, DiskUsage["volumes"][number]>>({});
+
+  async function refreshUsage() {
+    try {
+      const { volumes } = await systemApi.diskUsage();
+      usage = Object.fromEntries(volumes.map((v) => [v.name, v]));
+    } catch {
+      // The table shows a dash for sizes it does not know.
+    }
+  }
+
   async function refreshVolumes() {
+    void refreshUsage();
     try {
       const list = await volumesApi.listVolumes();
       resourceState.volumes = list;
@@ -181,7 +194,100 @@
     v.Driver.toLowerCase().includes(searchTerm.toLowerCase())
   ));
 
+  type SortKey = "name" | "project" | "size" | "usage";
+  let sort = $state<{ key: SortKey; descending: boolean }>({ key: "name", descending: false });
+  let showAnonymous = $state(false);
+
+  function labelOf(vol: DockerVolume, key: string): string | undefined {
+    return vol.Labels.split(",").find((l) => l.startsWith(`${key}=`))?.slice(key.length + 1);
+  }
+
+  const projectOf = (vol: DockerVolume) => labelOf(vol, "com.docker.compose.project") ?? "";
+  const isAnonymous = (vol: DockerVolume) =>
+    formatVolumeName(vol.Name).isHash || labelOf(vol, "com.docker.volume.anonymous") !== undefined;
+
+  function compare(a: DockerVolume, b: DockerVolume): number {
+    switch (sort.key) {
+      case "project": return projectOf(a).localeCompare(projectOf(b));
+      case "size": return (usage[a.Name]?.bytes ?? -1) - (usage[b.Name]?.bytes ?? -1);
+      case "usage": return (usage[a.Name]?.containers ?? -1) - (usage[b.Name]?.containers ?? -1);
+      default: return a.Name.localeCompare(b.Name);
+    }
+  }
+
+  function sortBy(key: SortKey) {
+    sort = sort.key === key ? { key, descending: !sort.descending } : { key, descending: key === "size" };
+  }
+
+  let sortedVolumes = $derived(
+    [...filteredVolumes].sort((a, b) => (sort.descending ? -1 : 1) * compare(a, b) || a.Name.localeCompare(b.Name)),
+  );
+  let namedVolumes = $derived(sortedVolumes.filter((v) => !isAnonymous(v)));
+  let anonymousVolumes = $derived(sortedVolumes.filter(isAnonymous));
+  let anonymousBytes = $derived(anonymousVolumes.reduce((sum, v) => sum + (usage[v.Name]?.bytes ?? 0), 0));
+
 </script>
+
+{#snippet sortHeader(key: SortKey, label: string)}
+  <th aria-sort={sort.key === key ? (sort.descending ? "descending" : "ascending") : undefined}>
+    <button class="cell-button" onclick={() => sortBy(key)}>
+      {label}{sort.key === key ? (sort.descending ? " ↓" : " ↑") : ""}
+    </button>
+  </th>
+{/snippet}
+
+{#snippet volumeRow(vol: DockerVolume)}
+  {const formatted = $derived(formatVolumeName(vol.Name))}
+  {const used = $derived(usage[vol.Name])}
+  <tr>
+    <td>
+      <input
+        type="checkbox"
+        class="checkbox"
+        aria-label={t('volumes.select', { default: 'Select {name}', name: formatted.display })}
+        checked={selected.has(vol.Name)}
+        onchange={() => toggleSelect(vol.Name)}
+      />
+    </td>
+    <td title={`${vol.Name}\n${vol.Driver} · ${vol.Mountpoint}`}>
+      <button class={["cell-button", "volume-name", { hash: formatted.isHash }]} aria-expanded={inspecting === vol.Name} onclick={() => handleInspect(vol.Name)}>{formatted.display}</button>
+    </td>
+    <td>{projectOf(vol) || "—"}</td>
+    <td class="number">{used?.bytes == null ? "—" : formatBytes(used.bytes)}</td>
+    <td>
+      {#if !used}—{:else if used.containers}{t('volumes.containers_count', { default: '{count} container(s)', count: used.containers })}{:else}<span class="unused">{t('volumes.unused', { default: 'unused' })}</span>{/if}
+    </td>
+    <td>
+      <RowActions
+        inline={[{
+          icon: Icons.Topology,
+          label: t('common.view_in_topology', { default: 'View in topology' }),
+          onclick: () => viewInTopology("volume", vol.Name),
+        }]}
+        menu={[
+          {
+            label: inspecting === vol.Name
+              ? t('common.hide_details', { default: 'Hide details' })
+              : t('common.inspect', { default: 'Inspect' }),
+            icon: Icons.Search,
+            action: () => handleInspect(vol.Name),
+          },
+          { divider: true, label: '', action: () => {} },
+          {
+            label: t('volumes.remove', { default: 'Remove' }),
+            icon: Icons.Trash,
+            danger: true,
+            disabled: actionLoading === vol.Name,
+            action: () => handleRemove(vol.Name),
+          },
+        ]}
+      />
+    </td>
+  </tr>
+  {#if inspecting === vol.Name}
+    <tr><td colspan="6"><pre class="resource-card-inspect">{inspectData}</pre></td></tr>
+  {/if}
+{/snippet}
 
 <div class="content-header" data-tauri-drag-region>
   <h1>
@@ -257,73 +363,85 @@
       {/if}
     </div>
   {:else}
-    <div class="resource-card-list">
-      {#each filteredVolumes as vol (vol.Name)}
-        {const formatted = $derived(formatVolumeName(vol.Name))}
-        <div class="resource-card {selected.has(vol.Name) ? 'selected' : ''}">
-          <!-- Only the header row toggles inspect, so the output it reveals stays
-               selectable without collapsing under the click. -->
-          <div role="button" tabindex="0" class="resource-card-body" style="cursor: pointer;" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={() => handleInspect(vol.Name)}>
-            <div class="resource-card-main">
-              <input type="checkbox" class="checkbox" checked={selected.has(vol.Name)} onchange={() => toggleSelect(vol.Name)} onclick={(e) => e.stopPropagation()} />
-              <div style="flex: 1; min-width: 0;">
-                <div class="resource-card-title" title={vol.Name}>
-                  {#if formatted.isHash}
-                    <span style="font-family: var(--font-mono); font-size: var(--text-sm); color: var(--text-secondary);">{formatted.display}</span>
-                  {:else}
-                    {formatted.display}
-                  {/if}
-                </div>
-                <div class="resource-card-meta" title={`Driver: ${vol.Driver}${vol.Scope ? ` · Scope: ${vol.Scope}` : ''}${vol.Mountpoint ? ` · ${vol.Mountpoint}` : ''}`}>
-                  {t('volumes.driver', { default: 'Driver' })}: <span style="color: var(--accent-blue);">{vol.Driver}</span>
-                  {#if vol.Scope} · {t('volumes.scope', { default: 'Scope' })}: {vol.Scope}{/if}
-                  {#if vol.Mountpoint} · {vol.Mountpoint}{/if}
-                </div>
-              </div>
-            </div>
-            <RowActions
-              inline={[{
-                icon: Icons.Topology,
-                label: t('common.view_in_topology', { default: 'View in topology' }),
-                onclick: () => viewInTopology("volume", vol.Name),
-              }]}
-              menu={[
-                {
-                  label: inspecting === vol.Name
-                    ? t('common.hide_details', { default: 'Hide details' })
-                    : t('common.inspect', { default: 'Inspect' }),
-                  icon: Icons.Search,
-                  action: () => handleInspect(vol.Name),
-                },
-                { divider: true, label: '', action: () => {} },
-                {
-                  label: t('volumes.remove', { default: 'Remove' }),
-                  icon: Icons.Trash,
-                  danger: true,
-                  disabled: actionLoading === vol.Name,
-                  action: () => handleRemove(vol.Name),
-                },
-              ]}
-            />
-          </div>
-          {#if inspecting === vol.Name}
-            <pre class="resource-card-inspect">{inspectData}</pre>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th></th>
+            {@render sortHeader("name", t('volumes.name', { default: 'Name' }))}
+            {@render sortHeader("project", t('volumes.project', { default: 'Project' }))}
+            {@render sortHeader("size", t('volumes.size', { default: 'Size' }))}
+            {@render sortHeader("usage", t('volumes.usage', { default: 'Used by' }))}
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each namedVolumes as vol (vol.Name)}
+            {@render volumeRow(vol)}
+          {/each}
+          {#if anonymousVolumes.length > 0}
+            <tr>
+              <td></td>
+              <td colspan="2">
+                <button class="cell-button" aria-expanded={showAnonymous || !!searchTerm} onclick={() => { showAnonymous = !showAnonymous; }}>
+                  {showAnonymous || searchTerm ? "▾" : "▸"} {t('volumes.anonymous', { default: 'Anonymous volumes ({count})', count: anonymousVolumes.length })}
+                </button>
+              </td>
+              <td>{anonymousBytes ? formatBytes(anonymousBytes) : "—"}</td>
+              <td colspan="2"></td>
+            </tr>
+            {#if showAnonymous || searchTerm}
+              {#each anonymousVolumes as vol (vol.Name)}
+                {@render volumeRow(vol)}
+              {/each}
+            {/if}
           {/if}
-        </div>
-      {/each}
+        </tbody>
+      </table>
     </div>
   {/if}
 </div>
 
 {#if confirm}
-  <div role="button" tabindex="0" class="modal-overlay" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={() => confirm?.onCancel?.()}>
-    <div role="button" tabindex="0" class="modal" onkeydown={(e) => e.key === 'Enter' && e.currentTarget.click()} onclick={(e) => e.stopPropagation()} style="width: min(400px, 90vw);">
-      <div class="modal-header"><h2 class="modal-title">{confirm.title}</h2></div>
-      <p style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6;">{confirm.message}</p>
-      <div class="modal-footer">
-        <button class="btn btn-ghost" onclick={() => confirm?.onCancel?.()}>Cancel</button>
-        <button class="btn {confirm.danger ? 'btn-danger' : 'btn-primary'}" onclick={() => confirm?.onConfirm()}>{confirm.confirmLabel}</button>
-      </div>
+  <Modal label={confirm.title} width="min(400px, 90vw)" onClose={() => confirm?.onCancel?.()}>
+    <div class="modal-header"><h2 class="modal-title">{confirm.title}</h2></div>
+    <p style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6;">{confirm.message}</p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick={() => confirm?.onCancel?.()}>Cancel</button>
+      <button class="btn {confirm.danger ? 'btn-danger' : 'btn-primary'}" onclick={() => confirm?.onConfirm()}>{confirm.confirmLabel}</button>
     </div>
-  </div>
+  </Modal>
 {/if}
+
+<style>
+  .cell-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    text-transform: inherit;
+    cursor: pointer;
+  }
+
+  .volume-name {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .hash {
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+  }
+
+  .number {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .unused {
+    color: var(--accent-yellow);
+  }
+</style>

@@ -4,8 +4,12 @@
   import { parseItems } from "../lib/k8sUtils";
   import { dashboardState, dockerState, resourceState } from "../store.svelte";
   import { t } from "../lib/i18n.svelte";
+  import CleanUpDialog from "../components/CleanUpDialog.svelte";
+  import { refetchAllResources } from "../lib/dataPoller";
   import StartVm from "../components/StartVm.svelte";
   import ContainerModeBar from "../components/containers/ContainerModeBar.svelte";
+
+  let cleaningUp = $state(false);
 
   let { systemInfo, loading, onNavigate }: {
     systemInfo: SystemInfo | null;
@@ -299,6 +303,11 @@
                 ? `${formatSize(resources.diskReclaimable)} ${t('dashboard.reclaimable', { default: 'reclaimable' })}`
                 : t('dashboard.allocated_disk', { default: 'Allocated disk' })}
             </span>
+            {#if resources.live && resources.diskLive}
+              <button class="btn btn-ghost" style="align-self: flex-start; margin-top: 8px; font-size: var(--text-xs);" onclick={() => { cleaningUp = true; }}>
+                {t('dashboard.clean_up', { default: 'Clean up…' })}
+              </button>
+            {/if}
           </div>
         </div>
       </div>
@@ -542,6 +551,10 @@
     {/if}
   {/if}
 </div>
+
+{#if cleaningUp}
+  <CleanUpDialog onClose={() => { cleaningUp = false; void fetchEngineResources(); void refetchAllResources(); }} />
+{/if}
 
 <style>
   .dash-section {

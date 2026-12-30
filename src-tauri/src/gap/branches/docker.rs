@@ -17,7 +17,7 @@ use super::{
 };
 use crate::commands::{
     buildx, compose, compose_autofix, compose_autofix_apply, compose_diagnose, compose_intel,
-    container_diagnose, container_fs, container_modes, containers, file_transfer,
+    container_diagnose, container_fs, container_modes, containers, disk_usage, file_transfer,
     file_watch_bridge, image_inspect, image_needs, models, networks, registries, topology, volumes,
 };
 
@@ -53,6 +53,7 @@ pub(crate) const OPS: &[BranchOpSpec] = &[
     BranchOpSpec::query("inspectNetwork", "DockerPayload!", "Inspect a Docker network."),
     BranchOpSpec::query("topology", "DockerPayload!", "Compute container/network/volume dependency topology graph."),
     BranchOpSpec::query("dockerDf", "DockerPayload!", "Inspect Docker disk usage breakdown."),
+    BranchOpSpec::query("diskUsage", "DockerPayload!", "List what each clean-up operation would free, and the size and use of every volume."),
     BranchOpSpec::query("composeList", "DockerPayload!", "List Docker Compose stacks."),
     BranchOpSpec::query("composeLogs", "DockerPayload!", "Fetch logs for a Docker Compose project."),
     BranchOpSpec::query("composePs", "DockerPayload!", "List services and statuses in a Compose project."),
@@ -109,6 +110,8 @@ pub(crate) const OPS: &[BranchOpSpec] = &[
     BranchOpSpec::mutation("pullImage", SideEffectHint::SeNone, "DockerPayload!", "Pull a container image from a registry."),
     BranchOpSpec::mutation("removeImage", SideEffectHint::SeIrreversible, "DockerPayload!", "Permanently delete a Docker image."),
     BranchOpSpec::mutation("pruneImages", SideEffectHint::SeIrreversible, "DockerPayload!", "Remove all images no container uses, tagged ones too."),
+    BranchOpSpec::mutation("pruneContainers", SideEffectHint::SeIrreversible, "DockerPayload!", "Remove all stopped containers."),
+    BranchOpSpec::mutation("pruneBuildCache", SideEffectHint::SeIrreversible, "DockerPayload!", "Remove the whole build cache."),
     BranchOpSpec::mutation("tagImage", SideEffectHint::SeNone, "DockerPayload!", "Tag a Docker image repository:tag."),
     BranchOpSpec::mutation("createVolume", SideEffectHint::SeNone, "DockerPayload!", "Create a Docker volume."),
     BranchOpSpec::mutation("removeVolume", SideEffectHint::SeIrreversible, "DockerPayload!", "Permanently remove a Docker volume."),
@@ -233,6 +236,8 @@ impl Connector for DockerConnector {
                 Value::String(networks::inspect_network(id).await.map_err(to_ngc_err)?)
             }
             "topology" => serde_json::to_value(topology::get_topology().await.map_err(to_ngc_err)?)
+                .map_err(to_ngc_err)?,
+            "diskUsage" => serde_json::to_value(disk_usage::disk_usage().await.map_err(to_ngc_err)?)
                 .map_err(to_ngc_err)?,
             "dockerDf" => Value::String(containers::system_df().await.map_err(to_ngc_err)?),
             "composeList" => {
@@ -574,6 +579,8 @@ impl Connector for DockerConnector {
                         Value::String(containers::remove_image(id, force).await.map_err(to_ngc_err)?)
                     }
                     "pruneImages" => Value::String(containers::prune_images().await.map_err(to_ngc_err)?),
+                    "pruneContainers" => Value::String(containers::prune_containers().await.map_err(to_ngc_err)?),
+                    "pruneBuildCache" => Value::String(containers::prune_build_cache().await.map_err(to_ngc_err)?),
                     "tagImage" => {
                         let source = arg_req_str(&raw, &["source"], "source")?;
                         let target = arg_req_str(&raw, &["target"], "target")?;

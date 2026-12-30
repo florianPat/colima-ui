@@ -68,4 +68,32 @@ describe("Volumes.svelte", () => {
       });
     });
   });
+
+  it("shows size, project and use, sorts by size and folds anonymous volumes", async () => {
+    const volume = (Name: string, Labels = "") => ({ Name, Driver: "local", Mountpoint: "", Scope: "local", Labels });
+    const hash = "0a65b6cec8c4d95b687a499ece56265505e5d5535a70668b711839b87d20dfca";
+    const volumes = [volume("a_small", "x=1,com.docker.compose.project=shop"), volume("b_big"), volume(hash, "com.docker.volume.anonymous=")];
+    mockGapOp.mockImplementation(async (_kind: string, op: string) => {
+      if (op === "volumes") return volumes;
+      if (op === "diskUsage") {
+        return { volumes: [
+          { name: "a_small", bytes: 1024, containers: 1 },
+          { name: "b_big", bytes: 2048, containers: 0 },
+          { name: hash, bytes: 4096, containers: 0 },
+        ] };
+      }
+      return "docker";
+    });
+    render(Volumes);
+
+    expect(await screen.findByRole("row", { name: /a_small shop 1 KB 1 container/ })).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: /b_big — 2 KB unused/ })).toBeInTheDocument();
+    expect(screen.queryByText("0a65b6cec8c4…")).not.toBeInTheDocument();
+
+    await fireEvent.click(screen.getByRole("button", { name: /^Size/ }));
+    expect(screen.getAllByRole("row")[1]).toHaveTextContent("b_big");
+
+    await fireEvent.click(screen.getByRole("button", { name: /Anonymous volumes \(1\)/ }));
+    expect(screen.getByText("0a65b6cec8c4…")).toBeInTheDocument();
+  });
 });

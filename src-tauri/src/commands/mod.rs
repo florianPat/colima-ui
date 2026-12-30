@@ -21,6 +21,7 @@ pub mod container_fs;
 pub mod container_modes;
 pub mod containers;
 pub mod diagnostics;
+pub mod disk_usage;
 pub mod dockerfile_parse;
 pub mod embedded_resources;
 pub mod engine_migration;

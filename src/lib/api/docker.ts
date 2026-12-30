@@ -163,6 +163,12 @@ export const dockerApi = {
   pruneImages: () =>
     gapOp<string>("mutation", "pruneImages"),
 
+  pruneContainers: () =>
+    gapOp<string>("mutation", "pruneContainers"),
+
+  pruneBuildCache: () =>
+    gapOp<string>("mutation", "pruneBuildCache"),
+
   inspectImage: (imageId: string) =>
     gapOp<string>("query", "inspectImage", { imageId }),
 

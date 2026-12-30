@@ -1,6 +1,6 @@
 import { invokeThinShell, isTauri } from "./client";
 import { gapOp } from "./gapClient";
-import type { SystemInfo } from "./types";
+import type { DiskUsage, SystemInfo } from "./types";
 
 // ===== System API =====
 
@@ -66,6 +66,9 @@ export const systemApi = {
 
   engineResources: () =>
     gapOp<EngineResources>("query", "engineResources"),
+
+  diskUsage: () =>
+    gapOp<DiskUsage>("query", "diskUsage"),
 
   getCapabilities: () =>
     gapOp<Capability[]>("query", "systemCapabilities"),
